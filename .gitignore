@@ -1,0 +1,34 @@
+# 依赖
+node_modules/
+
+# 构建输出
+dist/
+
+# 缓存
+.vite/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 日志
+*.log
+npm-debug.log*
+
+# 测试覆盖率
+coverage/
+
+# 证据目录
+.sisyphus/
