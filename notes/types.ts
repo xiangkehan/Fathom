@@ -5,6 +5,8 @@
  * 通过食指伸出+拖拽手势操作
  */
 
+import { Z_LAYER_PANEL_CLOSE_ZONE, Z_LAYER_PANEL_NOTE, Z_LAYER_TOOL_PULL_HANDLE } from '../src/config/index.js';
+
 /**
  * 笔记系统状态
  */
@@ -78,7 +80,7 @@ export const DEFAULT_PULL_HANDLE_CONFIG: PullHandleConfig = {
   originSize: 80,
   ballSize: 50,
   pullThreshold: 250,
-  zIndex: 5
+  zIndex: Z_LAYER_TOOL_PULL_HANDLE
 };
 
 /**
@@ -87,7 +89,7 @@ export const DEFAULT_PULL_HANDLE_CONFIG: PullHandleConfig = {
 export const DEFAULT_NOTE_PANEL_CONFIG: NotePanelConfig = {
   width: 33, // 屏幕右侧1/3
   borderRadius: 16,
-  zIndex: 15
+  zIndex: Z_LAYER_PANEL_NOTE
 };
 
 /**
@@ -96,5 +98,5 @@ export const DEFAULT_NOTE_PANEL_CONFIG: NotePanelConfig = {
 export const DEFAULT_CLOSE_ZONE_CONFIG: CloseZoneConfig = {
   width: 80,
   opacity: 0.15,
-  zIndex: 14
+  zIndex: Z_LAYER_PANEL_CLOSE_ZONE
 };

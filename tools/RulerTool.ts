@@ -8,6 +8,7 @@
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
+import { Z_LAYER_TOOL_MEASUREMENT, Z_LAYER_TOOL_SNAP_INDICATOR } from '../src/config/index.js';
 import {
   ToolType,
   MeasurementPoint,
@@ -167,7 +168,7 @@ export class RulerTool {
       background: linear-gradient(90deg, #3498db, #2980b9);
       transform-origin: left center;
       pointer-events: none;
-      z-index: 50;
+      z-index: ${Z_LAYER_TOOL_MEASUREMENT};
       display: none;
       box-shadow: 0 0 4px rgba(52, 152, 219, 0.5);
     `;
@@ -183,7 +184,7 @@ export class RulerTool {
       font-size: 12px;
       border-radius: 4px;
       pointer-events: none;
-      z-index: 51;
+      z-index: ${Z_LAYER_TOOL_SNAP_INDICATOR};
       display: none;
       white-space: nowrap;
       border: 1px solid #3498db;

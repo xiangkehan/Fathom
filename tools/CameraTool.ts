@@ -9,6 +9,7 @@
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { ToolType, PhotoData } from './types.js';
+import { Z_LAYER_TOOL_MEASUREMENT, Z_LAYER_CONTROL_TOOL_UI, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
 
 /**
  * 拍照选项（用于文献任务）
@@ -111,7 +112,7 @@ export class CameraTool {
       border-radius: 8px;
       background: rgba(231, 76, 60, 0.1);
       pointer-events: none;
-      z-index: 50;
+      z-index: ${Z_LAYER_TOOL_MEASUREMENT};
       display: none;
       box-shadow: 
         0 0 0 2px rgba(231, 76, 60, 0.3),
@@ -186,7 +187,7 @@ export class CameraTool {
       background: rgba(0, 0, 0, 0.9);
       padding: 20px;
       border-radius: 12px;
-      z-index: 100;
+      z-index: ${Z_LAYER_CONTROL_TOOL_UI};
       display: none;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
     `;
@@ -365,7 +366,7 @@ export class CameraTool {
       position: fixed;
       inset: 0;
       background: rgba(231, 76, 60, 0.3);
-      z-index: 9999;
+      z-index: ${Z_LAYER_EFFECT_FLASH};
       pointer-events: none;
     `;
     document.body.appendChild(flash);
@@ -407,7 +408,7 @@ export class CameraTool {
       inset: 0;
       background: white;
       opacity: 0.8;
-      z-index: 9999;
+      z-index: ${Z_LAYER_EFFECT_FLASH};
       pointer-events: none;
     `;
     document.body.appendChild(flash);

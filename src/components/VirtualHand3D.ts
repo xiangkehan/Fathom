@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Emitter } from 'mitt';
 import type { Events, HandData } from '../core/EventBus.js';
 import { HAND_CONNECTIONS, HAND_COLORS } from '../../hand/index.js';
+import { Z_LAYER_HAND_VIRTUAL } from '../config/index.js';
 
 /**
  * VirtualHand3D - 3D 虚拟手渲染组件
@@ -101,8 +102,8 @@ export class VirtualHand3D {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     
     // 设置 canvas 的 z-index，确保虚拟手显示在文献卡片上方
-    const computedZIndex = getComputedStyle(this.container).zIndex;
-    const finalZIndex = computedZIndex === 'auto' ? 100 : parseInt(computedZIndex);
+    // 使用集中配置的 z-index
+    const finalZIndex = Z_LAYER_HAND_VIRTUAL;
     
     this.renderer.domElement.style.cssText = `
       position: absolute;

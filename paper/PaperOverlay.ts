@@ -10,6 +10,7 @@ import type { Paper, Task, MeasurementTask, PhotoTask, Point } from './types.js'
 import { MarkerState } from './types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
+import { Z_LAYER_CONTENT_PAPER_OVERLAY, Z_LAYER_PANEL_PHOTO_OPTIONS } from '../src/config/index.js';
 
 /**
  * 覆盖层配置
@@ -35,7 +36,7 @@ const DEFAULT_CONFIG: PaperOverlayConfig = {
   imageHeight: 400,
   markerRadius: 12,
   snapRadius: 30,
-  zIndex: 10
+  zIndex: Z_LAYER_CONTENT_PAPER_OVERLAY
 };
 
 /**
@@ -197,7 +198,7 @@ export class PaperOverlay {
       border-radius: 12px;
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
       pointer-events: auto;
-      z-index: ${this.config.zIndex + 10};
+      z-index: ${Z_LAYER_PANEL_PHOTO_OPTIONS};
     `;
 
     // 组装

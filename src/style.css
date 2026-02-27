@@ -43,14 +43,16 @@ html, body {
   pointer-events: none; /* 允许点击穿透到下层 */
 }
 
-/* 3D 虚拟手容器 - 全屏显示 */
+/* 3D 虚拟手容器 - 全屏显示
+ * z-index: Z_LAYER_HAND_VIRTUAL (50) - see src/config/zIndex.ts
+ */
 #virtual-hand-container {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 100;
+  z-index: 50;
   pointer-events: none;
 }
 
@@ -58,7 +60,9 @@ html, body {
   display: block;
 }
 
-/* 视频预览容器 - 右下角 */
+/* 视频预览容器 - 右下角
+ * z-index: Z_LAYER_UI_VIDEO_PREVIEW (60) - see src/config/zIndex.ts
+ */
 #video-preview {
   position: fixed;
   bottom: 20px;
@@ -69,7 +73,7 @@ html, body {
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.3);
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 10;
+  z-index: 60;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -85,7 +89,8 @@ html, body {
   position: fixed;
   top: 20px;
   left: 20px;
-  z-index: 200;
+  /* z-index: Z_LAYER_CONTROL_BUTTONS (100) - see src/config/zIndex.ts */
+  z-index: 100;
   display: flex;
   gap: 10px;
 }
@@ -122,24 +127,28 @@ html, body {
   box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
 }
 
-/* 标题 */
+/* 标题
+ * z-index: Z_LAYER_UI_HINTS (70) - see src/config/zIndex.ts
+ */
 #title {
   position: fixed;
   top: 20px;
   right: 20px;
-  z-index: 20;
+  z-index: 70;
   color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
   font-weight: 300;
   letter-spacing: 1px;
 }
 
-/* 手势状态面板 */
+/* 手势状态面板
+ * z-index: Z_LAYER_UI_HINTS (70) - see src/config/zIndex.ts
+ */
 #gesture-status {
   position: fixed;
   bottom: 140px; /* 在说明文字上方，增加间距避免重叠 */
   left: 20px;
-  z-index: 20;
+  z-index: 70;
   max-width: 300px;
   background-color: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
@@ -198,12 +207,14 @@ html, body {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* 说明文字 */
+/* 说明文字
+ * z-index: Z_LAYER_UI_HINTS (70) - see src/config/zIndex.ts
+ */
 #instructions {
   position: fixed;
   bottom: 20px;
   left: 20px;
-  z-index: 20;
+  z-index: 70;
   color: rgba(255, 255, 255, 0.5);
   font-size: 12px;
   max-width: 300px;

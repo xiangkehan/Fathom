@@ -9,6 +9,7 @@ import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { ToolType, CompassMeasurement } from './types.js';
 import { DIRECTIONS } from './config.js';
+import { Z_LAYER_TOOL_MEASUREMENT } from '../src/config/index.js';
 
 /**
  * 罗盘工具配置
@@ -90,7 +91,7 @@ export class CompassTool {
       width: 180px;
       height: 180px;
       pointer-events: none;
-      z-index: 50;
+      z-index: ${Z_LAYER_TOOL_MEASUREMENT};
       display: none;
     `;
 

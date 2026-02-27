@@ -4,6 +4,8 @@
  * "考古修复笔记" - 通过测量文献数据，逐步还原历史色彩
  */
 
+import { Z_LAYER_CONTENT_PAPER_PANEL, Z_LAYER_CONTENT_PAPER_OVERLAY } from '../src/config/index.js';
+
 /**
  * 文献管理器状态
  */
@@ -253,17 +255,16 @@ export interface PaperOverlayConfig {
 export const DEFAULT_PAPER_PANEL_CONFIG: PaperPanelConfig = {
   tabHeight: 48,
   cardGap: 12,
-  zIndex: 15
+  zIndex: Z_LAYER_CONTENT_PAPER_PANEL
 };
 
 /**
  * 默认文献覆盖层配置
- * z-index: 0 - 在虚拟手(z-index: 1)下方，在建筑场景上方
  */
 export const DEFAULT_PAPER_OVERLAY_CONFIG: PaperOverlayConfig = {
   imageWidth: 600,
   imageHeight: 400,
   markerRadius: 12,
   snapRadius: 30,
-  zIndex: 0
+  zIndex: Z_LAYER_CONTENT_PAPER_OVERLAY
 };

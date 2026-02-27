@@ -7,6 +7,7 @@
 
 import { Tool, ToolWheelConfig, ToolType } from './types.js';
 import { DEFAULT_WHEEL_CONFIG } from './config.js';
+import { Z_LAYER_TOOL_WHEEL } from '../src/config/index.js';
 
 /**
  * 轮盘依赖
@@ -66,7 +67,7 @@ export class ToolWheel {
       backdrop-filter: blur(10px);
       display: none;
       pointer-events: none;
-      z-index: 100;
+      z-index: ${Z_LAYER_TOOL_WHEEL};
     `;
 
     // 创建中心圆（装饰）
