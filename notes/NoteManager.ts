@@ -42,6 +42,11 @@ export class NoteManager {
   private pinchCount: number = 0;
   private readonly DOUBLE_PINCH_INTERVAL = 800; // 双击间隔时间(ms)
   
+  // 保持检测状态
+  private holdStartTime: number = 0;
+  private holdThresholdMet: boolean = false;
+  private readonly HOLD_DURATION = 500; // 保持0.5秒(500ms)
+  
   // 配置
   private pullThreshold: number;
 
@@ -93,11 +98,34 @@ export class NoteManager {
           const progress = this.pullHandle.getProgress();
           this.notePanel.updateByProgress(progress);
           
-          // 如果拖拽进度超过阈值，进入OPEN状态
+          // 检查是否达到完全打开阈值并保持0.5秒
           if (progress >= 1 && this.state === NoteState.PULLING) {
-            this.enterOpenState();
+            if (!this.holdThresholdMet) {
+              // 第一次达到阈值，记录时间
+              this.holdThresholdMet = true;
+              this.holdStartTime = Date.now();
+              console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
+            } else {
+              // 检查是否保持了0.5秒
+              const heldDuration = Date.now() - this.holdStartTime;
+              if (heldDuration >= this.HOLD_DURATION) {
+                this.enterOpenState();
+              }
+            }
+          } else if (progress >= 1 && this.state === NoteState.READY) {
+            // 从READY直接到阈值，也需要保持
+            this.state = NoteState.PULLING;
+            this.holdThresholdMet = true;
+            this.holdStartTime = Date.now();
           } else if (progress > 0.1) {
             this.state = NoteState.PULLING;
+            // 重置保持状态
+            this.holdThresholdMet = false;
+            this.holdStartTime = 0;
+          } else {
+            // 未达到阈值，重置保持状态
+            this.holdThresholdMet = false;
+            this.holdStartTime = 0;
           }
         }
       }
@@ -201,9 +229,24 @@ export class NoteManager {
       // 更新NotePanel显示
       this.notePanel.updateByProgress(progress);
       
-      // 检查是否达到完全打开阈值
+      // 检查是否达到完全打开阈值并保持0.5秒
       if (progress >= 1) {
-        this.enterOpenState();
+        if (!this.holdThresholdMet) {
+          // 第一次达到阈值，记录时间
+          this.holdThresholdMet = true;
+          this.holdStartTime = Date.now();
+          console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
+        } else {
+          // 检查是否保持了0.5秒
+          const heldDuration = Date.now() - this.holdStartTime;
+          if (heldDuration >= this.HOLD_DURATION) {
+            this.enterOpenState();
+          }
+        }
+      } else {
+        // 未达到阈值，重置保持状态
+        this.holdThresholdMet = false;
+        this.holdStartTime = 0;
       }
     }
   }
@@ -212,8 +255,16 @@ export class NoteManager {
    * 进入OPEN状态 - 完全打开笔记
    */
   private enterOpenState(): void {
+    // 防止重复进入
+    if (this.state === NoteState.OPEN) {
+      return;
+    }
+    
     this.state = NoteState.OPEN;
     this.isDragging = false;
+    // 重置保持状态
+    this.holdThresholdMet = false;
+    this.holdStartTime = 0;
     
     // 完全打开面板
     this.notePanel.open();
@@ -238,12 +289,18 @@ export class NoteManager {
     this.pullHandle.hide();
     this.closeHint.hide();
     
-    // 重置状态
+    // 重置所有状态
+    this.isDragging = false;
+    this.activeHandIndex = null;
+    this.holdThresholdMet = false;
+    this.holdStartTime = 0;
+    
+    // 延迟后进入CLOSED状态
     setTimeout(() => {
-      this.state = NoteState.CLOSED;
-      this.isDragging = false;
-      this.activeHandIndex = null;
-      console.log('[NoteManager] 笔记已关闭');
+      if (this.state === NoteState.CLOSING) {
+        this.state = NoteState.CLOSED;
+        console.log('[NoteManager] 笔记已关闭');
+      }
     }, 300);
   }
 
