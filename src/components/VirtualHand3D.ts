@@ -319,6 +319,14 @@ export class VirtualHand3D {
   }
 
   /**
+   * 获取相机（用于调试）
+   * DEBUG: 此方法仅用于调试，完成后可删除
+   */
+  getCamera(): THREE.PerspectiveCamera {
+    return this.camera;
+  }
+
+  /**
    * 清理资源
    */
   dispose(): void {

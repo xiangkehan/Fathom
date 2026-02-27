@@ -3,6 +3,8 @@ import { HandTracker } from '../hand/index.js';
 import { VirtualHand3D } from './components/VirtualHand3D.js';
 import { VideoPreview } from './components/VideoPreview.js';
 import { GestureStatus } from './components/GestureStatus.js';
+// DEBUG: 调试工具（完成后可删除整个 import 语句）
+import { initDebugSystem } from './components/DebugTools.js';
 
 /**
  * 主程序入口
@@ -43,6 +45,11 @@ class App {
     // 初始化手势状态显示
     this.gestureStatus = new GestureStatus(eventBus);
 
+    // DEBUG: 初始化调试系统（完成后可删除此代码块）
+    if (this.virtualHand3D) {
+      this.debugSystem = initDebugSystem(this.virtualHand3D.getCamera(), eventBus);
+    }
+
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());
     toggleCameraBtn?.addEventListener('click', () => this.toggleCamera());
@@ -53,6 +60,9 @@ class App {
   /**
    * 启动/停止追踪
    */
+  // DEBUG: 调试系统引用（完成后可删除）
+  private debugSystem: ReturnType<typeof initDebugSystem> | null = null;
+
   private async toggleTracking(): Promise<void> {
     if (!this.handTracker) return;
 
@@ -111,6 +121,17 @@ class App {
   private updateButtonText(id: string, text: string): void {
     const btn = document.getElementById(id);
     if (btn) btn.textContent = text;
+  }
+
+  /**
+   * DEBUG: 清理调试资源（完成后可删除此方法）
+   */
+  disposeDebug(): void {
+    if (this.debugSystem) {
+      this.debugSystem.debugger.dispose();
+      this.debugSystem.ui.remove();
+      this.debugSystem = null;
+    }
   }
 }
 

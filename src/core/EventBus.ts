@@ -27,6 +27,8 @@ type Events = {
   'camera:toggle': boolean;
   'gesture:pinch': GestureData;
   'gesture:fist': GestureData;
+  // DEBUG: 调试事件（完成后可删除）
+  'debug:rotateCamera': void;
 };
 
 // 创建并导出事件总线实例
