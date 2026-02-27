@@ -6,6 +6,10 @@ import { GestureStatus } from './components/GestureStatus.js';
 import { SceneManager } from './components/SceneManager.js';
 import { ToolManager } from '../tools/ToolManager.js';
 import { NoteManager } from '../notes/index.js';
+// 文献系统
+import { PaperManager } from '../paper/PaperManager.js';
+import { PaperPanel } from '../paper/PaperPanel.js';
+import type { PapersData, Chapter } from '../paper/types.js';
 // DEBUG: 调试工具（完成后可删除整个 import 语句）
 import { initDebugSystem } from './components/DebugTools.js';
 
@@ -22,7 +26,10 @@ class App {
   private sceneManager: SceneManager | null = null;
   private toolManager: ToolManager | null = null;
   private noteManager: NoteManager | null = null;
+  private paperManager: PaperManager | null = null;
   private stream: MediaStream | null = null;
+  // 文献数据缓存
+  private papersData: PapersData | null = null;
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
@@ -73,6 +80,9 @@ class App {
 
     // 初始化研究笔记系统
     this.noteManager = new NoteManager(eventBus);
+
+    // 加载并初始化文献系统
+    await this.initPaperSystem();
 
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());
@@ -145,6 +155,53 @@ class App {
   private updateButtonText(id: string, text: string): void {
     const btn = document.getElementById(id);
     if (btn) btn.textContent = text;
+  }
+
+  /**
+   * 初始化文献系统
+   */
+  private async initPaperSystem(): Promise<void> {
+    try {
+      // 加载papers.json数据
+      const response = await fetch('/data/papers.json');
+      if (!response.ok) {
+        throw new Error(`加载papers.json失败: ${response.status}`);
+      }
+      
+      this.papersData = await response.json() as PapersData;
+      console.log('[App] 文献数据加载成功:', this.papersData.chapters.length, '个章节');
+
+      // 创建PaperManager
+      this.paperManager = new PaperManager({
+        eventBus,
+        chapters: this.papersData.chapters
+      });
+
+      // 创建PaperPanel并集成到NotePanel
+      const paperPanel = new PaperPanel(
+        this.papersData.chapters,
+        (paperId, chapterId) => {
+          console.log('[App] 选择文献:', paperId, chapterId);
+        },
+        eventBus
+      );
+
+      // 将PaperPanel设置到NotePanel
+      if (this.noteManager) {
+        const notePanel = (this.noteManager as any).notePanel;
+        if (notePanel && notePanel.setPaperPanel) {
+          notePanel.setPaperPanel(paperPanel);
+        }
+      }
+
+      // 保存PaperPanel引用
+      (this.paperManager as any).paperPanel = paperPanel;
+
+      console.log('[App] 文献系统初始化完成');
+    } catch (error) {
+      console.error('[App] 初始化文献系统失败:', error);
+      // 文献系统初始化失败不应阻止主应用运行
+    }
   }
 
   /**
