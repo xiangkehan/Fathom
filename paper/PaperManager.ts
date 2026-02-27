@@ -97,7 +97,7 @@ export class PaperManager {
   initializePaperPanel(container: HTMLElement): void {
     this.paperPanel = new PaperPanel(
       this.chapters,
-      this.onPaperSelect.bind(this),
+      this.selectPaper.bind(this),
       this.eventBus
     );
     
@@ -131,9 +131,9 @@ export class PaperManager {
   }
 
   /**
-   * 处理文献选择
+   * 处理文献选择（公共方法，供外部调用）
    */
-  private onPaperSelect(paperId: string, chapterId: string): void {
+  selectPaper(paperId: string, chapterId: string): void {
     if (this.state !== PaperState.IDLE) {
       console.log('[PaperManager] 当前有文献正在进行，请先完成');
       return;

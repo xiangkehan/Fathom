@@ -182,6 +182,8 @@ class App {
         this.papersData.chapters,
         (paperId, chapterId) => {
           console.log('[App] 选择文献:', paperId, chapterId);
+          // 调用 PaperManager 处理文献选择
+          this.paperManager?.selectPaper(paperId, chapterId);
         },
         eventBus
       );
