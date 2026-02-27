@@ -13,8 +13,11 @@ import {
   ToolWheelState,
   ToolManagerDeps
 } from './types.js';
-import { TOOLS, STATE_DEBOUNCE_MS } from './config.js';
+import { TOOLS, STATE_DEBOUNCE_MS, YINGZAO_UNITS } from './config.js';
 import { ToolWheel } from './ToolWheel.js';
+import { RulerTool } from './RulerTool.js';
+import { CameraTool } from './CameraTool.js';
+import { CompassTool } from './CompassTool.js';
 
 /**
  * 工具管理器类
@@ -48,6 +51,14 @@ export class ToolManager {
     pinch?: (data: any) => void;
   } = {};
 
+  // 工具实例
+  private tools: Map<ToolType, RulerTool | CameraTool | CompassTool> = new Map();
+  private currentTool: RulerTool | CameraTool | CompassTool | null = null;
+
+  // 捏合状态追踪
+  private pinchStartPosition: { x: number; y: number } | null = null;
+  private isPinching: boolean = false;
+
   /**
    * 构造函数
    */
@@ -64,7 +75,45 @@ export class ToolManager {
     // 绑定事件监听
     this.bindEvents();
 
+    // 初始化工具实例
+    this.initializeTools();
+
     console.log('[ToolManager] 初始化完成');
+  }
+
+  /**
+   * 初始化工具实例
+   */
+  private initializeTools(): void {
+    // 营造尺工具
+    const rulerTool = new RulerTool({
+      eventBus: this.eventBus,
+      pixelToChi: YINGZAO_UNITS.CHI_TO_PIXEL,
+      onMeasurementComplete: (measurement) => {
+        console.log('[ToolManager] 营造尺测量完成:', measurement);
+      }
+    });
+    this.tools.set(ToolType.RULER, rulerTool);
+
+    // 相机工具
+    const cameraTool = new CameraTool({
+      eventBus: this.eventBus,
+      onPhotoTaken: (photo) => {
+        console.log('[ToolManager] 照片已拍摄:', photo.id);
+      }
+    });
+    this.tools.set(ToolType.CAMERA, cameraTool);
+
+    // 罗盘工具
+    const compassTool = new CompassTool({
+      eventBus: this.eventBus,
+      onAngleLocked: (measurement) => {
+        console.log('[ToolManager] 罗盘角度锁定:', measurement);
+      }
+    });
+    this.tools.set(ToolType.COMPASS, compassTool);
+
+    console.log('[ToolManager] 工具实例初始化完成');
   }
 
   /**
@@ -90,9 +139,10 @@ export class ToolManager {
     this.eventBus.on('gesture:pinch', this.handlers.pinch);
 
     // 监听手部位置更新（用于轮盘选择）
-    this.eventBus.on('hand:landmarks', (data: any) => {
+    this.handlers.handMove = (data: any) => {
       this.onHandMove(data);
-    });
+    };
+    this.eventBus.on('hand:landmarks', this.handlers.handMove);
   }
 
   /**
@@ -141,11 +191,50 @@ export class ToolManager {
    * 处理捏合事件
    */
   private onPinch(data: any): void {
-    // 捏合事件传递给当前激活的工具
-    if (this.state === ToolState.TOOL_ACTIVE && this.activeTool !== ToolType.NONE) {
-      // TODO: 将捏合事件传递给具体工具
-      console.log(`[ToolManager] 捏合事件传递给工具: ${this.activeTool}`);
-    }
+    // 只在工具激活状态下处理捏合
+    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
+
+    const gestures = data.gestures || [];
+    
+    gestures.forEach((gesture: any) => {
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      // 获取捏合位置（屏幕坐标）
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+
+      if (pinch.isPinched && !this.isPinching) {
+        // 捏合开始
+        this.isPinching = true;
+        this.pinchStartPosition = { x: screenX, y: screenY };
+        
+        // 传递给具体工具
+        if (this.currentTool instanceof RulerTool) {
+          this.currentTool.onPinchStart({ x: screenX, y: screenY });
+        } else if (this.currentTool instanceof CameraTool) {
+          this.currentTool.takePhoto();
+        } else if (this.currentTool instanceof CompassTool) {
+          this.currentTool.lockAngle();
+        }
+        
+        console.log(`[ToolManager] 捏合开始 at (${screenX}, ${screenY})`);
+      } else if (pinch.isPinched && this.isPinching) {
+        // 捏合移动中
+        if (this.currentTool instanceof RulerTool) {
+          this.currentTool.onPinchMove({ x: screenX, y: screenY });
+        }
+      } else if (!pinch.isPinched && this.isPinching) {
+        // 捏合结束
+        this.isPinching = false;
+        
+        if (this.currentTool instanceof RulerTool) {
+          this.currentTool.onPinchEnd();
+        }
+        
+        console.log('[ToolManager] 捏合结束');
+      }
+    });
   }
 
   /**
@@ -219,9 +308,13 @@ export class ToolManager {
     // 关闭轮盘
     this.closeWheel();
 
-    console.log(`[ToolManager] 工具激活: ${toolType}`);
-
-    // TODO: 初始化具体工具
+    // 激活具体工具
+    const tool = this.tools.get(toolType);
+    if (tool) {
+      this.currentTool = tool;
+      tool.activate();
+      console.log(`[ToolManager] 工具激活: ${toolType}`);
+    }
   }
 
   /**
@@ -230,10 +323,16 @@ export class ToolManager {
   private deactivateTool(): void {
     console.log(`[ToolManager] 工具关闭: ${this.activeTool}`);
 
+    // 停用当前工具
+    if (this.currentTool) {
+      this.currentTool.deactivate();
+      this.currentTool = null;
+    }
+
     this.activeTool = ToolType.NONE;
     this.setState(ToolState.IDLE);
-
-    // TODO: 清理工具状态
+    this.isPinching = false;
+    this.pinchStartPosition = null;
   }
 
   /**
@@ -333,6 +432,13 @@ export class ToolManager {
     if (this.handlers.pinch) {
       this.eventBus.off('gesture:pinch', this.handlers.pinch);
     }
+    if (this.handlers.handMove) {
+      this.eventBus.off('hand:landmarks', this.handlers.handMove);
+    }
+
+    // 销毁工具实例
+    this.tools.forEach(tool => tool.destroy());
+    this.tools.clear();
 
     // 销毁轮盘
     this.wheel.destroy();

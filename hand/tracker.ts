@@ -190,11 +190,12 @@ export class HandTracker {
     handedness: string[],
     timestamp: number
   ): void {
-    const gestureStates = this.gestureDetector.detect(landmarks, handedness);
+    const gestureStates = this.gestureDetector.detect(landmarks, handedness, Date.now());
 
     // 分离捏合和握拳事件
     const pinchGestures = gestureStates.filter(g => g.pinch.isPinched);
     const fistGestures = gestureStates.filter(g => g.fist.isFist);
+    const fistHoldGestures = gestureStates.filter(g => g.fistHold.triggered);
 
     // 发布捏合事件
     if (pinchGestures.length > 0) {
@@ -211,6 +212,16 @@ export class HandTracker {
         timestamp
       });
     }
+
+    // 发布握拳持续事件
+    fistHoldGestures.forEach(gesture => {
+      this.eventBus.emit('gesture:fist:hold', {
+        handIndex: gesture.handIndex,
+        isLeft: gesture.isLeft,
+        duration: gesture.fistHold.duration,
+        position: gesture.fistHold.position
+      });
+    });
   }
 
   /**

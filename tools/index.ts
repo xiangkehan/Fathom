@@ -34,3 +34,6 @@ export {
 // 组件导出
 export { ToolManager } from './ToolManager.js';
 export { ToolWheel } from './ToolWheel.js';
+export { RulerTool } from './RulerTool.js';
+export { CameraTool } from './CameraTool.js';
+export { CompassTool } from './CompassTool.js';
