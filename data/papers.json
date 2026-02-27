@@ -1,0 +1,110 @@
+{
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "赵州桥",
+      "order": 1,
+      "papers": [
+        {
+          "id": "paper-1-1",
+          "title": "桥拱跨度测量",
+          "description": "赵州桥大券净跨约三十七米，为全世界古代敞肩桥之最。在结构法上，此大券弧券的径约为一八·五公尺，由二十一道单券排比而成。券上施伏，两端各施两小券。请测量大券的净跨长度。",
+          "images": {
+            "grayscale": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
+            "color": "assets/papers/zhaozhou-bridge/side-color.png"
+          },
+          "tasks": [
+            {
+              "id": "task-1-1-1",
+              "type": "measurement",
+              "tool": "ruler",
+              "pointA": {
+                "x": 100,
+                "y": 250
+              },
+              "pointB": {
+                "x": 500,
+                "y": 250
+              },
+              "correctValue": {
+                "chi": 0,
+                "cun": 0,
+                "fen": 0,
+                "totalFen": 370
+              },
+              "tolerance": {
+                "fen": 10
+              },
+              "label": "大券净跨"
+            }
+          ]
+        },
+        {
+          "id": "paper-1-2",
+          "title": "小券拱测量",
+          "description": "两端各施两小券(第十图)。小券的墩壁及券的形式，券墩与大券的关系，与大桥完全一致。唯一不同之点，只在小券尺寸与大券尺寸在比例上微有不同。请测量小券的拱宽度。",
+          "images": {
+            "grayscale": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",
+            "color": "assets/papers/zhaozhou-bridge/arch-color.png"
+          },
+          "tasks": [
+            {
+              "id": "task-1-2-1",
+              "type": "measurement",
+              "tool": "ruler",
+              "pointA": {
+                "x": 150,
+                "y": 200
+              },
+              "pointB": {
+                "x": 350,
+                "y": 200
+              },
+              "correctValue": {
+                "chi": 0,
+                "cun": 0,
+                "fen": 0,
+                "totalFen": 180
+              },
+              "tolerance": {
+                "fen": 5
+              },
+              "label": "小券宽度"
+            }
+          ]
+        },
+        {
+          "id": "paper-1-3",
+          "title": "门楼拍摄",
+          "description": "赵州桥南端建有门楼，为明代所建，是赵州桥的标志性建筑之一。请在下方三张图片中，找出赵州桥门楼的照片并拍摄。",
+          "images": {
+            "grayscale": "assets/papers/zhaozhou-bridge/gatehouse-bw.jpeg",
+            "color": "assets/papers/zhaozhou-bridge/gatehouse-color.png"
+          },
+          "tasks": [
+            {
+              "id": "task-1-3-1",
+              "type": "photo",
+              "description": "请识别并拍摄赵州桥门楼",
+              "correctAnswer": "gatehouse",
+              "options": [
+                {
+                  "id": "gatehouse",
+                  "image": "assets/papers/zhaozhou-bridge/gatehouse-bw.jpeg"
+                },
+                {
+                  "id": "wrong-1",
+                  "image": "assets/papers/zhaozhou-bridge/wrong-1.jpeg"
+                },
+                {
+                  "id": "wrong-2",
+                  "image": "assets/papers/zhaozhou-bridge/wrong-2.jpeg"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
