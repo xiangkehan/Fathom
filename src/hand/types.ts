@@ -104,7 +104,7 @@ export const DEFAULT_TRACKER_CONFIG: TrackerConfig = {
   maxHands: 2,
   minDetectionConfidence: 0.7,
   minTrackingConfidence: 0.5,
-  mirrorMode: true,
+  mirrorMode: false,
 };
 
 /** 手部追踪器接口 */

@@ -314,6 +314,6 @@ export function createHandTracker(config?: Partial<TrackerConfig>): HandTracker 
     maxHands: config?.maxHands ?? 2,
     minDetectionConfidence: config?.minDetectionConfidence ?? 0.7,
     minTrackingConfidence: config?.minTrackingConfidence ?? 0.5,
-    mirrorMode: config?.mirrorMode ?? true,
+    mirrorMode: config?.mirrorMode ?? false,
   });
 }

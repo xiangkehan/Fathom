@@ -105,7 +105,7 @@ function App() {
           maxHands: 2,
           minDetectionConfidence: 0.7,
           minTrackingConfidence: 0.5,
-          mirrorMode: true,
+          mirrorMode: false,
         });
 
         await tracker.initialize();
