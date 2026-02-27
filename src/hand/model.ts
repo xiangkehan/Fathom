@@ -182,6 +182,19 @@ export class VirtualHandModel {
     }
   }
 
+  /** 设置基础色调（用于区分左右手） */
+  setBaseTint(color: THREE.ColorRepresentation, intensity: number = 0.3): void {
+    const tintColor = new THREE.Color(color);
+    for (const joint of this.joints) {
+      const mat = joint.material as THREE.MeshStandardMaterial;
+      mat.color.lerp(tintColor, intensity);
+    }
+    for (const bone of this.bones) {
+      const mat = bone.material as THREE.MeshStandardMaterial;
+      mat.color.lerp(tintColor, intensity);
+    }
+  }
+
   /** 设置材质颜色 */
   setMaterialColor(color: THREE.ColorRepresentation): void {
     for (const joint of this.joints) {
