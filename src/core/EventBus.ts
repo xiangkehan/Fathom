@@ -36,6 +36,20 @@ type FistHoldData = {
   };
 };
 
+// 食指伸出事件数据
+type IndexUpData = {
+  /** 手部索引 */
+  handIndex: number;
+  /** 是否左手 */
+  isLeft: boolean;
+  /** 食指指尖位置 */
+  position: {
+    x: number;
+    y: number;
+    z: number;
+  };
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
@@ -44,6 +58,7 @@ type Events = {
   'gesture:pinch': GestureData;
   'gesture:fist': GestureData;
   'gesture:fist:hold': FistHoldData;
+  'gesture:indexup': IndexUpData;
   // DEBUG: 调试事件（完成后可删除）
   'debug:rotateCamera': void;
 };
@@ -52,4 +67,4 @@ type Events = {
 export const eventBus = mitt<Events>();
 
 // 重新导出类型
-export type { HandLandmarks, HandData, GestureData, FistHoldData, Events };
+export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, Events };

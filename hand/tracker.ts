@@ -196,6 +196,7 @@ export class HandTracker {
     const pinchGestures = gestureStates.filter(g => g.pinch.isPinched);
     const fistGestures = gestureStates.filter(g => g.fist.isFist);
     const fistHoldGestures = gestureStates.filter(g => g.fistHold.triggered);
+    const indexUpGestures = gestureStates.filter(g => g.indexUp.isIndexUp);
 
     // 发布捏合事件
     if (pinchGestures.length > 0) {
@@ -218,6 +219,15 @@ export class HandTracker {
         isLeft: gesture.isLeft,
         duration: gesture.fistHold.duration,
         position: gesture.fistHold.position
+      });
+    });
+
+    // 发布食指伸出事件
+    indexUpGestures.forEach(gesture => {
+      this.eventBus.emit('gesture:indexup', {
+        handIndex: gesture.handIndex,
+        isLeft: gesture.isLeft,
+        position: gesture.indexUp.indexTip
       });
     });
   }

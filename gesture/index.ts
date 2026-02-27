@@ -6,6 +6,7 @@ export {
   DEFAULT_PINCH_CONFIG,
   DEFAULT_FIST_CONFIG,
   DEFAULT_FIST_HOLD_CONFIG,
+  DEFAULT_INDEX_UP_CONFIG,
   GESTURE_LANDMARKS,
   FINGERS_FOR_FIST
 } from './config.js';
@@ -14,7 +15,8 @@ export type {
   GestureConfig,
   PinchConfig,
   FistConfig,
-  FistHoldConfig
+  FistHoldConfig,
+  IndexUpConfig
 } from './config.js';
 
 export type {
@@ -22,6 +24,7 @@ export type {
   PinchState,
   FistState,
   FistHoldState,
+  IndexUpState,
   HandGestureState,
   GestureEventData
 } from './types.js';

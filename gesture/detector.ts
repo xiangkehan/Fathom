@@ -5,7 +5,7 @@
  * 支持双手独立检测，带防抖处理
  */
 
-import type { Landmark, PinchState, FistState, FistHoldState, HandGestureState } from './types.js';
+import type { Landmark, PinchState, FistState, FistHoldState, IndexUpState, HandGestureState } from './types.js';
 import {
   DEFAULT_GESTURE_CONFIG,
   GESTURE_LANDMARKS,
@@ -22,6 +22,7 @@ export class GestureDetector {
   // 防抖状态缓存
   private pinchDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
   private fistDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
+  private indexUpDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
 
   // 握拳持续检测状态
   private fistHoldState: Map<number, {
@@ -36,7 +37,8 @@ export class GestureDetector {
       ...config,
       pinch: { ...DEFAULT_GESTURE_CONFIG.pinch, ...config.pinch },
       fist: { ...DEFAULT_GESTURE_CONFIG.fist, ...config.fist },
-      fistHold: { ...DEFAULT_GESTURE_CONFIG.fistHold, ...config.fistHold }
+      fistHold: { ...DEFAULT_GESTURE_CONFIG.fistHold, ...config.fistHold },
+      indexUp: { ...DEFAULT_GESTURE_CONFIG.indexUp, ...config.indexUp }
     };
   }
 
@@ -66,12 +68,16 @@ export class GestureDetector {
       // 检测握拳持续
       const fistHold = this.detectFistHold(hand, index, fist.isFist, timestamp);
 
+      // 检测食指指天
+      const indexUp = this.detectIndexUp(hand, index);
+
       results.push({
         handIndex: index,
         isLeft,
         pinch,
         fist,
-        fistHold
+        fistHold,
+        indexUp
       });
 
       if (this.config.debug) {
@@ -314,11 +320,84 @@ export class GestureDetector {
   }
 
   /**
+   * 检测食指指天手势
+   * 判定条件：食指伸直，其他手指弯曲
+   * @param hand 手部关键点
+   * @param handIndex 手部索引
+   * @returns 食指指天状态
+   */
+  private detectIndexUp(hand: Landmark[], handIndex: number): IndexUpState {
+    // 获取食指关键点
+    const indexTip = hand[GESTURE_LANDMARKS.INDEX_FINGER_TIP];
+    const indexMcp = hand[GESTURE_LANDMARKS.INDEX_FINGER_MCP];
+    
+    // 计算食指伸直程度（指尖到MCP的距离）
+    const indexExtension = this.calculateDistance(indexTip, indexMcp);
+    
+    // 判断其他手指的弯曲程度
+    const otherFingers = FINGERS_FOR_FIST.slice(1); // 排除食指（食指是FINGERS_FOR_FIST的第一个）
+    let bentCount = 0;
+    let totalBendRatio = 0;
+    
+    otherFingers.forEach(finger => {
+      const tip = hand[finger.tip];
+      const mcp = hand[finger.mcp];
+      const tipToMcp = this.calculateDistance(tip, mcp);
+      
+      // 归一化弯曲程度
+      let bendRatio = 0;
+      if (tipToMcp <= this.config.indexUp.otherBendThreshold * 0.5) {
+        bendRatio = 1; // 完全弯曲
+      } else if (tipToMcp < this.config.indexUp.otherBendThreshold) {
+        bendRatio = 1 - (tipToMcp - this.config.indexUp.otherBendThreshold * 0.5) /
+          (this.config.indexUp.otherBendThreshold - this.config.indexUp.otherBendThreshold * 0.5);
+      }
+      
+      bendRatio = Math.max(0, Math.min(1, bendRatio));
+      totalBendRatio += bendRatio;
+      
+      if (bendRatio > 0.5) {
+        bentCount++;
+      }
+    });
+    
+    // 判断是否食指指天：食指伸直 + 其他手指弯曲
+    const isIndexExtended = indexExtension >= this.config.indexUp.indexExtendThreshold;
+    const enoughFingersBent = bentCount >= this.config.indexUp.requiredBentFingers;
+    const isCurrentlyIndexUp = isIndexExtended && enoughFingersBent;
+    
+    // 防抖处理
+    const debouncedState = this.applyDebounce(
+      handIndex,
+      'indexUp' as 'pinch' | 'fist',
+      isCurrentlyIndexUp,
+      this.config.indexUp.debounceFrames
+    );
+    
+    // 计算食指伸直程度 (0-1)
+    let indexExtensionRatio = 0;
+    if (indexExtension >= this.config.indexUp.indexExtendThreshold) {
+      indexExtensionRatio = 1;
+    } else if (indexExtension > this.config.indexUp.indexExtendThreshold * 0.5) {
+      indexExtensionRatio = (indexExtension - this.config.indexUp.indexExtendThreshold * 0.5) /
+        (this.config.indexUp.indexExtendThreshold - this.config.indexUp.indexExtendThreshold * 0.5);
+    }
+    
+    return {
+      isIndexUp: debouncedState,
+      indexExtension: Math.max(0, Math.min(1, indexExtensionRatio)),
+      otherFingersBend: totalBendRatio / 3,
+      indexTip
+    };
+  }
+
+  /**
    * 重置指定手的防抖状态
    */
   resetHand(handIndex: number): void {
     this.pinchDebounce.delete(handIndex);
     this.fistDebounce.delete(handIndex);
+    this.indexUpDebounce.delete(handIndex);
     this.fistHoldState.delete(handIndex);
   }
 
@@ -328,6 +407,7 @@ export class GestureDetector {
   reset(): void {
     this.pinchDebounce.clear();
     this.fistDebounce.clear();
+    this.indexUpDebounce.clear();
     this.fistHoldState.clear();
   }
 }

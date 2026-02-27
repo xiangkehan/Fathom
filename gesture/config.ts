@@ -41,12 +41,27 @@ export interface FistHoldConfig {
 }
 
 /**
+ * 食指指天检测配置
+ */
+export interface IndexUpConfig {
+  /** 食指伸直距离阈值 - 指尖到MCP距离大于此值视为伸直 */
+  indexExtendThreshold: number;
+  /** 其他手指弯曲距离阈值 - 小于此值视为弯曲 */
+  otherBendThreshold: number;
+  /** 需要弯曲的手指数量 (食指除外) */
+  requiredBentFingers: number;
+  /** 防抖帧数 */
+  debounceFrames: number;
+}
+
+/**
  * 手势检测器配置
  */
 export interface GestureConfig {
   pinch: PinchConfig;
   fist: FistConfig;
   fistHold: FistHoldConfig;
+  indexUp: IndexUpConfig;
   /** 是否启用调试日志 */
   debug: boolean;
 }
@@ -88,12 +103,27 @@ export const DEFAULT_FIST_HOLD_CONFIG: FistHoldConfig = {
 };
 
 /**
+ * 默认食指指天检测配置
+ * 
+ * indexExtendThreshold: 0.25 - 食指伸直阈值(指尖到MCP距离)
+ * otherBendThreshold: 0.12 - 其他手指弯曲阈值
+ * requiredBentFingers: 3 - 至少需要3根其他手指弯曲
+ */
+export const DEFAULT_INDEX_UP_CONFIG: IndexUpConfig = {
+  indexExtendThreshold: 0.25,
+  otherBendThreshold: 0.12,
+  requiredBentFingers: 3,
+  debounceFrames: 3
+};
+
+/**
  * 默认手势检测配置
  */
 export const DEFAULT_GESTURE_CONFIG: GestureConfig = {
   pinch: DEFAULT_PINCH_CONFIG,
   fist: DEFAULT_FIST_CONFIG,
   fistHold: DEFAULT_FIST_HOLD_CONFIG,
+  indexUp: DEFAULT_INDEX_UP_CONFIG,
   debug: false
 };
 

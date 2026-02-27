@@ -54,6 +54,21 @@ export interface FistHoldState {
 }
 
 /**
+ * 食指指天状态
+ * 用于研究笔记呼出：4指握拳，只竖食指
+ */
+export interface IndexUpState {
+  /** 是否食指指天 */
+  isIndexUp: boolean;
+  /** 食指伸直程度 (0-1) */
+  indexExtension: number;
+  /** 其他手指弯曲程度 (0-1，越高表示越弯曲) */
+  otherFingersBend: number;
+  /** 食指指尖位置 */
+  indexTip: Landmark;
+}
+
+/**
  * 单只手的完整手势状态
  */
 export interface HandGestureState {
@@ -67,6 +82,8 @@ export interface HandGestureState {
   fist: FistState;
   /** 握拳持续状态 */
   fistHold: FistHoldState;
+  /** 食指指天状态 */
+  indexUp: IndexUpState;
 }
 
 /**
