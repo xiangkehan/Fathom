@@ -40,8 +40,8 @@ export class HandTracker {
     this.eventBus = eventBus;
     this.config = { ...DEFAULT_CONFIG, ...config };
     
-    // 初始化手势检测器
-    this.gestureDetector = new GestureDetector();
+    // 初始化手势检测器（启用调试模式）
+    this.gestureDetector = new GestureDetector({ debug: true });
   }
 
   /**

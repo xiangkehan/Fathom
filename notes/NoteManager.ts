@@ -37,10 +37,13 @@ export class NoteManager {
   // 手部位置缓存（用于握拳检测时获取手腕坐标）
   private handLandmarks: HandData['landmarks'] | null = null;
   
-  // 双击捏合检测状态
-  private lastPinchTime: number = 0;
-  private pinchCount: number = 0;
-  private readonly DOUBLE_PINCH_INTERVAL = 800; // 双击间隔时间(ms)
+  // 双击捏合检测状态 - 按左手索引独立跟踪
+  private pinchState: Map<number, {
+    lastPinchState: boolean;    // 上一次的捏合状态，用于边沿检测
+    edgeState: 0 | 1 | 2;       // 0=等待上升沿, 1=等待下降沿, 2=等待第二次上升沿
+    lastPinchTime: number;      // 上次捏合时间
+  }> = new Map();
+  private readonly DOUBLE_PINCH_INTERVAL = 1200; // 双击间隔时间(ms)，增加到1.2秒更宽松
   
   // 保持检测状态
   private holdStartTime: number = 0;
@@ -61,6 +64,9 @@ export class NoteManager {
     
     // 绑定事件
     this.bindEvents();
+    
+    // 输出双击检测配置信息
+    console.log(`[NoteManager] 双击检测已初始化: 时间间隔=${this.DOUBLE_PINCH_INTERVAL}ms`);
   }
 
   /**
@@ -107,62 +113,118 @@ export class NoteManager {
           }
           
           // 检查是否达到完全打开阈值并保持0.5秒
-          if (progress >= 1) {
+          // 使用容差(0.95)避免轻微抖动导致计时重置
+          const PROGRESS_TOLERANCE = 0.95;
+          if (progress >= PROGRESS_TOLERANCE) {
             if (!this.holdThresholdMet) {
               this.holdThresholdMet = true;
               this.holdStartTime = Date.now();
               console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
             } else {
               const heldDuration = Date.now() - this.holdStartTime;
-              console.log(`[NoteManager] 已保持 ${heldDuration}ms`);
+              console.log(`[NoteManager] 已保持 ${heldDuration}ms / ${this.HOLD_DURATION}ms`);
               if (heldDuration >= this.HOLD_DURATION) {
+                console.log('[NoteManager] 计时完成，进入OPEN状态');
                 this.enterOpenState();
               }
             }
           } else {
-            this.holdThresholdMet = false;
-            this.holdStartTime = 0;
+            // 只有显著回弹(低于0.8)才重置计时，避免轻微抖动
+            if (progress < 0.8) {
+              this.holdThresholdMet = false;
+              this.holdStartTime = 0;
+              console.log('[NoteManager] 进度回弹过多，重置计时');
+            }
           }
         }
       }
     });
 
-    // 监听捏合事件 - 用于关闭笔记（双击捏合）
+    // 监听捏合事件 - 用于关闭笔记（双击：上升沿->下降沿->上升沿）
     this.eventBus.on('gesture:pinch', (data: GestureData) => {
       // 只在笔记打开状态下检测
       if (this.state !== NoteState.OPEN) return;
       
-      // 检查是否是左手捏合
-      const leftHandPinch = data.gestures.find(g => {
-        return g.isLeft && g.pinch.isPinched;
-      });
+      // 获取所有左手（MediaPipe索引可能变化，需要遍历）
+      const leftHands = data.gestures.filter(g => g.isLeft);
+      if (leftHands.length === 0) return;
       
-      if (leftHandPinch) {
-        const currentTime = Date.now();
+      const currentTime = Date.now();
+      
+      // 清理已不存在的手的状态（防止内存泄漏）
+      const activeHandIndices = new Set(leftHands.map(g => g.handIndex));
+      for (const [handIndex, _] of this.pinchState) {
+        if (!activeHandIndices.has(handIndex)) {
+          console.log(`[NoteManager 双击检测] 手${handIndex} 丢失，清理状态`);
+          this.pinchState.delete(handIndex);
+        }
+      }
+      
+      // 遍历所有左手处理双击
+      leftHands.forEach(leftHand => {
+        const handIndex = leftHand.handIndex;
+        const isPinched = leftHand.pinch.isPinched;
+        const pinchStrength = leftHand.pinch.strength;
+        const pinchDistance = leftHand.pinch.distance;
         
-        // 检查是否在上次捏合的时间间隔内
-        if (currentTime - this.lastPinchTime < this.DOUBLE_PINCH_INTERVAL) {
-          this.pinchCount++;
-          
-          // 检测到双击捏合
-          if (this.pinchCount >= 2) {
-            console.log('[NoteManager] 检测到左手双击捏合，关闭笔记');
-            this.closeNotes();
-            this.pinchCount = 0;
-            this.lastPinchTime = 0;
-            return;
-          }
-          
-          // 第一次捏合后显示提示动画
-          this.closeHint.showFirstPinch();
-        } else {
-          // 重置计数
-          this.pinchCount = 1;
-          this.closeHint.showHint();
+        // 获取或初始化该手的状态
+        let state = this.pinchState.get(handIndex);
+        if (!state) {
+          state = {
+            lastPinchState: false,
+            edgeState: 0,
+            lastPinchTime: 0
+          };
+          this.pinchState.set(handIndex, state);
         }
         
-        this.lastPinchTime = currentTime;
-      }
+        // 边沿检测
+        const risingEdge = isPinched && !state.lastPinchState;
+        const fallingEdge = !isPinched && state.lastPinchState;
+        
+        // 仅在状态变化时输出调试信息
+        if (risingEdge || fallingEdge) {
+          console.log(`[NoteManager 双击检测] 手${handIndex}: last=${state.lastPinchState} -> now=${isPinched}, edgeState=${state.edgeState}, rising=${risingEdge}, falling=${fallingEdge}`);
+        }
+        
+        // 更新状态缓存
+        state.lastPinchState = isPinched;
+        
+        // 双击状态机
+        switch (state.edgeState) {
+          case 0: // 等待第一次上升沿
+            if (risingEdge) {
+              state.edgeState = 1;
+              state.lastPinchTime = currentTime;
+              this.closeHint.showHint();
+              console.log(`[NoteManager 双击检测] 手${handIndex}: 上升沿#1, 状态0->1`);
+            }
+            break;
+            
+          case 1: // 等待下降沿（第一次松开）
+            if (fallingEdge) {
+              state.edgeState = 2;
+              console.log(`[NoteManager 双击检测] 手${handIndex}: 下降沿, 状态1->2`);
+            }
+            break;
+            
+          case 2: // 等待第二次上升沿
+            const elapsed = currentTime - state.lastPinchTime;
+            if (elapsed > this.DOUBLE_PINCH_INTERVAL) {
+              state.edgeState = 0;
+              console.log(`[NoteManager 双击检测] 手${handIndex}: 超时${elapsed}ms, 重置`);
+              return;
+            }
+            
+            if (risingEdge) {
+              console.log(`[NoteManager 双击检测] 手${handIndex}: 上升沿#2, 双击完成! 用时${elapsed}ms`);
+              // 双击完成，清空所有状态并关闭笔记
+              this.pinchState.clear();
+              this.closeNotes();
+            }
+            break;
+        }
+      });
     });
 
     // 监听手部追踪丢失 - 如果未完全打开则关闭笔记
@@ -248,7 +310,9 @@ export class NoteManager {
       this.notePanel.updateByProgress(progress);
       
       // 检查是否达到完全打开阈值并保持0.5秒
-      if (progress >= 1) {
+      // 使用容差(0.95)避免轻微抖动导致计时重置
+      const PROGRESS_TOLERANCE = 0.95;
+      if (progress >= PROGRESS_TOLERANCE) {
         if (!this.holdThresholdMet) {
           // 第一次达到阈值，记录时间
           this.holdThresholdMet = true;
@@ -257,14 +321,19 @@ export class NoteManager {
         } else {
           // 检查是否保持了0.5秒
           const heldDuration = Date.now() - this.holdStartTime;
+          console.log(`[NoteManager] 已保持 ${heldDuration}ms / ${this.HOLD_DURATION}ms`);
           if (heldDuration >= this.HOLD_DURATION) {
+            console.log('[NoteManager] 计时完成，进入OPEN状态');
             this.enterOpenState();
           }
         }
       } else {
-        // 未达到阈值，重置保持状态
-        this.holdThresholdMet = false;
-        this.holdStartTime = 0;
+        // 只有显著回弹(低于0.8)才重置计时，避免轻微抖动
+        if (progress < 0.8) {
+          this.holdThresholdMet = false;
+          this.holdStartTime = 0;
+          console.log('[NoteManager] 进度回弹过多，重置计时');
+        }
       }
     }
   }
@@ -312,6 +381,7 @@ export class NoteManager {
     this.activeHandIndex = null;
     this.holdThresholdMet = false;
     this.holdStartTime = 0;
+    this.pinchState.clear(); // 清空双击状态
     
     // 延迟后进入CLOSED状态
     setTimeout(() => {

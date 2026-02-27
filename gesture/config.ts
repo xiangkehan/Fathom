@@ -75,7 +75,7 @@ export interface GestureConfig {
 export const DEFAULT_PINCH_CONFIG: PinchConfig = {
   threshold: 0.05,
   fullyPinchedDistance: 0.02,
-  debounceFrames: 3
+  debounceFrames: 1  // 降低防抖，使捏合/松开更敏感
 };
 
 /**

@@ -135,6 +135,11 @@ export class GestureDetector {
       this.config.pinch.debounceFrames
     );
 
+    // 调试输出：捏合状态变化
+    if (this.config.debug || isCurrentlyPinched !== debouncedState) {
+      console.log(`[GestureDetector 捏合] 手${handIndex}: 原始=${isCurrentlyPinched}, 防抖后=${debouncedState}, 距离=${distance.toFixed(4)}, 阈值=${this.config.pinch.threshold}, 帧数=${this.config.pinch.debounceFrames}`);
+    }
+
     // 计算捏合强度 (0-1)
     let strength = 0;
     if (distance <= this.config.pinch.fullyPinchedDistance) {
@@ -332,11 +337,17 @@ export class GestureDetector {
     if (!state) {
       // 初始化状态
       debounceMap.set(handIndex, { frames: 1, lastState: currentState });
+      if (this.config.debug) {
+        console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 初始化, 当前=${currentState}`);
+      }
       return currentState;
     }
 
     if (currentState === state.lastState) {
       // 状态未变化，重置计数
+      if (state.frames !== 0 && this.config.debug) {
+        console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 状态稳定=${currentState}, 重置计数器`);
+      }
       state.frames = 0;
       return state.lastState;
     }
@@ -344,8 +355,13 @@ export class GestureDetector {
     // 状态发生变化，增加计数
     state.frames++;
 
+    if (this.config.debug || state.frames > 0) {
+      console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 变化中 当前=${currentState} 上次=${state.lastState}, 帧计数=${state.frames}/${debounceFrames}`);
+    }
+
     if (state.frames >= debounceFrames) {
       // 达到防抖帧数，确认状态变化
+      console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 确认状态变化 ${state.lastState} -> ${currentState}`);
       state.lastState = currentState;
       state.frames = 0;
       return currentState;
