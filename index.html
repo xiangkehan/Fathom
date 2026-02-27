@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fathom Hand - 虚拟手追踪</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 虚拟手画布 - 全屏显示 -->
+    <canvas id="virtual-hand-canvas"></canvas>
+
+    <!-- 视频预览 - 右下角 -->
+    <div id="video-preview">
+      <video id="input-video" autoplay playsinline muted></video>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div id="controls">
+      <button id="start-btn" class="control-btn">开始追踪</button>
+      <button id="toggle-camera-btn" class="control-btn secondary">切换摄像头</button>
+    </div>
+
+    <!-- 标题 -->
+    <div id="title">FATHOM HAND</div>
+
+    <!-- 说明文字 -->
+    <div id="instructions">
+      点击"开始追踪"启动摄像头。<br>
+      将手放在摄像头前，虚拟手会实时跟随你的动作。<br>
+      蓝色 = 左手，红色 = 右手
+    </div>
+  </div>
+
+  <!-- 主程序入口 -->
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
