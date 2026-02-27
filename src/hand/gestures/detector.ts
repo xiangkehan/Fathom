@@ -11,6 +11,7 @@ import {
   HandLandmarkIndex,
   FINGERTIP_INDICES,
   PALM_CENTER_INDICES,
+  HandType as HandTypeEnum,
 } from '@/hand/types';
 import { DEFAULT_COORD_CONFIG } from '@/utils/coords';
 
@@ -243,7 +244,7 @@ export class GestureDetector {
       return null;
     }
 
-    const state = handData.handType === 'LEFT' ? this.leftHandState : this.rightHandState;
+    const state = handData.handType === HandTypeEnum.LEFT ? this.leftHandState : this.rightHandState;
     
     // 先检测捏合（优先级更高）
     const pinchResult = detectPinch(handData.landmarks, state);
@@ -262,7 +263,17 @@ export class GestureDetector {
         pinchPoint: pinchResult.pinchPoint || undefined,
       });
     }
-    
+
+    // 捏合结束 - 发出 NONE 事件让状态机知道手势已释放
+    if (!pinchResult.isPinching && wasPinching) {
+      return this.emitEvent({
+        type: 'NONE' as GestureType,
+        confidence: handData.confidence,
+        duration: 0,
+        handType: handData.handType,
+      });
+    }
+
     // 如果正在捏合，不检测握拳
     if (pinchResult.isPinching) {
       return null;
@@ -273,7 +284,7 @@ export class GestureDetector {
     const wasFist = state.isFist;
     state.isFist = isFist;
     
-    // 握拳状态变化
+    // 握拳状态变化 - 开始握拳
     if (isFist && !wasFist) {
       return this.emitEvent({
         type: 'FIST' as GestureType,
@@ -282,7 +293,17 @@ export class GestureDetector {
         handType: handData.handType,
       });
     }
-    
+
+    // 握拳结束 - 发出 NONE 事件让状态机知道手势已释放
+    if (!isFist && wasFist) {
+      return this.emitEvent({
+        type: 'NONE' as GestureType,
+        confidence: handData.confidence,
+        duration: 0,
+        handType: handData.handType,
+      });
+    }
+
     // 无手势
     return null;
   }
@@ -313,7 +334,7 @@ export class GestureDetector {
    * 获取当前捏合状态
    */
   isPinching(handType: HandType): boolean {
-    const state = handType === 'LEFT' ? this.leftHandState : this.rightHandState;
+    const state = handType === HandTypeEnum.LEFT ? this.leftHandState : this.rightHandState;
     return state.isPinching;
   }
 
@@ -321,7 +342,7 @@ export class GestureDetector {
    * 获取当前握拳状态
    */
   isFist(handType: HandType): boolean {
-    const state = handType === 'LEFT' ? this.leftHandState : this.rightHandState;
+    const state = handType === HandTypeEnum.LEFT ? this.leftHandState : this.rightHandState;
     return state.isFist;
   }
 
@@ -329,7 +350,7 @@ export class GestureDetector {
    * 获取当前捏合点位置
    */
   getPinchPoint(handType: HandType): { x: number; y: number; z: number } | null {
-    const state = handType === 'LEFT' ? this.leftHandState : this.rightHandState;
+    const state = handType === HandTypeEnum.LEFT ? this.leftHandState : this.rightHandState;
     return state.pinchPoint;
   }
 }

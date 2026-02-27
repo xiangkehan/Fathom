@@ -213,6 +213,19 @@ class HandStateMachine {
   }
 
   /**
+   * 检查 SPAWN 状态是否超时（生成动画完成）
+   * 由 DualHandStateMachine.update() 每帧调用
+   */
+  checkSpawnTimeout(now: number): StateChangeEvent | null {
+    if (this.state === HandState.SPAWN) {
+      if (now - this.lastStateChange >= this.config.spawnDuration) {
+        return this.transition(HandState.USING, 'TOOL_READY', now);
+      }
+    }
+    return null;
+  }
+
+  /**
    * 重置状态机
    */
   reset(): void {
@@ -324,10 +337,20 @@ export class DualHandStateMachine {
 
   /**
    * 更新（用于 SPAWN 状态的自动转换）
+   * 需要在 requestAnimationFrame 循环中调用
    */
   update(): void {
-    // 通过 handleGesture 调用检查 SPAWN → USING 转换
-    // 无需额外处理
+    const now = performance.now();
+
+    // 检查左手是否需要从 SPAWN 转换到 USING
+    if (this.leftHand.getState() === HandState.SPAWN) {
+      this.leftHand.checkSpawnTimeout(now);
+    }
+
+    // 检查右手是否需要从 SPAWN 转换到 USING
+    if (this.rightHand.getState() === HandState.SPAWN) {
+      this.rightHand.checkSpawnTimeout(now);
+    }
   }
 
   /**

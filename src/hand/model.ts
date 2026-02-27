@@ -229,7 +229,16 @@ export class HandModel {
   
   /** 临时旋转 */
   private readonly tempRotation: THREE.Quaternion = new THREE.Quaternion();
-  
+
+  /** 临时位置向量（用于 decompose） */
+  private readonly tempPosition: THREE.Vector3 = new THREE.Vector3();
+
+  /** 骨骼方向计算用的临时向量 */
+  private readonly boneDirection: THREE.Vector3 = new THREE.Vector3();
+
+  /** Y轴单位向量 */
+  private readonly yAxis: THREE.Vector3 = new THREE.Vector3(0, 1, 0);
+
   /** 当前位置缓存（用于计算骨骼方向） */
   private readonly positionCache: THREE.Vector3[] = [];
 
@@ -317,7 +326,7 @@ export class HandModel {
 
       // 更新InstancedMesh实例位置（保留原始缩放）
       this.jointMesh.getMatrixAt(i, this.tempMatrix);
-      this.tempMatrix.decompose(new THREE.Vector3(), this.tempRotation, this.tempScale);
+      this.tempMatrix.decompose(this.tempPosition, this.tempRotation, this.tempScale);
 
       this.tempMatrix.compose(worldPos, this.tempRotation, this.tempScale);
       this.jointMesh.setMatrixAt(i, this.tempMatrix);
@@ -364,8 +373,8 @@ export class HandModel {
       boneMesh.scale.set(1, length, 1);
       
       // 计算旋转：使圆柱体从起点指向终点
-      const direction = new THREE.Vector3().subVectors(endPos, startPos).normalize();
-      this.tempQuat.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      this.boneDirection.subVectors(endPos, startPos).normalize();
+      this.tempQuat.setFromUnitVectors(this.yAxis, this.boneDirection);
       boneMesh.quaternion.copy(this.tempQuat);
     }
   }
