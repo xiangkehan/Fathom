@@ -8,7 +8,26 @@ export interface HandTrackerConfig {
   minHandDetectionConfidence: number;
   minHandPresenceConfidence: number;
   minTrackingConfidence: number;
+  smoothing: SmoothingConfig;
 }
+
+/**
+ * 平滑滤波配置
+ */
+export interface SmoothingConfig {
+  enabled: boolean;        // 是否启用平滑
+  minCutoff: number;       // 最小截止频率 (Hz)
+  beta: number;            // 速度系数
+  dCutoff: number;         // 微分滤波器截止频率
+}
+
+// 默认平滑配置
+export const DEFAULT_SMOOTHING: SmoothingConfig = {
+  enabled: true,          // 默认启用平滑
+  minCutoff: 1.0,         // 最小截止频率 1Hz
+  beta: 0.007,            // 速度系数
+  dCutoff: 1.0            // 微分滤波器截止频率
+};
 
 // 默认配置
 export const DEFAULT_CONFIG: HandTrackerConfig = {
@@ -16,7 +35,8 @@ export const DEFAULT_CONFIG: HandTrackerConfig = {
   numHands: 2,
   minHandDetectionConfidence: 0.5,
   minHandPresenceConfidence: 0.5,
-  minTrackingConfidence: 0.5
+  minTrackingConfidence: 0.5,
+  smoothing: DEFAULT_SMOOTHING
 };
 
 // 手部关键点索引定义
