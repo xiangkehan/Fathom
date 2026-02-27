@@ -205,13 +205,11 @@ export class HandTracker {
       });
     }
 
-    // 发布握拳事件
-    if (fistGestures.length > 0) {
-      this.eventBus.emit('gesture:fist', {
-        gestures: fistGestures,
-        timestamp
-      });
-    }
+    // 发布握拳事件（总是发送所有手势状态，用于检测松拳边沿）
+    this.eventBus.emit('gesture:fist', {
+      gestures: gestureStates,
+      timestamp
+    });
 
     // 发布握拳持续事件
     fistHoldGestures.forEach(gesture => {
