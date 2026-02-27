@@ -101,33 +101,13 @@ export class NoteManager {
           // 同步更新关闭提示（与研究笔记同步渐渐出现）
           this.closeHint.updateByProgress(progress);
           
-          // 检查是否达到完全打开阈值并保持0.5秒
-          // 注意：只在updateDragPosition中处理，避免hand:landmarks中的重复逻辑
-          if (this.isDragging) {
-            if (progress >= 1) {
-              if (!this.holdThresholdMet) {
-                // 第一次达到阈值，记录时间
-                this.holdThresholdMet = true;
-                this.holdStartTime = Date.now();
-                console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
-              } else {
-                // 检查是否保持了0.5秒
-                const heldDuration = Date.now() - this.holdStartTime;
-                if (heldDuration >= this.HOLD_DURATION) {
-                  this.enterOpenState();
-                }
-              }
-            } else {
-              // 未达到阈值，重置保持状态
-              this.holdThresholdMet = false;
-              this.holdStartTime = 0;
-            }
-          }
-          
           // 更新状态
           if (progress > 0.1) {
             this.state = NoteState.PULLING;
           }
+          
+          // 重要：计时逻辑只在 updateDragPosition 中处理，避免重复
+          // hand:landmarks 只负责更新UI显示，不负责状态转换
         }
       }
     });
