@@ -285,6 +285,8 @@ export class HandModel {
     for (let i = 0; i < BONE_CONNECTIONS.length; i++) {
       const boneMesh = new THREE.Mesh(boneGeometry, this.boneMaterial);
       boneMesh.frustumCulled = false;
+      // 初始位置移出视野，避免未追踪时显示
+      boneMesh.position.set(9999, 9999, 9999);
       this.boneMeshes.push(boneMesh);
       this.group.add(boneMesh);
     }
@@ -299,7 +301,11 @@ export class HandModel {
       const jointType = JOINT_TYPE_MAP[i];
       const radius = getJointRadius(jointType);
       
-      this.tempMatrix.makeScale(radius, radius, radius);
+      // 初始化位置移出视野，避免未追踪时显示重叠球体
+      this.tempVec3.set(9999, 9999, 9999);
+      this.tempRotation.identity();
+      this.tempScale.set(radius, radius, radius);
+      this.tempMatrix.compose(this.tempVec3, this.tempRotation, this.tempScale);
       this.jointMesh.setMatrixAt(i, this.tempMatrix);
     }
     this.jointMesh.instanceMatrix.needsUpdate = true;

@@ -8,7 +8,7 @@ import type {
   HandLandmarks,
   HandTrackingState,
   } from '@/hand/types';
-import { HandType, GESTURE_CONFIG, TRACKING_LOSS_CONFIG } from '@/hand/types';
+import { HandType, TRACKING_LOSS_CONFIG } from '@/hand/types';
 import {
   mediaPipeToThreeJs,
   detectPalmOrientation,
@@ -52,7 +52,7 @@ export type TrackingCallback = (state: HandTrackingState) => void;
 const DEFAULT_CONFIG: TrackingConfig = {
   maxHands: 2,
   modelComplexity: 1,
-  minDetectionConfidence: GESTURE_CONFIG.CONFIDENCE_MIN,
+  minDetectionConfidence: 0.5, // 降低阈值以便更容易检测双手
   minTrackingConfidence: 0.5,
   delegate: 'GPU',
 };
@@ -99,7 +99,7 @@ export class HandTracker {
       runningMode: 'VIDEO',
       numHands: this.config.maxHands,
       minHandDetectionConfidence: this.config.minDetectionConfidence,
-      minHandPresenceConfidence: 0.5,
+      minHandPresenceConfidence: 0.3, // 降低以支持双手检测
       minTrackingConfidence: this.config.minTrackingConfidence,
     });
   }
@@ -206,8 +206,8 @@ export class HandTracker {
 
       if (!handLandmarks || !handInfo) continue;
 
-      // 置信度过滤
-      if (handInfo.score < GESTURE_CONFIG.CONFIDENCE_MIN) continue;
+      // 置信度过滤（降低阈值以便更容易检测双手）
+      if (handInfo.score < 0.5) continue;
 
       // 注意：MediaPipe 的 handedness 是镜像的
       // 当用户举起右手时，摄像头看到的是左侧，所以 categoryName 是 "Left"

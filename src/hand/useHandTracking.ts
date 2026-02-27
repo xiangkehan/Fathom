@@ -75,6 +75,13 @@ export function useHandTracking({
    */
   const handleTrackingUpdate = useCallback(
     (state: HandTrackingState) => {
+      // 调试：检查双手追踪状态
+      if (state.handCount > 0) {
+        console.log(`[追踪] 检测到手: ${state.handCount} 只`, {
+          left: state.leftHand ? '✓' : '✗',
+          right: state.rightHand ? '✓' : '✗',
+        });
+      }
       trackingStateRef.current = state;
 
       // 更新左手模型
