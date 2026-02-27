@@ -21,11 +21,11 @@ export interface SmoothingConfig {
   dCutoff: number;         // 微分滤波器截止频率
 }
 
-// 默认平滑配置
+// 默认平滑配置 - 方案 A：低延迟优先
 export const DEFAULT_SMOOTHING: SmoothingConfig = {
   enabled: true,          // 默认启用平滑
-  minCutoff: 1.0,         // 最小截止频率 1Hz
-  beta: 0.007,            // 速度系数
+  minCutoff: 3.0,         // 最小截止频率 3Hz（增大以减少延迟）
+  beta: 0.01,             // 速度系数（增大以提升响应速度）
   dCutoff: 1.0            // 微分滤波器截止频率
 };
 
