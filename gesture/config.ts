@@ -83,13 +83,13 @@ export const DEFAULT_PINCH_CONFIG: PinchConfig = {
  * 
  * bendThreshold: 0.12 - 指尖相对MCP的距离小于12%视为弯曲（更严格）
  * fullyBentDistance: 0.05 - 小于5%视为完全弯曲
- * requiredFingers: 4 - 必须4根手指都弯曲才判定为握拳（增加食指要求）
- * requireIndexBent: true - 食指必须弯曲（关键区分点）
+ * requiredFingers: 3 - 改为3根手指（食指+另外2根），提高握拳识别率
+ * 关键优化：食指+中指+无名指弯曲即可判定为握拳
  */
 export const DEFAULT_FIST_CONFIG: FistConfig = {
   bendThreshold: 0.12,
   fullyBentDistance: 0.05,
-  requiredFingers: 4,
+  requiredFingers: 3,
   debounceFrames: 3
 };
 
@@ -107,14 +107,14 @@ export const DEFAULT_FIST_HOLD_CONFIG: FistHoldConfig = {
 /**
  * 默认食指指天检测配置
  * 
- * indexExtendThreshold: 0.28 - 食指伸直阈值提高到0.28（更明显伸直）
- * otherBendThreshold: 0.10 - 其他手指弯曲阈值收紧到0.10
+ * indexExtendThreshold: 0.25 - 食指伸直阈值降低到0.25（更容易触发，与握拳区分更明显）
+ * otherBendThreshold: 0.08 - 其他手指弯曲阈值收紧到0.08（必须更弯曲才判定）
  * requiredBentFingers: 3 - 至少需要3根其他手指弯曲
- * 关键：食指伸直(>0.28) vs 食指弯曲(<0.12) 有0.16的间隔，避免模糊地带
+ * 关键优化：收紧otherBendThreshold，避免握拳时小指未完全弯曲导致误判
  */
 export const DEFAULT_INDEX_UP_CONFIG: IndexUpConfig = {
-  indexExtendThreshold: 0.28,
-  otherBendThreshold: 0.10,
+  indexExtendThreshold: 0.25,
+  otherBendThreshold: 0.08,
   requiredBentFingers: 3,
   debounceFrames: 3
 };
