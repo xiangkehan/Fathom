@@ -5,6 +5,7 @@ import {
 } from '@mediapipe/tasks-vision';
 import { type HandTrackerConfig, DEFAULT_CONFIG } from './config.js';
 import { parseHandResults } from './utils.js';
+import { HandSmoother } from './smoothing.js';
 import type { Emitter } from 'mitt';
 import type { Events, HandData } from '../src/core/EventBus.js';
 
@@ -22,6 +23,9 @@ export class HandTracker {
   private config: HandTrackerConfig;
   private animationFrameId: number | null = null;
   private isRunning = false;
+
+  // 平滑滤波器缓存 - 每只手一个 HandSmoother
+  private handSmoothers: Map<number, HandSmoother> = new Map();
 
   constructor(
     videoElement: HTMLVideoElement,
@@ -100,24 +104,70 @@ export class HandTracker {
     // 检查视频是否准备好
     if (this.videoElement.currentTime !== this.videoElement.duration) {
       // 进行检测
+      const timestamp = performance.now();
       const results: HandLandmarkerResult = this.landmarker.detectForVideo(
         this.videoElement,
-        performance.now()
+        timestamp
       );
 
       // 解析并发布结果
       if (results.landmarks && results.landmarks.length > 0) {
         const parsedData = parseHandResults(results);
+        
+        // 应用平滑滤波
+        const smoothedLandmarks = this.applySmoothing(
+          parsedData.landmarks,
+          timestamp
+        );
+
         const handData: HandData = {
-          landmarks: parsedData.landmarks,
+          landmarks: smoothedLandmarks,
           handedness: parsedData.handedness
         };
         this.eventBus.emit('hand:landmarks', handData);
+      } else {
+        // 没有检测到手时，重置滤波器
+        this.resetSmoothers();
       }
     }
 
     // 继续下一帧
     this.animationFrameId = requestAnimationFrame(() => this.predictWebcam());
+  }
+
+  /**
+   * 应用平滑滤波到所有手部数据
+   */
+  private applySmoothing(
+    landmarks: { x: number; y: number; z: number }[][],
+    timestamp: number
+  ): { x: number; y: number; z: number }[][] {
+    if (!this.config.smoothing.enabled) {
+      return landmarks;
+    }
+
+    return landmarks.map((hand, index) => {
+      // 获取或创建该手的滤波器
+      let smoother = this.handSmoothers.get(index);
+      if (!smoother) {
+        smoother = new HandSmoother(
+          this.config.smoothing.minCutoff,
+          this.config.smoothing.beta,
+          this.config.smoothing.dCutoff
+        );
+        this.handSmoothers.set(index, smoother);
+      }
+
+      return smoother.smoothHand(hand, timestamp);
+    });
+  }
+
+  /**
+   * 重置所有平滑滤波器
+   */
+  private resetSmoothers(): void {
+    this.handSmoothers.forEach(smoother => smoother.reset());
+    this.handSmoothers.clear();
   }
 
   /**
