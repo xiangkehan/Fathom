@@ -10,7 +10,8 @@ import {
   DEFAULT_GESTURE_CONFIG,
   GESTURE_LANDMARKS,
   FINGERS_FOR_FIST,
-  type GestureConfig
+  type GestureConfig,
+  type FingerConfig
 } from './config.js';
 
 /**
@@ -261,7 +262,7 @@ export class GestureDetector {
    */
   private calculateFingerBendNormalized(
     hand: Landmark[],
-    finger: typeof FINGERS_FOR_FIST[0]
+    finger: FingerConfig
   ): number {
     const tip = hand[finger.tip];
     const pip = hand[finger.pip];
@@ -313,71 +314,79 @@ export class GestureDetector {
     const rawFist = this.detectFistRaw(hand, handIndex);
     const rawIndexUp = this.detectIndexUpRaw(hand, handIndex);
 
-    // 如果两个都没有触发，直接返回
-    if (!rawFist.isFist && !rawIndexUp.isIndexUp) {
-      return {
-        fist: this.applyDebounce(handIndex, 'fist', false, this.config.fist.debounceFrames),
-        indexUp: this.applyDebounce(handIndex, 'fist', false, this.config.indexUp.debounceFrames)
-      };
-    }
-
-    // 如果只有一个触发，直接返回
-    if (rawFist.isFist && !rawIndexUp.isIndexUp) {
-      return {
-        fist: this.applyDebounce(handIndex, 'fist', true, this.config.fist.debounceFrames),
-        indexUp: this.applyDebounce(handIndex, 'fist', false, this.config.indexUp.debounceFrames)
-      };
-    }
-    if (!rawFist.isFist && rawIndexUp.isIndexUp) {
-      return {
-        fist: this.applyDebounce(handIndex, 'fist', false, this.config.fist.debounceFrames),
-        indexUp: this.applyDebounce(handIndex, 'fist', true, this.config.indexUp.debounceFrames)
-      };
-    }
-
-    // 两者都触发，需要解决冲突
-    const fistIntensity = rawFist.intensity;
-    const indexExtension = rawIndexUp.indexExtension;
-
+    // 计算最终状态（考虑互斥逻辑）
     let finalIsFist: boolean;
     let finalIsIndexUp: boolean;
 
-    // 冲突解决策略
-    if (fistIntensity > 0.6 && indexExtension < 0.6) {
-      // 握拳明显，食指未充分伸直 → 握拳
+    // 如果两个都没有触发
+    if (!rawFist.isFist && !rawIndexUp.isIndexUp) {
+      finalIsFist = false;
+      finalIsIndexUp = false;
+    }
+    // 如果只有握拳触发
+    else if (rawFist.isFist && !rawIndexUp.isIndexUp) {
       finalIsFist = true;
       finalIsIndexUp = false;
-    } else if (indexExtension > 0.8 && fistIntensity < 0.5) {
-      // 食指充分伸直，握拳不明显 → 食指伸出
+    }
+    // 如果只有食指伸出触发
+    else if (!rawFist.isFist && rawIndexUp.isIndexUp) {
       finalIsFist = false;
       finalIsIndexUp = true;
-    } else {
-      // 模糊状态：查看上一帧状态，保持稳定
-      const lastFistState = this.fistDebounce.get(handIndex)?.lastState ?? false;
-      const lastIndexUpState = this.indexUpDebounce.get(handIndex)?.lastState ?? false;
+    }
+    // 两者都触发，需要解决冲突
+    else {
+      const fistIntensity = rawFist.intensity;
+      const indexExtension = rawIndexUp.indexExtension;
 
-      if (lastFistState && !lastIndexUpState) {
+      // 冲突解决策略
+      if (fistIntensity > 0.6 && indexExtension < 0.6) {
+        // 握拳明显，食指未充分伸直 → 握拳
         finalIsFist = true;
         finalIsIndexUp = false;
-      } else if (!lastFistState && lastIndexUpState) {
+      } else if (indexExtension > 0.8 && fistIntensity < 0.5) {
+        // 食指充分伸直，握拳不明显 → 食指伸出
         finalIsFist = false;
         finalIsIndexUp = true;
       } else {
-        // 上一帧都不是，选择强度更高的
-        if (fistIntensity > indexExtension) {
+        // 模糊状态：查看上一帧状态，保持稳定
+        const lastFistState = this.fistDebounce.get(handIndex)?.lastState ?? false;
+        const lastIndexUpState = this.indexUpDebounce.get(handIndex)?.lastState ?? false;
+
+        if (lastFistState && !lastIndexUpState) {
           finalIsFist = true;
           finalIsIndexUp = false;
-        } else {
+        } else if (!lastFistState && lastIndexUpState) {
           finalIsFist = false;
           finalIsIndexUp = true;
+        } else {
+          // 上一帧都不是，选择强度更高的
+          if (fistIntensity > indexExtension) {
+            finalIsFist = true;
+            finalIsIndexUp = false;
+          } else {
+            finalIsFist = false;
+            finalIsIndexUp = true;
+          }
         }
       }
     }
 
-    // 应用防抖
+    // 应用防抖并返回完整状态对象
+    const debouncedIsFist = this.applyDebounce(handIndex, 'fist', finalIsFist, this.config.fist.debounceFrames);
+    const debouncedIsIndexUp = this.applyDebounce(handIndex, 'indexUp' as 'pinch' | 'fist', finalIsIndexUp, this.config.indexUp.debounceFrames);
+
     return {
-      fist: this.applyDebounce(handIndex, 'fist', finalIsFist, this.config.fist.debounceFrames),
-      indexUp: this.applyDebounce(handIndex, 'fist', finalIsIndexUp, this.config.indexUp.debounceFrames)
+      fist: {
+        isFist: debouncedIsFist,
+        intensity: rawFist.intensity,
+        fingerBends: rawFist.fingerBends
+      },
+      indexUp: {
+        isIndexUp: debouncedIsIndexUp,
+        indexExtension: rawIndexUp.indexExtension,
+        otherFingersBend: rawIndexUp.otherFingersBend,
+        indexTip: rawIndexUp.indexTip
+      }
     };
   }
 

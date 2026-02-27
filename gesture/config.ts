@@ -159,10 +159,20 @@ export const GESTURE_LANDMARKS = {
 } as const;
 
 /**
+ * 手指配置类型
+ */
+export interface FingerConfig {
+  name: string;
+  tip: number;
+  pip: number;
+  mcp: number;
+}
+
+/**
  * 用于握拳检测的手指配置
  * 每根手指需要检测的关键点
  */
-export const FINGERS_FOR_FIST = [
+export const FINGERS_FOR_FIST: FingerConfig[] = [
   {
     name: 'index',
     tip: GESTURE_LANDMARKS.INDEX_FINGER_TIP,
