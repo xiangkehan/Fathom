@@ -60,13 +60,35 @@ export class GestureDetector {
     landmarks.forEach((hand, index) => {
       const isLeft = handedness[index] === 'Left';
 
-      // 检测捏合
+      // 检测捏合（两只手都检测）
       const pinch = this.detectPinch(hand, index);
 
-      // 检测握拳和食指指天（使用互斥逻辑）
-      const { fist, indexUp } = this.detectFistAndIndexUpWithMutex(hand, index);
+      // 左右手分工：
+      // - 左手：只检测握拳
+      // - 右手：只检测食指伸出
+      let fist: FistState;
+      let indexUp: IndexUpState;
 
-      // 检测握拳持续（基于互斥后的握拳状态）
+      if (isLeft) {
+        // 左手：握拳检测
+        fist = this.detectFist(hand, index);
+        indexUp = {
+          isIndexUp: false,
+          indexExtension: 0,
+          otherFingersBend: 0,
+          indexTip: hand[GESTURE_LANDMARKS.INDEX_FINGER_TIP]
+        };
+      } else {
+        // 右手：食指伸出检测
+        fist = {
+          isFist: false,
+          intensity: 0,
+          fingerBends: []
+        };
+        indexUp = this.detectIndexUp(hand, index);
+      }
+
+      // 检测握拳持续（基于当前手的握拳状态）
       const fistHold = this.detectFistHold(hand, index, fist.isFist, timestamp);
 
       results.push({
