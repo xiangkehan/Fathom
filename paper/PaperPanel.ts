@@ -115,10 +115,13 @@ export class PaperPanel {
     this.container.style.cssText = `
       width: 100%;
       height: 100%;
+      min-height: 400px;
       display: flex;
       flex-direction: column;
       background: transparent;
     `;
+    
+    console.log('[PaperPanel] 创建DOM元素，章节数:', this.chapters.length);
 
     // 标签页容器（卷轴式）
     this.tabContainer = document.createElement('div');

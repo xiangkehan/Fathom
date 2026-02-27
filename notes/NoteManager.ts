@@ -314,6 +314,13 @@ export class NoteManager {
   }
 
   /**
+   * 获取笔记面板
+   */
+  getNotePanel(): NotePanel {
+    return this.notePanel;
+  }
+
+  /**
    * 销毁管理器
    */
   destroy(): void {

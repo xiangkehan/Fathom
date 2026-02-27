@@ -162,8 +162,8 @@ class App {
    */
   private async initPaperSystem(): Promise<void> {
     try {
-      // 加载papers.json数据
-      const response = await fetch('/data/papers.json');
+      // 加载papers.json数据（使用相对路径）
+      const response = await fetch('./data/papers.json');
       if (!response.ok) {
         throw new Error(`加载papers.json失败: ${response.status}`);
       }
@@ -188,10 +188,16 @@ class App {
 
       // 将PaperPanel设置到NotePanel
       if (this.noteManager) {
-        const notePanel = (this.noteManager as any).notePanel;
+        const notePanel = this.noteManager.getNotePanel();
         if (notePanel && notePanel.setPaperPanel) {
           notePanel.setPaperPanel(paperPanel);
+          console.log('[App] PaperPanel已成功设置到NotePanel');
+          console.log('[App] PaperPanel章节数:', this.papersData.chapters[0]?.papers?.length || 0);
+        } else {
+          console.warn('[App] 无法设置PaperPanel:', { notePanel: !!notePanel });
         }
+      } else {
+        console.warn('[App] noteManager未初始化');
       }
 
       // 保存PaperPanel引用
