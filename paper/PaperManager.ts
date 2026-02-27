@@ -13,15 +13,17 @@
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
+import {
+  PaperState,
+  MarkerState
+} from './types.js';
 import type {
   Chapter,
   Paper,
   Task,
   MeasurementTask,
   PhotoTask,
-  PaperState,
   PaperCardState,
-  MarkerState,
   YingzaoValue
 } from './types.js';
 import { PaperPanel } from './PaperPanel.js';
