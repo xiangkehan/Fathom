@@ -258,11 +258,12 @@ export const DEFAULT_PAPER_PANEL_CONFIG: PaperPanelConfig = {
 
 /**
  * 默认文献覆盖层配置
+ * z-index: 0 - 在虚拟手(z-index: 1)下方，在建筑场景上方
  */
 export const DEFAULT_PAPER_OVERLAY_CONFIG: PaperOverlayConfig = {
   imageWidth: 600,
   imageHeight: 400,
   markerRadius: 12,
   snapRadius: 30,
-  zIndex: 10
+  zIndex: 0
 };
