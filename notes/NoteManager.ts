@@ -106,8 +106,23 @@ export class NoteManager {
             this.state = NoteState.PULLING;
           }
           
-          // 重要：计时逻辑只在 updateDragPosition 中处理，避免重复
-          // hand:landmarks 只负责更新UI显示，不负责状态转换
+          // 检查是否达到完全打开阈值并保持0.5秒
+          if (progress >= 1) {
+            if (!this.holdThresholdMet) {
+              this.holdThresholdMet = true;
+              this.holdStartTime = Date.now();
+              console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
+            } else {
+              const heldDuration = Date.now() - this.holdStartTime;
+              console.log(`[NoteManager] 已保持 ${heldDuration}ms`);
+              if (heldDuration >= this.HOLD_DURATION) {
+                this.enterOpenState();
+              }
+            }
+          } else {
+            this.holdThresholdMet = false;
+            this.holdStartTime = 0;
+          }
         }
       }
     });
@@ -149,6 +164,28 @@ export class NoteManager {
         this.lastPinchTime = currentTime;
       }
     });
+
+    // 监听手部追踪丢失 - 如果未完全打开则关闭笔记
+    this.eventBus.on('hand:stop', () => {
+      if (this.state !== NoteState.OPEN && this.state !== NoteState.CLOSED) {
+        console.log('[NoteManager] 手部追踪丢失，关闭笔记');
+        this.closeNotes();
+      }
+    });
+
+    // 暂时注释掉手部丢失检测逻辑以排查干扰问题
+    // this.eventBus.on('hand:landmarks', (data: HandData) => {
+    //   if (this.state === NoteState.OPEN || this.state === NoteState.CLOSED) {
+    //     return;
+    //   }
+    //   if (this.activeHandIndex !== null && this.state !== NoteState.CLOSED) {
+    //     const hand = data.landmarks[this.activeHandIndex];
+    //     if (!hand) {
+    //       console.log('[NoteManager] 拖拽手追踪丢失，关闭笔记');
+    //       this.closeNotes();
+    //     }
+    //   }
+    // });
   }
 
   /**

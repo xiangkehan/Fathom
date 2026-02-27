@@ -253,6 +253,15 @@ export class NotePullHandle {
     return Math.min(1, progress);
   }
 
+  getOriginPosition(): { x: number; y: number } | null {
+    return this.originPosition ? { ...this.originPosition } : null;
+  }
+
+  getBallX(): number {
+    if (!this.ballElement) return 0;
+    return parseFloat(this.ballElement.style.left || '0');
+  }
+
   /**
    * 是否可见
    */
