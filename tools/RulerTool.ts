@@ -17,6 +17,15 @@ import {
 import { YINGZAO_UNITS } from './config.js';
 
 /**
+ * 吸附点配置
+ */
+interface SnapPoint {
+  x: number;
+  y: number;
+  markerId?: string;
+}
+
+/**
  * 营造尺工具配置
  */
 interface RulerToolConfig {
@@ -28,6 +37,12 @@ interface RulerToolConfig {
   onMeasurementComplete?: (measurement: RulerMeasurement) => void;
   /** 测量更新回调 */
   onMeasurementUpdate?: (measurement: Partial<RulerMeasurement>) => void;
+  /** 吸附半径（像素） */
+  snapRadius?: number;
+  /** 吸附点列表 */
+  snapPoints?: SnapPoint[];
+  /** 吸附回调 */
+  onSnap?: (point: SnapPoint, index: number) => void;
 }
 
 /**
@@ -56,13 +71,67 @@ export class RulerTool {
   private lineElement: HTMLElement | null = null;
   private labelElement: HTMLElement | null = null;
 
+  // 吸附相关
+  private snapPoints: SnapPoint[] = [];
+  private snapRadius: number = 30;
+  private snappedFirst: SnapPoint | null = null;
+  private snappedSecond: SnapPoint | null = null;
+
   /**
    * 构造函数
    */
   constructor(config: RulerToolConfig) {
     this.config = config;
+    this.snapRadius = config.snapRadius ?? 30;
+    this.snapPoints = config.snapPoints ?? [];
     this.createUI();
     console.log('[RulerTool] 初始化完成');
+  }
+
+  /**
+   * 设置吸附点
+   */
+  setSnapPoints(points: SnapPoint[]): void {
+    this.snapPoints = points;
+    console.log('[RulerTool] 吸附点已设置:', points.length, '个点');
+  }
+
+  /**
+   * 清除吸附点
+   */
+  clearSnapPoints(): void {
+    this.snapPoints = [];
+    this.snappedFirst = null;
+    this.snappedSecond = null;
+  }
+
+  /**
+   * 检查点是否吸附到标记点
+   */
+  private checkSnap(position: { x: number; y: number }): SnapPoint | null {
+    for (const point of this.snapPoints) {
+      const dx = position.x - point.x;
+      const dy = position.y - point.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      
+      if (distance <= this.snapRadius) {
+        return point;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 应用吸附效果（视觉反馈）
+   */
+  private applySnapVisual(snapPoint: SnapPoint): void {
+    // 发送吸附事件，让PaperOverlay更新标记点状态
+    if (snapPoint.markerId) {
+      this.config.eventBus.emit('paper:marker:snap', {
+        markerId: snapPoint.markerId,
+        position: { x: snapPoint.x, y: snapPoint.y }
+      });
+    }
   }
 
   /**
@@ -126,24 +195,45 @@ export class RulerTool {
   }
 
   /**
-   * 捏合开始 - 确定测量点
+   * 捏合开始 - 确定测量点（支持吸附）
    */
   onPinchStart(position: { x: number; y: number }): void {
+    // 检查是否需要吸附
+    const snapPoint = this.checkSnap(position);
+    const finalPosition = snapPoint ?? position;
+
     const point: MeasurementPoint = {
       index: this.state === RulerState.IDLE ? 0 : 1,
-      screen: { x: position.x, y: position.y },
-      world: { x: position.x, y: position.y, z: 0 },
+      screen: { x: finalPosition.x, y: finalPosition.y },
+      world: { x: finalPosition.x, y: finalPosition.y, z: 0 },
       timestamp: Date.now()
     };
 
     if (this.state === RulerState.IDLE) {
       // 第一个点
       this.firstPoint = point;
+      this.snappedFirst = snapPoint;
+      
+      if (snapPoint) {
+        this.applySnapVisual(snapPoint);
+        console.log('[RulerTool] 第一个点已吸附到标记点:', snapPoint);
+      } else {
+        console.log('[RulerTool] 确定第一个点:', point.screen);
+      }
+      
       this.state = RulerState.FIRST_POINT;
-      console.log('[RulerTool] 确定第一个点:', point.screen);
     } else if (this.state === RulerState.FIRST_POINT) {
-      // 第二个点，完成测量
+      // 第二个点
       this.secondPoint = point;
+      this.snappedSecond = snapPoint;
+      
+      if (snapPoint) {
+        this.applySnapVisual(snapPoint);
+        console.log('[RulerTool] 第二个点已吸附到标记点:', snapPoint);
+      } else {
+        console.log('[RulerTool] 确定第二个点:', point.screen);
+      }
+      
       this.completeMeasurement();
     }
   }

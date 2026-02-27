@@ -11,6 +11,21 @@ import type { Events } from '../src/core/EventBus.js';
 import { ToolType, PhotoData } from './types.js';
 
 /**
+ * 拍照选项（用于文献任务）
+ */
+interface PhotoOption {
+  id: string;
+  element: HTMLElement;
+  image: string;
+  isCorrect: boolean;
+}
+
+/**
+ * 验证回调
+ */
+type OnPhotoValidate = (photoId: string, isCorrect: boolean) => void;
+
+/**
  * 相机工具配置
  */
 interface CameraToolConfig {
@@ -18,6 +33,8 @@ interface CameraToolConfig {
   eventBus: Emitter<Events>;
   /** 照片保存回调 */
   onPhotoTaken?: (photo: PhotoData) => void;
+  /** 验证回调 */
+  onValidate?: OnPhotoValidate;
 }
 
 /**
@@ -46,6 +63,10 @@ export class CameraTool {
 
   // 照片计数
   private photoCount: number = 0;
+
+  // 文献任务拍照选项
+  private photoOptions: PhotoOption[] = [];
+  private validationMode: boolean = false;
 
   /**
    * 构造函数
@@ -227,7 +248,51 @@ export class CameraTool {
     this.state = CameraState.CAPTURING;
     console.log('[CameraTool] 拍照中...');
 
-    // 拍照动画
+    // 验证模式：检查取景框位置
+    if (this.validationMode) {
+      const validation = this.validatePhotoPosition();
+      
+      if (validation) {
+        console.log('[CameraTool] 取景框在选项上:', validation.optionId, '正确:', validation.isCorrect);
+        
+        // 触发验证回调
+        if (this.config.onValidate) {
+          this.config.onValidate(validation.optionId, validation.isCorrect);
+        }
+
+        // 发送验证事件
+        this.config.eventBus.emit('measure:photo', {
+          tool: ToolType.CAMERA,
+          validation: {
+            optionId: validation.optionId,
+            isCorrect: validation.isCorrect,
+            framePosition: { ...this.framePosition }
+          }
+        });
+
+        // 拍照动画
+        this.animateCapture();
+
+        // 根据验证结果显示反馈
+        if (validation.isCorrect) {
+          this.showValidationSuccess();
+        } else {
+          this.showValidationError();
+        }
+
+        // 恢复取景状态
+        setTimeout(() => {
+          this.state = CameraState.PREVIEW;
+        }, 1500);
+        
+        return;
+      } else {
+        console.log('[CameraTool] 取景框不在任何选项上');
+        // 可以继续普通拍照逻辑，或者提示用户
+      }
+    }
+
+    // 普通拍照逻辑
     this.animateCapture();
 
     // 获取当前场景截图
@@ -268,6 +333,65 @@ export class CameraTool {
         console.error('[CameraTool] 拍照失败:', error);
         this.state = CameraState.PREVIEW;
       });
+  }
+
+  /**
+   * 显示验证成功反馈
+   */
+  private showValidationSuccess(): void {
+    // 绿色边框闪烁
+    if (this.viewfinderElement) {
+      this.viewfinderElement.style.border = '3px solid #2ecc71';
+      this.viewfinderElement.animate([
+        { borderColor: '#2ecc71', transform: 'scale(1)' },
+        { borderColor: '#27ae60', transform: 'scale(1.05)' },
+        { borderColor: '#2ecc71', transform: 'scale(1)' }
+      ], {
+        duration: 500,
+        iterations: 2
+      }).onfinish = () => {
+        this.viewfinderElement!.style.border = '3px solid #e74c3c';
+      };
+    }
+  }
+
+  /**
+   * 显示验证错误反馈
+   */
+  private showValidationError(): void {
+    // 红色闪光
+    const flash = document.createElement('div');
+    flash.style.cssText = `
+      position: fixed;
+      inset: 0;
+      background: rgba(231, 76, 60, 0.3);
+      z-index: 9999;
+      pointer-events: none;
+    `;
+    document.body.appendChild(flash);
+
+    flash.animate([
+      { opacity: 1 },
+      { opacity: 0 }
+    ], {
+      duration: 300,
+      easing: 'ease-out'
+    }).onfinish = () => {
+      flash.remove();
+    };
+
+    // 取景框震动
+    if (this.viewfinderElement) {
+      this.viewfinderElement.animate([
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-5px)' },
+        { transform: 'translateX(5px)' },
+        { transform: 'translateX(-5px)' },
+        { transform: 'translateX(0)' }
+      ], {
+        duration: 400
+      });
+    }
   }
 
   /**
@@ -422,6 +546,60 @@ export class CameraTool {
    */
   getPhotoCount(): number {
     return this.photoCount;
+  }
+
+  /**
+   * 设置文献任务拍照选项
+   */
+  setPhotoOptions(options: { id: string; image: string; isCorrect: boolean }[]): void {
+    this.photoOptions = options.map(opt => ({
+      id: opt.id,
+      element: null as any,
+      image: opt.image,
+      isCorrect: opt.isCorrect
+    }));
+    this.validationMode = options.length > 0;
+    console.log('[CameraTool] 拍照选项已设置:', options.length, '个选项');
+  }
+
+  /**
+   * 清除拍照选项
+   */
+  clearPhotoOptions(): void {
+    this.photoOptions = [];
+    this.validationMode = false;
+  }
+
+  /**
+   * 检查取景框是否在正确选项上
+   */
+  private validatePhotoPosition(): { optionId: string; isCorrect: boolean } | null {
+    if (!this.validationMode || this.photoOptions.length === 0) return null;
+
+    const frameRect = this.viewfinderElement!.getBoundingClientRect();
+    const frameCenter = {
+      x: frameRect.left + frameRect.width / 2,
+      y: frameRect.top + frameRect.height / 2
+    };
+
+    // 检查取景框中心是否在任一选项区域内
+    for (const option of this.photoOptions) {
+      const optionEl = document.querySelector(`[data-option-id="${option.id}"]`);
+      if (!optionEl) continue;
+
+      const optionRect = optionEl.getBoundingClientRect();
+      
+      if (
+        frameCenter.x >= optionRect.left &&
+        frameCenter.x <= optionRect.right &&
+        frameCenter.y >= optionRect.top &&
+        frameCenter.y <= optionRect.bottom
+      ) {
+        return { optionId: option.id, isCorrect: option.isCorrect };
+      }
+    }
+
+    return null;
   }
 
   /**
