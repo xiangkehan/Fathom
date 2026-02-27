@@ -5,7 +5,7 @@
  * 支持双手独立检测，带防抖处理
  */
 
-import type { Landmark, PinchState, FistState, HandGestureState } from './types.js';
+import type { Landmark, PinchState, FistState, FistHoldState, HandGestureState } from './types.js';
 import {
   DEFAULT_GESTURE_CONFIG,
   GESTURE_LANDMARKS,
@@ -23,12 +23,20 @@ export class GestureDetector {
   private pinchDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
   private fistDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
 
+  // 握拳持续检测状态
+  private fistHoldState: Map<number, {
+    startTime: number | null;
+    lastCheckTime: number;
+    triggered: boolean;
+  }> = new Map();
+
   constructor(config: Partial<GestureConfig> = {}) {
     this.config = {
       ...DEFAULT_GESTURE_CONFIG,
       ...config,
       pinch: { ...DEFAULT_GESTURE_CONFIG.pinch, ...config.pinch },
-      fist: { ...DEFAULT_GESTURE_CONFIG.fist, ...config.fist }
+      fist: { ...DEFAULT_GESTURE_CONFIG.fist, ...config.fist },
+      fistHold: { ...DEFAULT_GESTURE_CONFIG.fistHold, ...config.fistHold }
     };
   }
 
@@ -36,11 +44,13 @@ export class GestureDetector {
    * 检测所有手势
    * @param landmarks 所有手部的关键点数据
    * @param handedness 左右手信息
+   * @param timestamp 当前时间戳 (ms)
    * @returns 每只手的手势状态
    */
   detect(
     landmarks: Landmark[][],
-    handedness: string[]
+    handedness: string[],
+    timestamp: number = Date.now()
   ): HandGestureState[] {
     const results: HandGestureState[] = [];
 
@@ -53,11 +63,15 @@ export class GestureDetector {
       // 检测握拳
       const fist = this.detectFist(hand, index);
 
+      // 检测握拳持续
+      const fistHold = this.detectFistHold(hand, index, fist.isFist, timestamp);
+
       results.push({
         handIndex: index,
         isLeft,
         pinch,
-        fist
+        fist,
+        fistHold
       });
 
       if (this.config.debug) {
@@ -167,6 +181,70 @@ export class GestureDetector {
   }
 
   /**
+   * 检测握拳持续状态
+   * @param hand 手部关键点
+   * @param handIndex 手部索引
+   * @param isFist 当前是否握拳
+   * @param timestamp 当前时间戳 (ms)
+   * @returns 握拳持续状态
+   */
+  private detectFistHold(
+    hand: Landmark[],
+    handIndex: number,
+    isFist: boolean,
+    timestamp: number
+  ): FistHoldState {
+    const wrist = hand[GESTURE_LANDMARKS.WRIST];
+
+    // 获取或初始化状态
+    let state = this.fistHoldState.get(handIndex);
+    if (!state) {
+      state = {
+        startTime: null,
+        lastCheckTime: timestamp,
+        triggered: false
+      };
+      this.fistHoldState.set(handIndex, state);
+    }
+
+    // 如果不在握拳状态，重置计时器
+    if (!isFist) {
+      state.startTime = null;
+      state.triggered = false;
+      return {
+        isHolding: false,
+        duration: 0,
+        position: wrist,
+        triggered: false
+      };
+    }
+
+    // 开始计时
+    if (state.startTime === null) {
+      state.startTime = timestamp;
+    }
+
+    // 计算持续时间
+    const duration = timestamp - state.startTime;
+
+    // 检查是否达到阈值
+    const isHolding = duration >= this.config.fistHold.durationThreshold;
+
+    // 只有当达到阈值且未触发过时才标记为可触发
+    const shouldTrigger = isHolding && !state.triggered;
+    if (shouldTrigger) {
+      state.triggered = true;
+    }
+
+    return {
+      isHolding,
+      duration,
+      position: wrist,
+      triggered: shouldTrigger
+    };
+  }
+
+  /**
    * 计算两点间的欧氏距离
    */
   private calculateDistance(a: Landmark, b: Landmark): number {
@@ -241,6 +319,7 @@ export class GestureDetector {
   resetHand(handIndex: number): void {
     this.pinchDebounce.delete(handIndex);
     this.fistDebounce.delete(handIndex);
+    this.fistHoldState.delete(handIndex);
   }
 
   /**
@@ -249,5 +328,6 @@ export class GestureDetector {
   reset(): void {
     this.pinchDebounce.clear();
     this.fistDebounce.clear();
+    this.fistHoldState.clear();
   }
 }

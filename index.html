@@ -8,7 +8,13 @@
 </head>
 <body>
   <div id="app">
-    <!-- 3D 虚拟手容器 - 全屏显示 -->
+    <!-- 建筑场景层 - z-index: 0 -->
+    <div id="scene-container"></div>
+
+    <!-- 工具轮盘层 - z-index: 5 -->
+    <div id="tool-wheel-container"></div>
+
+    <!-- 3D 虚拟手容器 - z-index: 1 -->
     <div id="virtual-hand-container"></div>
 
     <!-- 视频预览 - 右下角 -->

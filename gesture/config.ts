@@ -31,11 +31,22 @@ export interface FistConfig {
 }
 
 /**
+ * 握拳持续检测配置
+ */
+export interface FistHoldConfig {
+  /** 握拳持续时间阈值 (ms) */
+  durationThreshold: number;
+  /** 检查间隔 (ms) */
+  checkInterval: number;
+}
+
+/**
  * 手势检测器配置
  */
 export interface GestureConfig {
   pinch: PinchConfig;
   fist: FistConfig;
+  fistHold: FistHoldConfig;
   /** 是否启用调试日志 */
   debug: boolean;
 }
@@ -66,11 +77,23 @@ export const DEFAULT_FIST_CONFIG: FistConfig = {
 };
 
 /**
+ * 默认握拳持续检测配置
+ * 
+ * durationThreshold: 500 - 握拳持续500ms触发事件
+ * checkInterval: 100 - 每100ms检查一次状态
+ */
+export const DEFAULT_FIST_HOLD_CONFIG: FistHoldConfig = {
+  durationThreshold: 500,
+  checkInterval: 100
+};
+
+/**
  * 默认手势检测配置
  */
 export const DEFAULT_GESTURE_CONFIG: GestureConfig = {
   pinch: DEFAULT_PINCH_CONFIG,
   fist: DEFAULT_FIST_CONFIG,
+  fistHold: DEFAULT_FIST_HOLD_CONFIG,
   debug: false
 };
 

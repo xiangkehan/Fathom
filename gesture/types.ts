@@ -40,6 +40,20 @@ export interface FistState {
 }
 
 /**
+ * 握拳持续状态
+ */
+export interface FistHoldState {
+  /** 是否正在持续握拳 */
+  isHolding: boolean;
+  /** 握拳持续时间 (ms) */
+  duration: number;
+  /** 拳头中心位置（手腕坐标） */
+  position: Landmark;
+  /** 是否已触发过 hold 事件（防止重复触发） */
+  triggered: boolean;
+}
+
+/**
  * 单只手的完整手势状态
  */
 export interface HandGestureState {
@@ -51,6 +65,8 @@ export interface HandGestureState {
   pinch: PinchState;
   /** 握拳状态 */
   fist: FistState;
+  /** 握拳持续状态 */
+  fistHold: FistHoldState;
 }
 
 /**

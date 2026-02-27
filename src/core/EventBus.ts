@@ -20,6 +20,22 @@ type GestureData = {
   timestamp: number;
 };
 
+// 握拳持续事件数据
+type FistHoldData = {
+  /** 手部索引 */
+  handIndex: number;
+  /** 是否左手 */
+  isLeft: boolean;
+  /** 握拳持续时间 (ms) */
+  duration: number;
+  /** 拳头中心位置（手腕坐标） */
+  position: {
+    x: number;
+    y: number;
+    z: number;
+  };
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
@@ -27,6 +43,7 @@ type Events = {
   'camera:toggle': boolean;
   'gesture:pinch': GestureData;
   'gesture:fist': GestureData;
+  'gesture:fist:hold': FistHoldData;
   // DEBUG: 调试事件（完成后可删除）
   'debug:rotateCamera': void;
 };
@@ -35,4 +52,4 @@ type Events = {
 export const eventBus = mitt<Events>();
 
 // 重新导出类型
-export type { HandLandmarks, HandData, GestureData, Events };
+export type { HandLandmarks, HandData, GestureData, FistHoldData, Events };
