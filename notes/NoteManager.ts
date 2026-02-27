@@ -98,34 +98,35 @@ export class NoteManager {
           const progress = this.pullHandle.getProgress();
           this.notePanel.updateByProgress(progress);
           
+          // 同步更新关闭提示（与研究笔记同步渐渐出现）
+          this.closeHint.updateByProgress(progress);
+          
           // 检查是否达到完全打开阈值并保持0.5秒
-          if (progress >= 1 && this.state === NoteState.PULLING) {
-            if (!this.holdThresholdMet) {
-              // 第一次达到阈值，记录时间
-              this.holdThresholdMet = true;
-              this.holdStartTime = Date.now();
-              console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
-            } else {
-              // 检查是否保持了0.5秒
-              const heldDuration = Date.now() - this.holdStartTime;
-              if (heldDuration >= this.HOLD_DURATION) {
-                this.enterOpenState();
+          // 注意：只在updateDragPosition中处理，避免hand:landmarks中的重复逻辑
+          if (this.isDragging) {
+            if (progress >= 1) {
+              if (!this.holdThresholdMet) {
+                // 第一次达到阈值，记录时间
+                this.holdThresholdMet = true;
+                this.holdStartTime = Date.now();
+                console.log('[NoteManager] 已达到完全打开阈值，开始计时...');
+              } else {
+                // 检查是否保持了0.5秒
+                const heldDuration = Date.now() - this.holdStartTime;
+                if (heldDuration >= this.HOLD_DURATION) {
+                  this.enterOpenState();
+                }
               }
+            } else {
+              // 未达到阈值，重置保持状态
+              this.holdThresholdMet = false;
+              this.holdStartTime = 0;
             }
-          } else if (progress >= 1 && this.state === NoteState.READY) {
-            // 从READY直接到阈值，也需要保持
+          }
+          
+          // 更新状态
+          if (progress > 0.1) {
             this.state = NoteState.PULLING;
-            this.holdThresholdMet = true;
-            this.holdStartTime = Date.now();
-          } else if (progress > 0.1) {
-            this.state = NoteState.PULLING;
-            // 重置保持状态
-            this.holdThresholdMet = false;
-            this.holdStartTime = 0;
-          } else {
-            // 未达到阈值，重置保持状态
-            this.holdThresholdMet = false;
-            this.holdStartTime = 0;
           }
         }
       }
@@ -272,8 +273,8 @@ export class NoteManager {
     // 隐藏PullHandle
     this.pullHandle.hide();
     
-    // 显示关闭提示
-    this.closeHint.show();
+    // 确保关闭提示完全显示
+    this.closeHint.updateByProgress(1);
     
     console.log('[NoteManager] 笔记已完全打开');
   }

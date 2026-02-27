@@ -159,6 +159,35 @@ export class CloseHint {
   }
 
   /**
+   * 根据进度更新显示 - 与研究笔记同步渐渐出现
+   * @param progress 进度值 0-1
+   */
+  updateByProgress(progress: number): void {
+    if (!this.container || !this.hintElement) return;
+
+    // 确保容器可见
+    if (this.container.style.display === 'none') {
+      this.container.style.display = 'block';
+    }
+
+    // 根据进度计算透明度、缩放和位置
+    // 从左侧渐入，与研究笔记同步
+    const clampedProgress = Math.max(0, Math.min(1, progress));
+    
+    // 计算样式值
+    const opacity = clampedProgress; // 0 -> 1
+    const scale = 0.8 + (clampedProgress * 0.2); // 0.8 -> 1.0
+    const translateX = -50 * (1 - clampedProgress); // -50px -> 0px (从左侧滑入)
+
+    // 应用样式
+    this.hintElement.style.opacity = opacity.toString();
+    this.hintElement.style.scale = scale.toString();
+    this.hintElement.style.transform = `translateY(-50%) translateX(${translateX}px)`;
+    
+    this.isVisible = clampedProgress > 0;
+  }
+
+  /**
    * 隐藏提示
    */
   hide(): void {
