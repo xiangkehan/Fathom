@@ -297,24 +297,28 @@ export class HandModel {
   }
 
   /**
-   * 更新手部模型位置
+   * 更新手部模型位置和朝向
    * @param landmarks - 手部关键点数据
    */
   public update(landmarks: HandLandmarks): void {
-    const { landmarks: landmarkData } = landmarks;
-    
+    const { landmarks: landmarkData, palmOrientation } = landmarks;
+
+    // 根据掌心朝向设置 Z 轴翻转（决策16）
+    // 当掌心朝向摄像头时，虚拟手朝里面（镜像效果）
+    this.updateZScale(palmOrientation.facingCamera);
+
     // 转换所有关键点到世界坐标并更新InstancedMesh位置
     for (let i = 0; i < 21; i++) {
       const landmark = landmarkData[LANDMARK_INDICES[i]];
       const worldPos = normalizedToVector3(landmark, DEFAULT_COORD_CONFIG);
-      
+
       // 更新位置缓存
       this.positionCache[i].copy(worldPos);
-      
+
       // 更新InstancedMesh实例位置（保留原始缩放）
       this.jointMesh.getMatrixAt(i, this.tempMatrix);
       this.tempMatrix.decompose(new THREE.Vector3(), this.tempRotation, this.tempScale);
-      
+
       this.tempMatrix.compose(worldPos, this.tempRotation, this.tempScale);
       this.jointMesh.setMatrixAt(i, this.tempMatrix);
     }
@@ -322,6 +326,21 @@ export class HandModel {
 
     // 更新骨骼连线
     this.updateBones();
+  }
+
+  /**
+   * 根据掌心朝向更新 Z 轴缩放
+   * 照镜子模式：掌心朝向摄像头时虚拟手朝里面
+   * @param facingCamera - 掌心是否朝向摄像头
+   */
+  private updateZScale(facingCamera: boolean): void {
+    // 掌心朝向摄像头时，Z轴翻转为 -1（镜像效果）
+    // 手背朝向摄像头时，Z轴保持 1
+    const targetZ = facingCamera ? -1 : 1;
+
+    if (this.group.scale.z !== targetZ) {
+      this.group.scale.z = targetZ;
+    }
   }
 
   /**

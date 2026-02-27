@@ -47,7 +47,7 @@ export const DEFAULT_COORD_CONFIG: CoordTransformConfig = {
   sceneWidth: 2.0,     // 2米宽
   sceneHeight: 1.5,    // 1.5米高
   sceneDepth: [0.5, 3], // 0.5米到3米深
-  mirrorX: true,       // 默认镜像 X 轴
+  mirrorX: true,       // 镜像X轴，照镜子效果
 };
 
 // ============================================================================
@@ -150,15 +150,15 @@ export function batchNormalizedToVector3(
 
 /**
  * 计算手掌朝向（是否朝向摄像头）
- * 用于决策16：当用户掌心朝向摄像头时，虚拟手也要朝里面（镜像）
- * 
+ * 用于照镜子模式：镜像后的朝向判断
+ *
  * @param landmarks - 21个手部关键点
  * @returns 是否朝向摄像头
- * 
+ *
  * 算法说明：
  * - 通过计算手掌法向量与摄像头方向的点积判断朝向
  * - 手掌法向量由 手腕→中指MCP 和 手腕→小指MCP 叉积得到
- * - 如果法向量 Z 分量 < 0，则掌心朝向摄像头
+ * - 在镜像坐标系中，如果法向量 Z > 0，则掌心朝向摄像头
  */
 export function detectPalmFacingCamera(landmarks: NormalizedCoord[]): boolean {
   // 手腕 (0), 中指MCP (9), 小指MCP (17)
@@ -187,9 +187,7 @@ export function detectPalmFacingCamera(landmarks: NormalizedCoord[]): boolean {
     z: v1.x * v2.y - v1.y * v2.x,
   };
 
-  // 归一化 Z 分量（仅用于判断方向，不需要完整归一化）
-  // 在镜像后的坐标系中，如果 Z > 0 则掌心朝向摄像头
-  // 注意：由于镜像 X 轴，法向量方向也会反转
+  // 在镜像坐标系中，如果 Z > 0 则掌心朝向摄像头
   return normal.z > 0;
 }
 
