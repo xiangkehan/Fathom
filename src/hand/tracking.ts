@@ -42,15 +42,15 @@ export class HandTracker implements IHandTracker {
     this._status = 'initializing';
     
     try {
-      // 加载 Vision 任务
+      // 使用本地 WASM 文件
       const vision = await FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
+        '/wasm'
       );
       
       // 创建 HandLandmarker
       this.handLandmarker = await HandLandmarker.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+          modelAssetPath: '/hand_landmarker.task',  // 使用本地模型
           delegate: 'GPU',
         },
         runningMode: 'VIDEO',
@@ -59,7 +59,6 @@ export class HandTracker implements IHandTracker {
         minHandPresenceConfidence: this.config.minDetectionConfidence,
         minTrackingConfidence: this.config.minTrackingConfidence,
       });
-      
       this._status = 'ready';
     } catch (error) {
       this._status = 'error';
@@ -129,6 +128,33 @@ export class HandTracker implements IHandTracker {
    */
   getLatestResult(): HandTrackingResult | null {
     return this.lastResult;
+  }
+  
+  /**
+   * 从外部视频元素检测（用于自定义渲染循环）
+   * @param video 外部视频元素
+   * @returns 检测结果
+   */
+  detectFromVideo(video: HTMLVideoElement): HandTrackingResult | null {
+    if (this._status !== 'ready' || !this.handLandmarker) {
+      return null;
+    }
+    
+    if (video.readyState < 2) {
+      return null;
+    }
+    
+    const timestamp = performance.now();
+    const results = this.handLandmarker.detectForVideo(video, timestamp);
+    const trackingResult = this.convertResult(results, timestamp);
+    this.lastResult = trackingResult;
+    
+    // 触发回调
+    if (this.resultCallback) {
+      this.resultCallback(trackingResult);
+    }
+    
+    return trackingResult;
   }
   
   /**

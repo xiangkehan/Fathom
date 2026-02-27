@@ -50,3 +50,38 @@ body,
 .ui-layer > * {
   pointer-events: auto;
 }
+
+/* 状态提示层 */
+.status-layer {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  pointer-events: none;
+}
+
+.status-message {
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* 选中的工具提示 */
+.selected-tool {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(230, 126, 34, 0.9);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 16px;
+  z-index: 200;
+}
+  pointer-events: auto;
+}
