@@ -7,7 +7,7 @@
 export { NoteManager } from './NoteManager.js';
 export { NotePullHandle } from './NotePullHandle.js';
 export { NotePanel } from './NotePanel.js';
-export { CloseZone } from './CloseZone.js';
+export { CloseHint, DEFAULT_CLOSE_HINT_CONFIG } from './CloseHint.js';
 
 export {
   NoteState,
@@ -22,3 +22,5 @@ export type {
   NotePanelConfig,
   CloseZoneConfig
 } from './types.js';
+
+export type { CloseHintConfig } from './CloseHint.js';

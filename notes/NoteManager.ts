@@ -16,7 +16,7 @@ import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { NotePullHandle } from './NotePullHandle.js';
 import { NotePanel } from './NotePanel.js';
-import { CloseZone } from './CloseZone.js';
+import { CloseHint } from './CloseHint.js';
 import { NoteState, DEFAULT_PULL_HANDLE_CONFIG } from './types.js';
 
 export class NoteManager {
@@ -26,7 +26,7 @@ export class NoteManager {
   // 子组件
   private pullHandle: NotePullHandle;
   private notePanel: NotePanel;
-  private closeZone: CloseZone;
+  private closeHint: CloseHint;
   
   // 拖拽状态
   private isDragging = false;
@@ -36,6 +36,11 @@ export class NoteManager {
   
   // 手部位置缓存（用于握拳检测时获取手腕坐标）
   private handLandmarks: HandData['landmarks'] | null = null;
+  
+  // 双击捏合检测状态
+  private lastPinchTime: number = 0;
+  private pinchCount: number = 0;
+  private readonly DOUBLE_PINCH_INTERVAL = 800; // 双击间隔时间(ms)
   
   // 配置
   private pullThreshold: number;
@@ -47,7 +52,7 @@ export class NoteManager {
     // 初始化组件
     this.pullHandle = new NotePullHandle();
     this.notePanel = new NotePanel();
-    this.closeZone = new CloseZone();
+    this.closeHint = new CloseHint();
     
     // 绑定事件
     this.bindEvents();
@@ -98,34 +103,41 @@ export class NoteManager {
       }
     });
 
-    // 监听握拳事件 - 用于关闭笔记
-    this.eventBus.on('gesture:fist', (data: GestureData) => {
-      if (this.state === NoteState.OPEN || this.state === NoteState.PULLING) {
-        // 检查握拳是否在关闭区内
-        const fistGestures = data.gestures.filter(g => g.fist.isFist);
-        if (fistGestures.length > 0 && this.handLandmarks) {
-          const fistGesture = fistGestures[0];
-          const hand = this.handLandmarks[fistGesture.handIndex];
+    // 监听捏合事件 - 用于关闭笔记（双击捏合）
+    this.eventBus.on('gesture:pinch', (data: GestureData) => {
+      // 只在笔记打开状态下检测
+      if (this.state !== NoteState.OPEN) return;
+      
+      // 检查是否是左手捏合
+      const leftHandPinch = data.gestures.find(g => {
+        return g.isLeft && g.pinch.isPinched;
+      });
+      
+      if (leftHandPinch) {
+        const currentTime = Date.now();
+        
+        // 检查是否在上次捏合的时间间隔内
+        if (currentTime - this.lastPinchTime < this.DOUBLE_PINCH_INTERVAL) {
+          this.pinchCount++;
           
-          if (hand) {
-            const wrist = hand[0]; // 手腕位置
-            // 使用手腕位置作为拳头位置（需要镜像X坐标）
-            const screenX = (1 - wrist.x) * window.innerWidth;
-            
-            // 更新关闭区激活状态（用于视觉反馈）
-            if (this.closeZone.isInZone(screenX)) {
-              this.closeZone.setActive(true);
-            } else {
-              this.closeZone.setActive(false);
-            }
-            
-            // 实际关闭逻辑：需要持续在关闭区内一段时间
-            // 这里简化处理：只要握拳在关闭区内就关闭
-            if (this.closeZone.isInZone(screenX)) {
-              this.closeNotes();
-            }
+          // 检测到双击捏合
+          if (this.pinchCount >= 2) {
+            console.log('[NoteManager] 检测到左手双击捏合，关闭笔记');
+            this.closeNotes();
+            this.pinchCount = 0;
+            this.lastPinchTime = 0;
+            return;
           }
+          
+          // 第一次捏合后显示提示动画
+          this.closeHint.showFirstPinch();
+        } else {
+          // 重置计数
+          this.pinchCount = 1;
+          this.closeHint.showHint();
         }
+        
+        this.lastPinchTime = currentTime;
       }
     });
   }
@@ -189,11 +201,6 @@ export class NoteManager {
       // 更新NotePanel显示
       this.notePanel.updateByProgress(progress);
       
-      // 显示关闭区
-      if (!this.closeZone.isShowing()) {
-        this.closeZone.show();
-      }
-      
       // 检查是否达到完全打开阈值
       if (progress >= 1) {
         this.enterOpenState();
@@ -214,6 +221,9 @@ export class NoteManager {
     // 隐藏PullHandle
     this.pullHandle.hide();
     
+    // 显示关闭提示
+    this.closeHint.show();
+    
     console.log('[NoteManager] 笔记已完全打开');
   }
 
@@ -226,7 +236,7 @@ export class NoteManager {
     // 隐藏所有组件
     this.notePanel.hide();
     this.pullHandle.hide();
-    this.closeZone.hide();
+    this.closeHint.hide();
     
     // 重置状态
     setTimeout(() => {
@@ -257,6 +267,6 @@ export class NoteManager {
   destroy(): void {
     this.pullHandle.destroy();
     this.notePanel.destroy();
-    this.closeZone.destroy();
+    this.closeHint.destroy();
   }
 }
