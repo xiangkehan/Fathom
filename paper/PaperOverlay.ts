@@ -6,7 +6,8 @@
  * 标记点吸附到测量工具
  */
 
-import type { Paper, Task, MeasurementTask, PhotoTask, MarkerState, Point } from './types.js';
+import type { Paper, Task, MeasurementTask, PhotoTask, Point } from './types.js';
+import { MarkerState } from './types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 

@@ -99,6 +99,21 @@ export class VirtualHand3D {
     });
     this.renderer.setSize(this.width, this.height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    
+    // 设置 canvas 的 z-index，确保虚拟手显示在文献卡片上方
+    const computedZIndex = getComputedStyle(this.container).zIndex;
+    const finalZIndex = computedZIndex === 'auto' ? 100 : parseInt(computedZIndex);
+    
+    this.renderer.domElement.style.cssText = `
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: ${finalZIndex};
+      pointer-events: none;
+    `;
+    
     this.container.appendChild(this.renderer.domElement);
 
     // 添加网格辅助线（可选，用于空间参考）

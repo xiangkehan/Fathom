@@ -212,16 +212,6 @@ class App {
     }
   }
 
-  /**
-   * DEBUG: 清理调试资源（完成后可删除此方法）
-   */
-  disposeDebug(): void {
-    if (this.debugSystem) {
-      this.debugSystem.debugger.dispose();
-      this.debugSystem.ui.remove();
-      this.debugSystem = null;
-    }
-  }
 }
 
 // 启动应用
