@@ -323,3 +323,60 @@ export function emaSmoothVector3(
   previous.z = emaSmooth(current.z, previous.z, alpha);
   return previous;
 }
+
+
+// ============================================================================
+// 别名导出 - 兼容 tracking.ts
+// ============================================================================
+
+/** 坐标转换配置（视口） */
+export type ViewportConfig = CoordTransformConfig;
+
+/** 默认视口配置 */
+export const DEFAULT_VIEWPORT = DEFAULT_COORD_CONFIG;
+
+/**
+ * MediaPipe 坐标转 Three.js 坐标（别名）
+ * tracking.ts 使用此函数名
+ */
+export function mediaPipeToThreeJs(
+  landmark: Landmark,
+  viewport: ViewportConfig = DEFAULT_VIEWPORT
+): { x: number; y: number; z: number } {
+  return normalizedToWorld(landmark, viewport);
+}
+
+/**
+ * 手掌朝向检测结果
+ */
+export interface PalmOrientation {
+  /** 掌心是否朝向摄像头 */
+  facingCamera: boolean;
+  /** 手掌法向量（世界坐标） */
+  normal: { x: number; y: number; z: number };
+}
+
+/**
+ * 检测手掌朝向（完整版）
+ * 返回朝向状态和法向量
+ * 
+ * @param landmarks - 21个手部关键点
+ * @param config - 坐标转换配置
+ * @returns 手掌朝向信息
+ */
+export function detectPalmOrientation(
+  landmarks: NormalizedCoord[],
+  config: CoordTransformConfig = DEFAULT_COORD_CONFIG
+): PalmOrientation {
+  const facingCamera = detectPalmFacingCamera(landmarks);
+  const normalVector = getPalmNormal(landmarks, config);
+  
+  return {
+    facingCamera,
+    normal: {
+      x: normalVector.x,
+      y: normalVector.y,
+      z: normalVector.z,
+    },
+  };
+}

@@ -13,7 +13,7 @@ body,
   background-color: #000;
 }
 
-/* 摄像头视频层 - 底层 */
+/* 摄像头视频层 - 隐藏（决策15：不显示摄像头画面） */
 .camera-layer {
   position: fixed;
   top: 0;
@@ -21,8 +21,10 @@ body,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scaleX(-1); /* 镜像显示，符合用户直觉 */
+  transform: scaleX(-1); /* 镜像显示 */
   z-index: 0;
+  opacity: 0; /* 隐藏视频，仅用于 MediaPipe 检测 */
+  pointer-events: none;
 }
 
 /* Three.js 画布层 - 中层 */
@@ -49,4 +51,69 @@ body,
 
 .ui-layer > * {
   pointer-events: auto;
+}
+
+/* 追踪丢失提示 - 居中半透明背景 */
+.tracking-lost-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tracking-lost-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 40px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  animation: trackingLostPulse 2s ease-in-out infinite;
+}
+
+.tracking-lost-icon {
+  color: #00d4ff;
+  animation: trackingLostBounce 1s ease-in-out infinite;
+}
+
+.tracking-lost-text {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.tracking-lost-hint {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+@keyframes trackingLostPulse {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes trackingLostBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
