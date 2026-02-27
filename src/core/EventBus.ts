@@ -56,6 +56,54 @@ type MeasurementData = {
   [key: string]: unknown;
 };
 
+// 文献系统事件数据
+type PaperSelectData = {
+  paperId: string;
+  chapterId: string;
+};
+
+type PaperOpenData = {
+  paper: {
+    id: string;
+    title: string;
+    description: string;
+    images: {
+      grayscale: string;
+      color: string;
+    };
+  };
+};
+
+type PaperTaskStartData = {
+  task: {
+    id: string;
+    type: string;
+    tool?: string;
+  };
+};
+
+type PaperTaskCompleteData = {
+  taskId: string;
+  result: unknown;
+};
+
+type PaperCompleteData = {
+  paperId: string;
+};
+
+type PaperMarkerSnapData = {
+  markerId: string;
+  position: {
+    x: number;
+    y: number;
+  };
+};
+
+type PaperChapterUnlockedData = {
+  chapterId: string;
+  chapterTitle: string;
+};
+
 // 双击捏合事件数据
 type DoublePinchData = {
   /** 手部索引 */
@@ -82,6 +130,15 @@ type Events = {
   'measure:photo': MeasurementData;
   // DEBUG: 调试事件（完成后可删除）
   'debug:rotateCamera': void;
+  // Paper 文献系统事件
+  'paper:select': PaperSelectData;
+  'paper:open': PaperOpenData;
+  'paper:close': void;
+  'paper:task:start': PaperTaskStartData;
+  'paper:task:complete': PaperTaskCompleteData;
+  'paper:complete': PaperCompleteData;
+  'paper:marker:snap': PaperMarkerSnapData;
+  'paper:chapter:unlocked': PaperChapterUnlockedData;
 };
 
 // 创建并导出事件总线实例
@@ -89,3 +146,14 @@ export const eventBus = mitt<Events>();
 
 // 重新导出类型
 export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, DoublePinchData, Events };
+
+// 文献系统事件类型导出
+export type {
+  PaperSelectData,
+  PaperOpenData,
+  PaperTaskStartData,
+  PaperTaskCompleteData,
+  PaperCompleteData,
+  PaperMarkerSnapData,
+  PaperChapterUnlockedData
+};
