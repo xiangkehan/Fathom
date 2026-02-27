@@ -13,7 +13,7 @@ body,
   background-color: #000;
 }
 
-/* 摄像头视频层 - 底层 */
+/* 摄像头视频层 - 底层（已隐藏） */
 .camera-layer {
   position: fixed;
   top: 0;
@@ -23,6 +23,7 @@ body,
   object-fit: cover;
   transform: scaleX(-1); /* 镜像显示，符合用户直觉 */
   z-index: 0;
+  opacity: 0; /* 隐藏摄像头画面，但保持视频帧可读 */
 }
 
 /* Three.js 画布层 - 中层 */
