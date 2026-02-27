@@ -17,7 +17,7 @@ interface HandDisplayState {
   /** 是否检测到手 */
   detected: boolean;
   /** 当前手势类型 */
-  gesture: 'none' | 'pinch' | 'fist';
+  gesture: 'none' | 'pinch' | 'fist' | 'indexup';
   /** 手势强度 0-100% */
   strength: number;
   /** 最后更新时间 */
@@ -87,6 +87,11 @@ export class GestureStatus {
     this.eventBus.on('gesture:fist', (data) => {
       this.updateFromGestures(data.gestures, 'fist');
     });
+
+    // 监听伸出食指事件
+    this.eventBus.on('gesture:indexup', (data) => {
+      this.updateFromIndexUp(data);
+    });
   }
 
   /**
@@ -94,15 +99,22 @@ export class GestureStatus {
    */
   private updateFromGestures(
     gestures: HandGestureState[],
-    type: 'pinch' | 'fist'
+    type: 'pinch' | 'fist' | 'indexup'
   ): void {
     const now = Date.now();
 
     gestures.forEach(gesture => {
       const state = gesture.isLeft ? this.leftState : this.rightState;
-      const strength = type === 'pinch' 
-        ? gesture.pinch.strength 
-        : gesture.fist.intensity;
+      let strength: number;
+
+      if (type === 'pinch') {
+        strength = gesture.pinch.strength;
+      } else if (type === 'fist') {
+        strength = gesture.fist.intensity;
+      } else {
+        // indexup: 使用食指伸直程度
+        strength = gesture.indexUp.indexExtension;
+      }
 
       // 更新状态
       state.detected = true;
@@ -114,6 +126,26 @@ export class GestureStatus {
         state.strength = strength;
       }
     });
+
+    // 重置超时计时器
+    this.resetTimeout();
+
+    // 节流更新UI
+    this.throttledUpdate();
+  }
+
+  /**
+   * 从伸出食指事件更新状态
+   */
+  private updateFromIndexUp(data: { handIndex: number; isLeft: boolean }): void {
+    const now = Date.now();
+    const state = data.isLeft ? this.leftState : this.rightState;
+
+    // 更新状态 - 伸出食指手势，默认强度80%
+    state.detected = true;
+    state.lastUpdate = now;
+    state.gesture = 'indexup';
+    state.strength = 0.8; // 伸出食指固定显示80%强度
 
     // 重置超时计时器
     this.resetTimeout();
@@ -199,6 +231,10 @@ export class GestureStatus {
         case 'fist':
           iconEl.textContent = '✊';
           textEl.textContent = `握拳 ${Math.round(state.strength * 100)}%`;
+          break;
+        case 'indexup':
+          iconEl.textContent = '☝️';
+          textEl.textContent = '伸出食指';
           break;
         default:
           iconEl.textContent = '✋';
