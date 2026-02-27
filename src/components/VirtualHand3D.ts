@@ -243,7 +243,7 @@ export class VirtualHand3D {
     
     const x = (point.x - 0.5) * 10;  // -5 到 5
     const y = -(point.y - 0.5) * 10; // -5 到 5（翻转Y轴）
-    const z = -point.z * 5;          // 放大深度，负Z方向朝前
+    const z = -point.z * 20;         // 放大深度，负Z方向朝前（10倍增强）
 
     return new THREE.Vector3(x, y, z);
   }
