@@ -1,0 +1,253 @@
+/**
+ * 手势检测器
+ * 
+ * 检测捏合(Pinch)和握拳(Fist)手势
+ * 支持双手独立检测，带防抖处理
+ */
+
+import type { Landmark, PinchState, FistState, HandGestureState } from './types.js';
+import {
+  DEFAULT_GESTURE_CONFIG,
+  GESTURE_LANDMARKS,
+  FINGERS_FOR_FIST,
+  type GestureConfig
+} from './config.js';
+
+/**
+ * 手势检测器类
+ */
+export class GestureDetector {
+  private config: GestureConfig;
+
+  // 防抖状态缓存
+  private pinchDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
+  private fistDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
+
+  constructor(config: Partial<GestureConfig> = {}) {
+    this.config = {
+      ...DEFAULT_GESTURE_CONFIG,
+      ...config,
+      pinch: { ...DEFAULT_GESTURE_CONFIG.pinch, ...config.pinch },
+      fist: { ...DEFAULT_GESTURE_CONFIG.fist, ...config.fist }
+    };
+  }
+
+  /**
+   * 检测所有手势
+   * @param landmarks 所有手部的关键点数据
+   * @param handedness 左右手信息
+   * @returns 每只手的手势状态
+   */
+  detect(
+    landmarks: Landmark[][],
+    handedness: string[]
+  ): HandGestureState[] {
+    const results: HandGestureState[] = [];
+
+    landmarks.forEach((hand, index) => {
+      const isLeft = handedness[index] === 'Left';
+
+      // 检测捏合
+      const pinch = this.detectPinch(hand, index);
+
+      // 检测握拳
+      const fist = this.detectFist(hand, index);
+
+      results.push({
+        handIndex: index,
+        isLeft,
+        pinch,
+        fist
+      });
+
+      if (this.config.debug) {
+        this.logDebug(index, isLeft, pinch, fist);
+      }
+    });
+
+    return results;
+  }
+
+  /**
+   * 检测捏合手势
+   * 计算拇指指尖和食指指尖的距离
+   */
+  private detectPinch(hand: Landmark[], handIndex: number): PinchState {
+    const thumbTip = hand[GESTURE_LANDMARKS.THUMB_TIP];
+    const indexTip = hand[GESTURE_LANDMARKS.INDEX_FINGER_TIP];
+
+    // 计算两点距离
+    const distance = this.calculateDistance(thumbTip, indexTip);
+
+    // 计算捏合中心点
+    const center: Landmark = {
+      x: (thumbTip.x + indexTip.x) / 2,
+      y: (thumbTip.y + indexTip.y) / 2,
+      z: (thumbTip.z + indexTip.z) / 2
+    };
+
+    // 防抖处理
+    const isCurrentlyPinched = distance < this.config.pinch.threshold;
+    const debouncedState = this.applyDebounce(
+      handIndex,
+      'pinch',
+      isCurrentlyPinched,
+      this.config.pinch.debounceFrames
+    );
+
+    // 计算捏合强度 (0-1)
+    let strength = 0;
+    if (distance <= this.config.pinch.fullyPinchedDistance) {
+      strength = 1;
+    } else if (distance < this.config.pinch.threshold) {
+      strength = 1 - (distance - this.config.pinch.fullyPinchedDistance) /
+        (this.config.pinch.threshold - this.config.pinch.fullyPinchedDistance);
+    }
+
+    return {
+      isPinched: debouncedState,
+      strength: Math.max(0, Math.min(1, strength)),
+      center,
+      distance
+    };
+  }
+
+  /**
+   * 检测握拳手势
+   * 检查4根手指是否向掌心弯曲
+   */
+  private detectFist(hand: Landmark[], handIndex: number): FistState {
+    const fingerBends: number[] = [];
+    let bentCount = 0;
+
+    FINGERS_FOR_FIST.forEach(finger => {
+      const tip = hand[finger.tip];
+      const pip = hand[finger.pip];
+      const mcp = hand[finger.mcp];
+
+      // 计算指尖到MCP的距离
+      const tipToMcp = this.calculateDistance(tip, mcp);
+      // 计算PIP到MCP的距离作为参考
+      const pipToMcp = this.calculateDistance(pip, mcp);
+
+      // 归一化弯曲程度 (0 = 伸直, 1 = 完全弯曲)
+      let bendRatio = 0;
+      if (tipToMcp <= this.config.fist.fullyBentDistance) {
+        bendRatio = 1;
+      } else if (tipToMcp < this.config.fist.bendThreshold) {
+        bendRatio = 1 - (tipToMcp - this.config.fist.fullyBentDistance) /
+          (this.config.fist.bendThreshold - this.config.fist.fullyBentDistance);
+      }
+
+      bendRatio = Math.max(0, Math.min(1, bendRatio));
+      fingerBends.push(bendRatio);
+
+      if (bendRatio > 0.5) {
+        bentCount++;
+      }
+    });
+
+    // 防抖处理
+    const isCurrentlyFist = bentCount >= this.config.fist.requiredFingers;
+    const debouncedState = this.applyDebounce(
+      handIndex,
+      'fist',
+      isCurrentlyFist,
+      this.config.fist.debounceFrames
+    );
+
+    // 计算握拳强度 (4根手指弯曲程度的平均值)
+    const intensity = fingerBends.reduce((a, b) => a + b, 0) / fingerBends.length;
+
+    return {
+      isFist: debouncedState,
+      intensity,
+      fingerBends
+    };
+  }
+
+  /**
+   * 计算两点间的欧氏距离
+   */
+  private calculateDistance(a: Landmark, b: Landmark): number {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const dz = a.z - b.z;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+
+  /**
+   * 防抖处理
+   * 状态需要持续指定帧数才会触发变化
+   */
+  private applyDebounce(
+    handIndex: number,
+    type: 'pinch' | 'fist',
+    currentState: boolean,
+    debounceFrames: number
+  ): boolean {
+    const debounceMap = type === 'pinch' ? this.pinchDebounce : this.fistDebounce;
+    const state = debounceMap.get(handIndex);
+
+    if (!state) {
+      // 初始化状态
+      debounceMap.set(handIndex, { frames: 1, lastState: currentState });
+      return currentState;
+    }
+
+    if (currentState === state.lastState) {
+      // 状态未变化，重置计数
+      state.frames = 0;
+      return state.lastState;
+    }
+
+    // 状态发生变化，增加计数
+    state.frames++;
+
+    if (state.frames >= debounceFrames) {
+      // 达到防抖帧数，确认状态变化
+      state.lastState = currentState;
+      state.frames = 0;
+      return currentState;
+    }
+
+    // 保持原有状态
+    return state.lastState;
+  }
+
+  /**
+   * 调试日志
+   */
+  private logDebug(
+    handIndex: number,
+    isLeft: boolean,
+    pinch: PinchState,
+    fist: FistState
+  ): void {
+    const handName = isLeft ? '左手' : '右手';
+
+    if (pinch.isPinched) {
+      console.log(`[GestureDetector] ${handName} 捏合 - 强度: ${pinch.strength.toFixed(2)}, 距离: ${pinch.distance.toFixed(4)}`);
+    }
+
+    if (fist.isFist) {
+      console.log(`[GestureDetector] ${handName} 握拳 - 强度: ${fist.intensity.toFixed(2)}`);
+    }
+  }
+
+  /**
+   * 重置指定手的防抖状态
+   */
+  resetHand(handIndex: number): void {
+    this.pinchDebounce.delete(handIndex);
+    this.fistDebounce.delete(handIndex);
+  }
+
+  /**
+   * 重置所有防抖状态
+   */
+  reset(): void {
+    this.pinchDebounce.clear();
+    this.fistDebounce.clear();
+  }
+}

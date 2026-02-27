@@ -1,0 +1,24 @@
+// 手势模块入口 - 统一导出
+
+export { GestureDetector } from './detector.js';
+export {
+  DEFAULT_GESTURE_CONFIG,
+  DEFAULT_PINCH_CONFIG,
+  DEFAULT_FIST_CONFIG,
+  GESTURE_LANDMARKS,
+  FINGERS_FOR_FIST
+} from './config.js';
+
+export type {
+  GestureConfig,
+  PinchConfig,
+  FistConfig
+} from './config.js';
+
+export type {
+  Landmark,
+  PinchState,
+  FistState,
+  HandGestureState,
+  GestureEventData
+} from './types.js';

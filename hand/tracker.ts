@@ -6,6 +6,7 @@ import {
 import { type HandTrackerConfig, DEFAULT_CONFIG } from './config.js';
 import { parseHandResults } from './utils.js';
 import { HandSmoother } from './smoothing.js';
+import { GestureDetector } from '../gesture/index.js';
 import type { Emitter } from 'mitt';
 import type { Events, HandData } from '../src/core/EventBus.js';
 
@@ -26,6 +27,9 @@ export class HandTracker {
 
   // 平滑滤波器缓存 - 每只手一个 HandSmoother
   private handSmoothers: Map<number, HandSmoother> = new Map();
+  
+  // 手势检测器
+  private gestureDetector: GestureDetector;
 
   constructor(
     videoElement: HTMLVideoElement,
@@ -35,6 +39,9 @@ export class HandTracker {
     this.videoElement = videoElement;
     this.eventBus = eventBus;
     this.config = { ...DEFAULT_CONFIG, ...config };
+    
+    // 初始化手势检测器
+    this.gestureDetector = new GestureDetector();
   }
 
   /**
@@ -125,6 +132,9 @@ export class HandTracker {
           handedness: parsedData.handedness
         };
         this.eventBus.emit('hand:landmarks', handData);
+
+        // 检测手势
+        this.detectGestures(smoothedLandmarks, parsedData.handedness, timestamp);
       } else {
         // 没有检测到手时，重置滤波器
         this.resetSmoothers();
@@ -168,6 +178,39 @@ export class HandTracker {
   private resetSmoothers(): void {
     this.handSmoothers.forEach(smoother => smoother.reset());
     this.handSmoothers.clear();
+    // 重置手势检测器
+    this.gestureDetector.reset();
+  }
+
+  /**
+   * 检测手势
+   */
+  private detectGestures(
+    landmarks: { x: number; y: number; z: number }[][],
+    handedness: string[],
+    timestamp: number
+  ): void {
+    const gestureStates = this.gestureDetector.detect(landmarks, handedness);
+
+    // 分离捏合和握拳事件
+    const pinchGestures = gestureStates.filter(g => g.pinch.isPinched);
+    const fistGestures = gestureStates.filter(g => g.fist.isFist);
+
+    // 发布捏合事件
+    if (pinchGestures.length > 0) {
+      this.eventBus.emit('gesture:pinch', {
+        gestures: pinchGestures,
+        timestamp
+      });
+    }
+
+    // 发布握拳事件
+    if (fistGestures.length > 0) {
+      this.eventBus.emit('gesture:fist', {
+        gestures: fistGestures,
+        timestamp
+      });
+    }
   }
 
   /**

@@ -1,4 +1,5 @@
 import mitt from 'mitt';
+import type { HandGestureState } from '../../gesture/index.js';
 
 // 定义事件类型
 type HandLandmarks = {
@@ -12,15 +13,24 @@ type HandData = {
   handedness: string[];
 };
 
+type GestureData = {
+  /** 所有手部的手势状态 */
+  gestures: HandGestureState[];
+  /** 时间戳 */
+  timestamp: number;
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
   'hand:stop': void;
   'camera:toggle': boolean;
+  'gesture:pinch': GestureData;
+  'gesture:fist': GestureData;
 };
 
 // 创建并导出事件总线实例
 export const eventBus = mitt<Events>();
 
 // 重新导出类型
-export type { HandLandmarks, HandData, Events };
+export type { HandLandmarks, HandData, GestureData, Events };
