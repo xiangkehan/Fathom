@@ -110,6 +110,70 @@ html, body {
   letter-spacing: 1px;
 }
 
+/* 手势状态面板 */
+#gesture-status {
+  position: fixed;
+  bottom: 80px; /* 在说明文字上方 */
+  left: 20px;
+  z-index: 20;
+  max-width: 300px;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hand-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  transition: all 0.3s ease;
+  opacity: 0.5;
+}
+
+.hand-status.active {
+  opacity: 1;
+}
+
+.hand-status.left {
+  color: rgba(52, 152, 219, 0.7); /* 蓝色 */
+}
+
+.hand-status.left.active {
+  color: rgba(52, 152, 219, 1);
+  text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+}
+
+.hand-status.right {
+  color: rgba(231, 76, 60, 0.7); /* 红色 */
+}
+
+.hand-status.right.active {
+  color: rgba(231, 76, 60, 1);
+  text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+}
+
+.hand-label {
+  font-weight: 500;
+  min-width: 40px;
+}
+
+.gesture-icon {
+  font-size: 16px;
+  width: 24px;
+  text-align: center;
+}
+
+.gesture-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
 /* 说明文字 */
 #instructions {
   position: fixed;

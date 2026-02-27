@@ -2,6 +2,7 @@ import { eventBus } from './core/EventBus.js';
 import { HandTracker } from '../hand/index.js';
 import { VirtualHand3D } from './components/VirtualHand3D.js';
 import { VideoPreview } from './components/VideoPreview.js';
+import { GestureStatus } from './components/GestureStatus.js';
 
 /**
  * 主程序入口
@@ -12,6 +13,7 @@ class App {
   private handTracker: HandTracker | null = null;
   private virtualHand3D: VirtualHand3D | null = null;
   private videoPreview: VideoPreview | null = null;
+  private gestureStatus: GestureStatus | null = null;
   private stream: MediaStream | null = null;
 
   async init(): Promise<void> {
@@ -37,6 +39,9 @@ class App {
     // 初始化手部追踪器
     this.handTracker = new HandTracker(videoElement, eventBus);
     await this.handTracker.init();
+
+    // 初始化手势状态显示
+    this.gestureStatus = new GestureStatus(eventBus);
 
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());
