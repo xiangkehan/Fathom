@@ -25,19 +25,30 @@ export const GESTURE_CONFIG = {
   CONFIDENCE_MIN: 0.7,
 } as const;
 
-/** 手部模型尺寸 - 对应决策 5 */
+/** 手部模型尺寸 - 更大、更可见 */
 export const HAND_MODEL_CONFIG = {
-  /** 指尖球体半径（米）- 1.5cm */
-  FINGERTIP_RADIUS: 0.015,
-  /** 指关节球体半径（米）- 1.0cm */
-  KNUCKLE_RADIUS: 0.010,
-  /** 掌关节球体半径（米）- 0.8cm */
-  PALM_RADIUS: 0.008,
-  /** 腕关节球体半径（米）- 1.2cm */
-  WRIST_RADIUS: 0.012,
-  /** 骨骼胶囊体半径（米）- 0.15cm */
-  BONE_RADIUS: 0.0015,
+  /** 指尖球体半径（米）- 2.5cm */
+  FINGERTIP_RADIUS: 0.025,
+  /** 指关节球体半径（米）- 1.8cm */
+  KNUCKLE_RADIUS: 0.018,
+  /** 掌关节球体半径（米）- 1.5cm */
+  PALM_RADIUS: 0.015,
+  /** 腕关节球体半径（米）- 2.0cm */
+  WRIST_RADIUS: 0.020,
+  /** 骨骼胶囊体半径（米）- 0.4cm */
+  BONE_RADIUS: 0.004,
+  /** 关节球体宽度分段 - 优化圆润度 */
+  JOINT_WIDTH_SEGMENTS: 32,
+  /** 关节球体高度分段 */
+  JOINT_HEIGHT_SEGMENTS: 24,
+  /** 胶囊体径向分段 */
+  BONE_RADIAL_SEGMENTS: 16,
+  /** 胶囊体长度分段 */
+  BONE_LENGTH_SEGMENTS: 4,
 } as const;
+
+/** 手掌轮廓关节索引 - 用于绘制边缘线 */
+export const PALM_JOINT_INDICES: readonly number[] = [0, 5, 9, 13, 17] as const;
 
 /** 边缘光颜色 - 对应决策 5 */
 export const GLOW_COLORS = {

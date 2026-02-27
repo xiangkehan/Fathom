@@ -14,9 +14,9 @@ import {
   GlowState,
   HAND_MODEL_CONFIG,
   GLOW_COLORS,
-  HAND_MATERIAL_COLOR,
   HandLandmarkIndex,
   HandLandmarks,
+  PALM_JOINT_INDICES,
 } from './types';
 import { DEFAULT_COORD_CONFIG, normalizedToVector3 } from '@/utils/coords';
 
@@ -114,62 +114,8 @@ const JOINT_TYPE_MAP: Record<number, 'wrist' | 'palm' | 'knuckle' | 'fingertip'>
 };
 
 // ============================================================================
-// Fresnel Shader Material
+// 辅助函数
 // ============================================================================
-
-/**
- * 创建Fresnel边缘光着色器材质
- * @param baseColor - 基础颜色
- * @param glowColor - 边缘光颜色
- * @returns ShaderMaterial实例
- */
-function createFresnelMaterial(baseColor: number, glowColor: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      baseColor: { value: new THREE.Color(baseColor) },
-      glowColor: { value: new THREE.Color(glowColor) },
-      opacity: { value: 1.0 },
-      fresnelPower: { value: 2.0 },
-      fresnelIntensity: { value: 0.8 },
-    },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vViewPosition;
-      
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        vViewPosition = -mvPosition.xyz;
-        gl_Position = projectionMatrix * mvPosition;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 baseColor;
-      uniform vec3 glowColor;
-      uniform float opacity;
-      uniform float fresnelPower;
-      uniform float fresnelIntensity;
-      
-      varying vec3 vNormal;
-      varying vec3 vViewPosition;
-      
-      void main() {
-        // 计算Fresnel效果
-        vec3 viewDir = normalize(vViewPosition);
-        float fresnel = pow(1.0 - abs(dot(viewDir, vNormal)), fresnelPower);
-        
-        // 混合基础颜色和边缘光
-        vec3 finalColor = mix(baseColor, glowColor, fresnel * fresnelIntensity);
-        
-        // 应用透明度
-        gl_FragColor = vec4(finalColor, opacity);
-      }
-    `,
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: true,
-  });
-}
 
 /**
  * 获取指定关节类型的半径
@@ -210,10 +156,10 @@ export class HandModel {
   private readonly boneMeshes: THREE.Mesh[];
   
   /** 基础材质（用于球体） */
-  private readonly jointMaterial: THREE.ShaderMaterial;
+  private readonly jointMaterial: THREE.MeshBasicMaterial;
   
   /** 骨骼材质（用于连线） */
-  private readonly boneMaterial: THREE.ShaderMaterial;
+  private readonly boneMaterial: THREE.MeshBasicMaterial;
   
   /** 临时向量（避免GC） */
   private readonly tempVec3: THREE.Vector3 = new THREE.Vector3();
@@ -230,9 +176,6 @@ export class HandModel {
   /** 临时旋转 */
   private readonly tempRotation: THREE.Quaternion = new THREE.Quaternion();
 
-  /** 临时位置向量（用于 decompose） */
-  private readonly tempPosition: THREE.Vector3 = new THREE.Vector3();
-
   /** 骨骼方向计算用的临时向量 */
   private readonly boneDirection: THREE.Vector3 = new THREE.Vector3();
 
@@ -241,6 +184,9 @@ export class HandModel {
 
   /** 当前位置缓存（用于计算骨骼方向） */
   private readonly positionCache: THREE.Vector3[] = [];
+
+  /** 手掌轮廓线 (LineSegments) */
+  private readonly palmLine: THREE.LineSegments;
 
   constructor() {
     this.group = new THREE.Group();
@@ -251,10 +197,18 @@ export class HandModel {
     }
 
     // -------------------------------------------------------------------------
-    // 创建关节球体 (InstancedMesh)
+    // 创建关节球体 (InstancedMesh) - 使用高细分优化圆润度
     // -------------------------------------------------------------------------
-    const jointGeometry = new THREE.SphereGeometry(1, 16, 12);
-    this.jointMaterial = createFresnelMaterial(HAND_MATERIAL_COLOR, GLOW_COLORS.normal);
+    const jointGeometry = new THREE.SphereGeometry(
+      1,
+      HAND_MODEL_CONFIG.JOINT_WIDTH_SEGMENTS,
+      HAND_MODEL_CONFIG.JOINT_HEIGHT_SEGMENTS
+    );
+    this.jointMaterial = new THREE.MeshBasicMaterial({
+      color: GLOW_COLORS.normal,
+      transparent: true,
+      opacity: 0.8,
+    });
     
     this.jointMesh = new THREE.InstancedMesh(
       jointGeometry,
@@ -268,28 +222,38 @@ export class HandModel {
     this.group.add(this.jointMesh);
 
     // -------------------------------------------------------------------------
-    // 创建骨骼连线 (CylinderGeometry)
+    // 创建骨骼连线 (CapsuleGeometry) - 胶囊体比圆柱体更自然
     // -------------------------------------------------------------------------
     this.boneMeshes = [];
-    const boneGeometry = new THREE.CylinderGeometry(
+    // 使用 CapsuleGeometry，长度动态调整
+    const boneGeometry = new THREE.CapsuleGeometry(
       HAND_MODEL_CONFIG.BONE_RADIUS,
-      HAND_MODEL_CONFIG.BONE_RADIUS,
-      1,  // 高度稍后根据实际距离调整
-      8,
-      1
+      1,  // 初始长度，后续动态更新
+      HAND_MODEL_CONFIG.BONE_LENGTH_SEGMENTS,
+      HAND_MODEL_CONFIG.BONE_RADIAL_SEGMENTS
     );
-    
-    // 骨骼使用相同但独立的材质实例
-    this.boneMaterial = createFresnelMaterial(HAND_MATERIAL_COLOR, GLOW_COLORS.normal);
-    
+
+    // 骨骼使用简单材质便于调试
+    this.boneMaterial = new THREE.MeshBasicMaterial({
+      color: GLOW_COLORS.normal,
+      transparent: true,
+      opacity: 0.8,
+    });
+
     for (let i = 0; i < BONE_CONNECTIONS.length; i++) {
-      const boneMesh = new THREE.Mesh(boneGeometry, this.boneMaterial);
+      const boneMesh = new THREE.Mesh(boneGeometry.clone(), this.boneMaterial.clone());
       boneMesh.frustumCulled = false;
       // 初始位置移出视野，避免未追踪时显示
       boneMesh.position.set(9999, 9999, 9999);
       this.boneMeshes.push(boneMesh);
       this.group.add(boneMesh);
     }
+
+    // -------------------------------------------------------------------------
+    // 创建手掌轮廓线 (LineSegments) - 五边形边缘线
+    // -------------------------------------------------------------------------
+    this.palmLine = this.createPalmOutline();
+    this.group.add(this.palmLine);
   }
 
   /**
@@ -323,6 +287,7 @@ export class HandModel {
     this.updateZScale(palmOrientation.facingCamera);
 
     // 转换所有关键点到世界坐标并更新InstancedMesh位置
+    this.tempRotation.identity(); // 确保使用单位旋转
     for (let i = 0; i < 21; i++) {
       const landmark = landmarkData[LANDMARK_INDICES[i]];
       const worldPos = normalizedToVector3(landmark, DEFAULT_COORD_CONFIG);
@@ -330,10 +295,12 @@ export class HandModel {
       // 更新位置缓存
       this.positionCache[i].copy(worldPos);
 
-      // 更新InstancedMesh实例位置（保留原始缩放）
-      this.jointMesh.getMatrixAt(i, this.tempMatrix);
-      this.tempMatrix.decompose(this.tempPosition, this.tempRotation, this.tempScale);
-
+      // 直接使用缓存的缩放值，避免 decompose 带来的问题
+      const jointType = JOINT_TYPE_MAP[i];
+      const radius = getJointRadius(jointType);
+      this.tempScale.set(radius, radius, radius);
+      
+      // 构造新的变换矩阵
       this.tempMatrix.compose(worldPos, this.tempRotation, this.tempScale);
       this.jointMesh.setMatrixAt(i, this.tempMatrix);
     }
@@ -341,6 +308,9 @@ export class HandModel {
 
     // 更新骨骼连线
     this.updateBones();
+
+    // 更新手掌轮廓线
+    this.updatePalmOutline();
   }
 
   /**
@@ -360,6 +330,7 @@ export class HandModel {
 
   /**
    * 更新骨骼连线位置和方向
+   * 使用胶囊体几何，需要计算正确的长度（减去两端半球）
    */
   private updateBones(): void {
     for (let i = 0; i < BONE_CONNECTIONS.length; i++) {
@@ -370,19 +341,97 @@ export class HandModel {
       // 计算骨骼中点
       this.tempVec3.addVectors(startPos, endPos).multiplyScalar(0.5);
       
-      // 计算骨骼长度
-      const length = startPos.distanceTo(endPos);
+      // 计算骨骼长度（胶囊体需要减去两端半球高度）
+      const fullLength = startPos.distanceTo(endPos);
+      // 胶囊体总长度 = 圆柱体长度 + 2*半径
+      // 创建时圆柱体长度为 1，总长度 = 1 + 2*radius
+      // 设置最小长度 0.005m，确保即使手指弯曲骨骼也可见
+      const capsuleLength = Math.max(0.005, fullLength - 2 * HAND_MODEL_CONFIG.BONE_RADIUS);
+      
+      // 计算缩放比例（相对于创建时的长度 1）
+      const scaleY = capsuleLength;
       
       // 更新骨骼网格
       const boneMesh = this.boneMeshes[i];
       boneMesh.position.copy(this.tempVec3);
-      boneMesh.scale.set(1, length, 1);
       
-      // 计算旋转：使圆柱体从起点指向终点
+      // 计算旋转：使胶囊体 Y 轴从起点指向终点
       this.boneDirection.subVectors(endPos, startPos).normalize();
       this.tempQuat.setFromUnitVectors(this.yAxis, this.boneDirection);
       boneMesh.quaternion.copy(this.tempQuat);
+      
+      // 在旋转后应用缩放（缩放是局部坐标系的）
+      // 由于已经旋转到骨骼方向，scale.y 会沿着骨骼方向拉伸
+      boneMesh.scale.set(1, scaleY, 1);
     }
+  }
+
+  /**
+   * 创建手掌轮廓线 (LineSegments)
+   * 使用五边形连接手腕和四个掌关节
+   * @returns LineSegments 实例
+   */
+  private createPalmOutline(): THREE.LineSegments {
+    // 创建五边形的5条边：手腕(0) - 食指MCP(5) - 中指MCP(9) - 无名指MCP(13) - 小指MCP(17) - 回到手腕(0)
+    const indices = PALM_JOINT_INDICES;
+    const positions = new Float32Array(indices.length * 2 * 3); // 每条线2个点，每个点3个坐标
+
+    // 填充顶点数据 - 初始位置移出视野
+    let idx = 0;
+    for (let i = 0; i < indices.length; i++) {
+      // 每条线的两个点都初始化为移出视野
+      for (let j = 0; j < 2; j++) {
+        positions[idx++] = 9999;
+        positions[idx++] = 9999;
+        positions[idx++] = 9999;
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    // 创建线材质 - 使用与骨骼相同的颜色
+    const material = new THREE.LineBasicMaterial({
+      color: GLOW_COLORS.normal,
+      transparent: true,
+      opacity: 0.6,
+      linewidth: 2, // 注意：linewidth 在 WebGLRenderer 中通常被限制为 1
+    });
+
+    const lineSegments = new THREE.LineSegments(geometry, material);
+    lineSegments.frustumCulled = false;
+
+    return lineSegments;
+  }
+
+  /**
+   * 更新手掌轮廓线位置
+   * 连接手腕和四个掌关节形成五边形
+   */
+  private updatePalmOutline(): void {
+    const positions = this.palmLine.geometry.attributes.position.array as Float32Array;
+    const indices = PALM_JOINT_INDICES;
+
+    let idx = 0;
+    for (let i = 0; i < indices.length; i++) {
+      const currentIdx = indices[i];
+      const nextIdx = indices[(i + 1) % indices.length];
+
+      const currentPos = this.positionCache[currentIdx];
+      const nextPos = this.positionCache[nextIdx];
+
+      // 当前点
+      positions[idx++] = currentPos.x;
+      positions[idx++] = currentPos.y;
+      positions[idx++] = currentPos.z;
+
+      // 下一个点
+      positions[idx++] = nextPos.x;
+      positions[idx++] = nextPos.y;
+      positions[idx++] = nextPos.z;
+    }
+
+    this.palmLine.geometry.attributes.position.needsUpdate = true;
   }
 
   /**
@@ -392,12 +441,15 @@ export class HandModel {
   public setGlowState(state: GlowState): void {
     const stateKey = state.toLowerCase() as keyof typeof GLOW_COLORS;
     const glowColor = GLOW_COLORS[stateKey];
-    
-    // 更新关节材质
-    this.jointMaterial.uniforms.glowColor.value.setHex(glowColor);
-    
-    // 更新骨骼材质
-    this.boneMaterial.uniforms.glowColor.value.setHex(glowColor);
+
+    // 更新关节材质颜色
+    this.jointMaterial.color.setHex(glowColor);
+
+    // 更新骨骼材质颜色
+    this.boneMaterial.color.setHex(glowColor);
+
+    // 更新手掌轮廓线颜色
+    (this.palmLine.material as THREE.LineBasicMaterial).color.setHex(glowColor);
   }
 
   /**
@@ -408,8 +460,8 @@ export class HandModel {
     // 限制在有效范围内
     const opacity = Math.max(0, Math.min(1, value));
     
-    this.jointMaterial.uniforms.opacity.value = opacity;
-    this.boneMaterial.uniforms.opacity.value = opacity;
+    this.jointMaterial.opacity = opacity;
+    this.boneMaterial.opacity = opacity;
     
     // 关闭depthWrite以避免透明排序问题
     this.jointMaterial.depthWrite = opacity > 0.5;
@@ -421,7 +473,7 @@ export class HandModel {
    * @returns 当前透明度值
    */
   public getOpacity(): number {
-    return this.jointMaterial.uniforms.opacity.value;
+    return this.jointMaterial.opacity;
   }
 
   /**
@@ -434,11 +486,19 @@ export class HandModel {
     for (const boneMesh of this.boneMeshes) {
       boneMesh.geometry.dispose();
     }
-    
+
+    // 释放手掌轮廓线资源
+    this.palmLine.geometry.dispose();
+    if (Array.isArray(this.palmLine.material)) {
+      this.palmLine.material.forEach(m => m.dispose());
+    } else {
+      this.palmLine.material.dispose();
+    }
+
     // 释放材质
     this.jointMaterial.dispose();
     this.boneMaterial.dispose();
-    
+
     // 从父容器移除
     this.group.clear();
   }

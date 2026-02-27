@@ -177,9 +177,22 @@ export class HandTracker {
 
   /**
    * 处理 MediaPipe 检测结果
+   * 使用归一化 landmarks，Z轴映射为相对深度（保持双手大小一致）
    */
   private processResult(result: MediaPipeResult): HandTrackingState {
-    const { landmarks, handedness, worldLandmarks: _worldLandmarks } = result;
+    const { landmarks, handedness, worldLandmarks } = result;
+    
+    // 调试输出
+    if (landmarks && landmarks.length > 0) {
+      const firstHand = landmarks[0];
+      const wrist = firstHand[0];
+      console.log(`[Debug] Landmark wrist: x=${wrist?.x?.toFixed(3)}, y=${wrist?.y?.toFixed(3)}, z=${wrist?.z?.toFixed(3)}`);
+    }
+    if (worldLandmarks && worldLandmarks.length > 0) {
+      const firstHand = worldLandmarks[0];
+      const wrist = firstHand[0];
+      console.log(`[Debug] WorldLandmark wrist: x=${wrist?.x?.toFixed(3)}, y=${wrist?.y?.toFixed(3)}, z=${wrist?.z?.toFixed(3)}`);
+    }
 
     // 无检测结果
     if (!landmarks || landmarks.length === 0) {

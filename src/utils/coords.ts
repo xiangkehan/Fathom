@@ -42,12 +42,12 @@ export interface CoordTransformConfig {
 // 默认配置
 // ============================================================================
 
-/** 默认坐标转换配置 */
+/** 默认坐标转换配置 - 手更大、更靠近摄像头 */
 export const DEFAULT_COORD_CONFIG: CoordTransformConfig = {
-  sceneWidth: 2.0,     // 2米宽
-  sceneHeight: 1.5,    // 1.5米高
-  sceneDepth: [0.5, 3], // 0.5米到3米深
-  mirrorX: true,       // 镜像X轴，照镜子效果
+  sceneWidth: 0.8,      // 0.8米宽（更近的视场）
+  sceneHeight: 0.6,     // 0.6米高
+  sceneDepth: [0.4, 0.4], // 固定深度0.4米，手看起来更大
+  mirrorX: true,        // 镜像X轴
 };
 
 // ============================================================================
@@ -129,6 +129,24 @@ export function normalizedToVector3(
   config: CoordTransformConfig = DEFAULT_COORD_CONFIG,
 ): THREE.Vector3 {
   return worldToVector3(normalizedToWorld(normalized, config));
+}
+
+/**
+ * 将 MediaPipe worldLandmarks（米单位）转换为 Three.js Vector3
+ * worldLandmarks 已经是真实世界坐标，只需镜像 X 轴
+ * @param worldLandmark - MediaPipe worldLandmark（米单位）
+ * @param mirrorX - 是否镜像 X 轴
+ * @returns THREE.Vector3 实例
+ */
+export function worldLandmarkToVector3(
+  worldLandmark: NormalizedCoord,
+  mirrorX: boolean = true,
+): THREE.Vector3 {
+  return new THREE.Vector3(
+    mirrorX ? -worldLandmark.x : worldLandmark.x,
+    worldLandmark.y,
+    -worldLandmark.z, // Z 轴反转，使朝向正确
+  );
 }
 
 /**
