@@ -78,7 +78,8 @@ export class VirtualHand3D {
   private initScene(): void {
     // 创建场景
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0a0a0a);
+    // 背景设为 null，使 canvas 透明，让下方的 DOM 层可见
+    this.scene.background = null;
 
     // 创建相机 - 固定位置
     this.camera = new THREE.PerspectiveCamera(
