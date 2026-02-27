@@ -56,6 +56,16 @@ type MeasurementData = {
   [key: string]: unknown;
 };
 
+// 双击捏合事件数据
+type DoublePinchData = {
+  /** 手部索引 */
+  handIndex: number;
+  /** 是否左手 */
+  isLeft: boolean;
+  /** 触发时间 */
+  timestamp: number;
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
@@ -65,6 +75,7 @@ type Events = {
   'gesture:fist': GestureData;
   'gesture:fist:hold': FistHoldData;
   'gesture:indexup': IndexUpData;
+  'gesture:double-pinch': DoublePinchData;
   // 工具测量事件
   'measure:complete': MeasurementData;
   'measure:compass': MeasurementData;
@@ -77,4 +88,4 @@ type Events = {
 export const eventBus = mitt<Events>();
 
 // 重新导出类型
-export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, Events };
+export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, DoublePinchData, Events };

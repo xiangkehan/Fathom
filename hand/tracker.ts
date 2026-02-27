@@ -197,6 +197,7 @@ export class HandTracker {
     const fistGestures = gestureStates.filter(g => g.fist.isFist);
     const fistHoldGestures = gestureStates.filter(g => g.fistHold.triggered);
     const indexUpGestures = gestureStates.filter(g => g.indexUp.isIndexUp);
+    const doublePinchGestures = gestureStates.filter(g => g.doublePinch.isDoublePinch);
 
     // 发布捏合事件
     if (pinchGestures.length > 0) {
@@ -228,6 +229,15 @@ export class HandTracker {
         handIndex: gesture.handIndex,
         isLeft: gesture.isLeft,
         position: gesture.indexUp.indexTip
+      });
+    });
+
+    // 发布双击捏合事件
+    doublePinchGestures.forEach(gesture => {
+      this.eventBus.emit('gesture:double-pinch', {
+        handIndex: gesture.handIndex,
+        isLeft: gesture.isLeft,
+        timestamp
       });
     });
   }

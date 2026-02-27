@@ -5,7 +5,7 @@
  * 支持双手独立检测，带防抖处理
  */
 
-import type { Landmark, PinchState, FistState, FistHoldState, IndexUpState, HandGestureState } from './types.js';
+import type { Landmark, PinchState, FistState, FistHoldState, IndexUpState, DoublePinchState, HandGestureState } from './types.js';
 import {
   DEFAULT_GESTURE_CONFIG,
   GESTURE_LANDMARKS,
@@ -31,6 +31,16 @@ export class GestureDetector {
     lastCheckTime: number;
     triggered: boolean;
   }> = new Map();
+
+  // 双击捏合检测状态 - 按手部索引独立跟踪
+  private doublePinchState: Map<number, {
+    edgeState: 0 | 1 | 2;       // 0=等待上升沿, 1=等待下降沿, 2=等待第二次上升沿
+    lastPinchTime: number;      // 上次捏合时间戳
+    lastPinchState: boolean;    // 上一次的捏合状态，用于边沿检测
+  }> = new Map();
+
+  // 双击时间窗口 (ms)
+  private readonly DOUBLE_PINCH_INTERVAL = 1200;
 
   constructor(config: Partial<GestureConfig> = {}) {
     this.config = {
@@ -91,13 +101,19 @@ export class GestureDetector {
       // 检测握拳持续（基于当前手的握拳状态）
       const fistHold = this.detectFistHold(hand, index, fist.isFist, timestamp);
 
+      // 检测双击捏合（只有左手才检测双击）
+      const doublePinch = isLeft 
+        ? this.detectDoublePinch(index, pinch.isPinched, timestamp)
+        : { isDoublePinch: false, pinchCount: 0, lastPinchTime: 0 };
+
       results.push({
         handIndex: index,
         isLeft,
         pinch,
         fist,
         fistHold,
-        indexUp
+        indexUp,
+        doublePinch
       });
 
       if (this.config.debug) {
@@ -135,10 +151,7 @@ export class GestureDetector {
       this.config.pinch.debounceFrames
     );
 
-    // 调试输出：捏合状态变化
-    if (this.config.debug || isCurrentlyPinched !== debouncedState) {
-      console.log(`[GestureDetector 捏合] 手${handIndex}: 原始=${isCurrentlyPinched}, 防抖后=${debouncedState}, 距离=${distance.toFixed(4)}, 阈值=${this.config.pinch.threshold}, 帧数=${this.config.pinch.debounceFrames}`);
-    }
+
 
     // 计算捏合强度 (0-1)
     let strength = 0;
@@ -337,17 +350,11 @@ export class GestureDetector {
     if (!state) {
       // 初始化状态
       debounceMap.set(handIndex, { frames: 1, lastState: currentState });
-      if (this.config.debug) {
-        console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 初始化, 当前=${currentState}`);
-      }
       return currentState;
     }
 
     if (currentState === state.lastState) {
       // 状态未变化，重置计数
-      if (state.frames !== 0 && this.config.debug) {
-        console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 状态稳定=${currentState}, 重置计数器`);
-      }
       state.frames = 0;
       return state.lastState;
     }
@@ -355,13 +362,8 @@ export class GestureDetector {
     // 状态发生变化，增加计数
     state.frames++;
 
-    if (this.config.debug || state.frames > 0) {
-      console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 变化中 当前=${currentState} 上次=${state.lastState}, 帧计数=${state.frames}/${debounceFrames}`);
-    }
-
     if (state.frames >= debounceFrames) {
       // 达到防抖帧数，确认状态变化
-      console.log(`[GestureDetector 防抖] 手${handIndex} ${type}: 确认状态变化 ${state.lastState} -> ${currentState}`);
       state.lastState = currentState;
       state.frames = 0;
       return currentState;
@@ -383,16 +385,8 @@ export class GestureDetector {
   ): void {
     const handName = isLeft ? '左手' : '右手';
 
-    if (pinch.isPinched) {
-      console.log(`[GestureDetector] ${handName} 捏合 - 强度: ${pinch.strength.toFixed(2)}, 距离: ${pinch.distance.toFixed(4)}`);
-    }
-
     if (fist.isFist) {
       console.log(`[GestureDetector] ${handName} 握拳 - 强度: ${fist.intensity.toFixed(2)}`);
-    }
-
-    if (indexUp.isIndexUp) {
-      console.log(`[GestureDetector] ${handName} 食指伸出 - 伸直度: ${indexUp.indexExtension.toFixed(2)}, 其他指弯曲度: ${indexUp.otherFingersBend.toFixed(2)}`);
     }
   }
 
@@ -469,6 +463,76 @@ export class GestureDetector {
   }
 
   /**
+   * 检测双击捏合手势
+   * 状态流转：等待上升沿(0) -> 等待下降沿(1) -> 等待第二次上升沿(2) -> 完成
+   * @param handIndex 手部索引
+   * @param isPinched 当前是否捏合
+   * @param timestamp 当前时间戳 (ms)
+   * @returns 双击捏合状态
+   */
+  private detectDoublePinch(
+    handIndex: number,
+    isPinched: boolean,
+    timestamp: number
+  ): DoublePinchState {
+    // 获取或初始化状态
+    let state = this.doublePinchState.get(handIndex);
+    if (!state) {
+      state = {
+        edgeState: 0,
+        lastPinchTime: 0,
+        lastPinchState: false
+      };
+      this.doublePinchState.set(handIndex, state);
+    }
+
+    // 边沿检测
+    const risingEdge = isPinched && !state.lastPinchState;  // 上升沿：未捏合->捏合
+    const fallingEdge = !isPinched && state.lastPinchState; // 下降沿：捏合->未捏合
+
+    // 更新缓存状态
+    state.lastPinchState = isPinched;
+
+    switch (state.edgeState) {
+      case 0: // 等待第一次上升沿（第一次捏合）
+        if (risingEdge) {
+          state.edgeState = 1;
+          state.lastPinchTime = timestamp;
+          console.log(`[GestureDetector 双击] 手${handIndex}: 上升沿#1, 0->1`);
+        }
+        return { isDoublePinch: false, pinchCount: 0, lastPinchTime: state.lastPinchTime };
+
+      case 1: // 等待下降沿（第一次松开）
+        if (fallingEdge) {
+          state.edgeState = 2;
+          console.log(`[GestureDetector 双击] 手${handIndex}: 下降沿, 1->2`);
+        }
+        return { isDoublePinch: false, pinchCount: 1, lastPinchTime: state.lastPinchTime };
+
+      case 2: // 等待第二次上升沿（第二次捏合）
+        // 检查是否超时
+        const elapsed = timestamp - state.lastPinchTime;
+        if (elapsed > this.DOUBLE_PINCH_INTERVAL) {
+          state.edgeState = 0;
+          console.log(`[GestureDetector 双击] 手${handIndex}: 超时${elapsed}ms, 重置为0`);
+          return { isDoublePinch: false, pinchCount: 0, lastPinchTime: 0 };
+        }
+
+        if (risingEdge) {
+          console.log(`[GestureDetector 双击] 手${handIndex}: 上升沿#2, 双击完成! 用时${elapsed}ms`);
+          // 双击完成，重置状态
+          state.edgeState = 0;
+          return { isDoublePinch: true, pinchCount: 2, lastPinchTime: timestamp };
+        }
+
+        return { isDoublePinch: false, pinchCount: 1, lastPinchTime: state.lastPinchTime };
+
+      default:
+        return { isDoublePinch: false, pinchCount: 0, lastPinchTime: 0 };
+    }
+  }
+
+  /**
    * 重置指定手的防抖状态
    */
   resetHand(handIndex: number): void {
@@ -476,6 +540,7 @@ export class GestureDetector {
     this.fistDebounce.delete(handIndex);
     this.indexUpDebounce.delete(handIndex);
     this.fistHoldState.delete(handIndex);
+    this.doublePinchState.delete(handIndex);
   }
 
   /**
@@ -486,5 +551,6 @@ export class GestureDetector {
     this.fistDebounce.clear();
     this.indexUpDebounce.clear();
     this.fistHoldState.clear();
+    this.doublePinchState.clear();
   }
 }

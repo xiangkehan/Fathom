@@ -69,6 +69,19 @@ export interface IndexUpState {
 }
 
 /**
+ * 双击捏合状态
+ * 用于研究笔记关闭：捏合->松开->捏合
+ */
+export interface DoublePinchState {
+  /** 是否触发双击 */
+  isDoublePinch: boolean;
+  /** 当前捏合次数（0=无，1=第一次，2=第二次/完成） */
+  pinchCount: number;
+  /** 上次捏合时间 */
+  lastPinchTime: number;
+}
+
+/**
  * 单只手的完整手势状态
  */
 export interface HandGestureState {
@@ -84,6 +97,8 @@ export interface HandGestureState {
   fistHold: FistHoldState;
   /** 食指指天状态 */
   indexUp: IndexUpState;
+  /** 双击捏合状态 */
+  doublePinch: DoublePinchState;
 }
 
 /**
