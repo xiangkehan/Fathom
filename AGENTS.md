@@ -1,71 +1,65 @@
 # AGENTS.md - Fathom
 
-## Project Overview
+## 项目位置
 
-VR/AR hand gesture interaction system for a Chinese ancient architecture surveying game. Built with Vite + React + TypeScript + Three.js + MediaPipe Hands.
+**实际工作目录**: `C:\Project\Fathom\Fathom`
 
-## Build/Test/Lint Commands
+## 快速参考
 
 ```bash
-# Development
-npm run dev           # Start dev server
-npm run build         # Production build
-npm run preview       # Preview production build
+cd Fathom
+npm run dev      # 启动开发服务器
+npm run test     # 运行测试
+npm run build    # 构建
+```
 
-# Testing (Vitest)
-npm run test          # Run all tests
-npm run test src/hand/gestures/pinch.test.ts  # Single test
-npm run test -- --watch                       # Watch mode
+## 技术栈
 
-# Linting
-npx tsc --noEmit      # Type check
-npm run lint          # Run ESLint
-npm run lint -- --fix # Fix ESLint issues
+- Vite + React + TypeScript
+- Three.js (3D 渲染)
+- MediaPipe Hands (手势识别)
+- Vitest (测试)
+
+## 命令
+
+```bash
+# 开发
+npm run dev                              # 启动开发服务器
+npm run build                            # 生产构建
+npm run preview                          # 预览生产构建
+
+# 测试
+npm run test                             # 运行所有测试
+npm run test -- src/path/to/file.test.ts # 运行单个测试
+npm run test -- --watch                  # 监视模式
+
+# 代码检查
+npx tsc --noEmit                         # 类型检查
+npm run lint                             # ESLint
+npm run lint -- --fix                    # 自动修复 ESLint
 ```
 
 ## Code Style
 
-### Imports
+### Naming
 
-```typescript
-// Group: React, Third-party, Internal
-import React, { useEffect } from 'react';
-import * as THREE from 'three';
-import { HandLandmarker } from '@mediapipe/tasks-vision';
+- `PascalCase`：类、接口、枚举
+- `camelCase`：变量、函数、hooks
+- `SCREAMING_SNAKE_CASE`：常量
 
-import { HandState } from '@/hand/types';
-```
+### TypeScript
+
+- 优先 `interface`，`enum` 用于状态
+- 函数显式返回类型
+- 禁止 `any`，使用 `unknown`
+- 禁止 `@ts-ignore` / `@ts-expect-error`
 
 ### Formatting
 
-- 2-space indentation, single quotes, semicolons required
-- Max line length: 100, trailing commas in multi-line
+- 2空格缩进，单引号，必须分号
+- 最大行长度 100
 
-### Naming Conventions
-
-```typescript
-// PascalCase: Classes, Interfaces, Enums
-class HandStateMachine {}
-interface GestureConfig {}
-enum ToolType { RULER = 'RULER' }
-
-// camelCase: variables, functions, hooks
-const handPosition = new THREE.Vector3();
-function detectPinch(): boolean {}
-
-// SCREAMING_SNAKE_CASE: constants
-const PINCH_THRESHOLD = 0.05;
-const CONFIDENCE_MIN = 0.7;
-```
-
-### TypeScript Guidelines
-
-- Prefer `interface` for object shapes, `enum` for finite states
-- Explicit function return types required
-- Avoid `any`, use `unknown` for unknown types
-- Never use `@ts-ignore` or `@ts-expect-error`
-
-## Quality Standards (Mandatory)
+## Quality Standards
 
 ### Comments (Chinese Required)
 
@@ -74,30 +68,18 @@ const CONFIDENCE_MIN = 0.7;
 // 捏合阈值基于人手自然捏合时的平均距离
 const PINCH_THRESHOLD = 0.05;
 ```
-- Comments must be in **Chinese (中文)**
-- Explain **why**, not what
-- Document complex logic, hacks, contracts
 
 ### Prohibited
 
-- Giant functions (>50 lines) - split into smaller functions
-- Implicit state - use explicit state management
-- Magic numbers - use named constants
-- Deep nesting (>3 levels) - use early returns
-- Pinyin naming, ambiguous abbreviations
-- @ts-ignore / @ts-expect-error
-
-### Must Satisfy
-
-- Single responsibility per function/module
-- Naming expresses business semantics and intent
-- Error handling must be traceable; never swallow exceptions
-- Testability and replaceability
+- 超大函数 (>50 行) - 拆分
+- 隐式状态 - 显式状态管理
+- 魔法数字 - 命名常量
+- 深层嵌套 (>3 层) - 提前返回
+- 拼音命名、模糊缩写
 
 ### Error Handling
 
 ```typescript
-// Always handle errors explicitly
 try {
   await handLandmarker.detect(video);
 } catch (error) {
@@ -105,47 +87,22 @@ try {
   setHandState(HandState.IDLE); // 降级到安全状态
 }
 
-// Guard clauses
+// 卫语句
 function update(landmarks?: HandLandmark[]) {
   if (!landmarks?.length) return;
-  // ... proceed with valid data
 }
 ```
 
 ## Three.js Patterns
 
 ```typescript
-// Dispose to prevent memory leaks
-const geometry = new THREE.SphereGeometry(0.01);
-const material = new THREE.MeshBasicMaterial({ color: 0xf5f5dc });
-
+// 释放资源防止内存泄漏
 useEffect(() => {
   return () => {
     geometry.dispose();
     material.dispose();
   };
 }, []);
-
-// Group related objects
-const handGroup = new THREE.Group();
-handGroup.add(wristMesh);
-```
-
-## React Hooks Patterns
-
-```typescript
-// Custom hooks for reusable logic
-export function useHandTracking() {
-  const [landmarks, setLandmarks] = useState<HandLandmark[]>([]);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  
-  // Memoize expensive computations
-  const smoothedPosition = useMemo(() => {
-    return applyEMA(landmarks, alpha);
-  }, [landmarks, alpha]);
-  
-  return { landmarks, rendererRef, smoothedPosition };
-}
 ```
 
 ## Project Structure
@@ -156,31 +113,27 @@ src/
 │   ├── tracking.ts
 │   ├── types.ts
 │   └── gestures/   # 手势检测
-├── tools/          # 测量工具
-│   ├── ChiselRuler.ts
-│   ├── Camera.ts
-│   └── Compass.ts
+├── tools/          # 测量工具 (ChiselRuler, Camera, Compass)
 ├── ui/             # React 组件
 └── utils/          # 共享工具
-    └── coords.ts
 ```
 
 ## Key Constants
 
 ```typescript
 // 视觉设计
-const HAND_MATERIAL_COLOR = 0xf5f5dc;  // 米白色硅胶材质
+const HAND_MATERIAL_COLOR = 0xf5f5dc;
 const GLOW_COLORS = {
-  normal: 0x00d4ff,   // 青色边缘光
-  hover: 0xff9f43,    // 橙色高亮
-  pinch: 0x4caf50,    // 绿色捏合
-  summon: 0xffd700,   // 金色召唤
+  normal: 0x00d4ff,   // 青色
+  hover: 0xff9f43,    // 橙色
+  pinch: 0x4caf50,    // 绿色
+  summon: 0xffd700,   // 金色
 };
 
-// 手势检测参数
-const PINCH_THRESHOLD = 0.05;     // 米
+// 手势检测
+const PINCH_THRESHOLD = 0.05;  // 米
 const PINCH_RELEASE = 0.08;
-const FIST_DURATION = 300;        // 毫秒
+const FIST_DURATION = 300;     // 毫秒
 const CONFIDENCE_MIN = 0.7;
 ```
 
@@ -189,11 +142,9 @@ const CONFIDENCE_MIN = 0.7;
 ```typescript
 // 测试文件: *.test.ts 与源文件同目录
 import { describe, it, expect } from 'vitest';
-import { detectPinch } from './pinch';
 
 describe('detectPinch', () => {
   it('should return true when fingers are close', () => {
-    const landmarks = createMockLandmarks({ thumbTip: 0, indexTip: 0.04 });
     expect(detectPinch(landmarks)).toBe(true);
   });
 });
@@ -201,10 +152,10 @@ describe('detectPinch', () => {
 
 ## Performance Guidelines
 
-- Use `useRef` for Three.js objects to avoid re-renders
-- Dispose geometries/materials on unmount
-- Throttle high-frequency updates (gesture detection)
-- Use `requestAnimationFrame` for render loop
+- 使用 `useRef` 存储 Three.js 对象避免重渲染
+- unmount 时释放 geometry/material
+- 高频更新节流（手势检测）
+- 使用 `requestAnimationFrame` 渲染循环
 
 ## Self-Check Before Submitting
 
