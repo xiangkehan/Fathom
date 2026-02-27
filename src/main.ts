@@ -1,6 +1,6 @@
 import { eventBus } from './core/EventBus.js';
 import { HandTracker } from '../hand/index.js';
-import { VirtualHand } from './components/VirtualHand.js';
+import { VirtualHand3D } from './components/VirtualHand3D.js';
 import { VideoPreview } from './components/VideoPreview.js';
 
 /**
@@ -10,7 +10,7 @@ import { VideoPreview } from './components/VideoPreview.js';
  */
 class App {
   private handTracker: HandTracker | null = null;
-  private virtualHand: VirtualHand | null = null;
+  private virtualHand3D: VirtualHand3D | null = null;
   private videoPreview: VideoPreview | null = null;
   private stream: MediaStream | null = null;
 
@@ -19,20 +19,20 @@ class App {
 
     // 获取 DOM 元素
     const videoElement = document.getElementById('input-video') as HTMLVideoElement;
-    const canvasElement = document.getElementById('virtual-hand-canvas') as HTMLCanvasElement;
+    const handContainer = document.getElementById('virtual-hand-container') as HTMLDivElement;
     const previewContainer = document.getElementById('video-preview') as HTMLDivElement;
     const startBtn = document.getElementById('start-btn') as HTMLButtonElement;
     const toggleCameraBtn = document.getElementById('toggle-camera-btn') as HTMLButtonElement;
 
-    if (!videoElement || !canvasElement || !previewContainer) {
+    if (!videoElement || !handContainer || !previewContainer) {
       throw new Error('[App] 必要的 DOM 元素未找到');
     }
 
     // 初始化视频预览
     this.videoPreview = new VideoPreview(previewContainer, eventBus);
 
-    // 初始化虚拟手渲染器
-    this.virtualHand = new VirtualHand(canvasElement, eventBus);
+    // 初始化 3D 虚拟手渲染器
+    this.virtualHand3D = new VirtualHand3D(handContainer, eventBus);
 
     // 初始化手部追踪器
     this.handTracker = new HandTracker(videoElement, eventBus);

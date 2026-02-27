@@ -20,14 +20,18 @@ html, body {
   height: 100%;
 }
 
-/* 虚拟手画布 - 全屏显示 */
-#virtual-hand-canvas {
+/* 3D 虚拟手容器 - 全屏显示 */
+#virtual-hand-container {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   z-index: 1;
+}
+
+#virtual-hand-container canvas {
+  display: block;
 }
 
 /* 视频预览容器 - 右下角 */
