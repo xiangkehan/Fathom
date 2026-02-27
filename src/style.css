@@ -113,7 +113,7 @@ html, body {
 /* 手势状态面板 */
 #gesture-status {
   position: fixed;
-  bottom: 80px; /* 在说明文字上方 */
+  bottom: 140px; /* 在说明文字上方，增加间距避免重叠 */
   left: 20px;
   z-index: 20;
   max-width: 300px;

@@ -87,8 +87,8 @@ export class VirtualHand3D {
       0.1,
       1000
     );
-    // 相机位置：从前方观察，略微俯视
-    this.camera.position.set(0, 0, 8);
+    // 相机位置：从手背方向观察（Z=-8）
+    this.camera.position.set(0, 0, -8);
     this.camera.lookAt(0, 0, 0);
 
     // 创建渲染器
