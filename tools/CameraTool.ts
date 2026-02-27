@@ -8,7 +8,7 @@
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import { ToolType, PhotoData } from '../types.js';
+import { ToolType, PhotoData } from './types.js';
 
 /**
  * 相机工具配置

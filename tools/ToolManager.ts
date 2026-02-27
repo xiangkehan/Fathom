@@ -13,7 +13,7 @@ import {
   ToolWheelState,
   ToolManagerDeps
 } from './types.js';
-import { TOOLS, STATE_DEBOUNCE_MS, YINGZAO_UNITS } from './config.js';
+import { TOOLS, STATE_DEBOUNCE_MS, WHEEL_CONFIRM_DEBOUNCE, TOOL_CLOSE_DEBOUNCE, YINGZAO_UNITS } from './config.js';
 import { ToolWheel } from './ToolWheel.js';
 import { RulerTool } from './RulerTool.js';
 import { CameraTool } from './CameraTool.js';
@@ -40,15 +40,23 @@ export class ToolManager {
   // 防抖控制
   private lastStateChange: number = 0;
   private stateChangeInProgress: boolean = false;
+  
+  // 轮盘和工具的时间追踪（用于防抖）
+  private wheelOpenTime: number = 0;
+  private toolActivateTime: number = 0;
 
   // 双手优先级控制
   private activeHandIndex: number | null = null;
+  
+  // 握拳状态追踪（用于检测松拳边沿）
+  private prevFistState: Map<number, boolean> = new Map();
 
   // 事件处理器引用（用于取消订阅）
   private handlers: {
     fistHold?: (data: any) => void;
     fist?: (data: any) => void;
     pinch?: (data: any) => void;
+    handMove?: (data: any) => void;
   } = {};
 
   // 工具实例
@@ -165,26 +173,78 @@ export class ToolManager {
 
   /**
    * 处理普通握拳事件
+   * 
+   * 核心逻辑：只在"松拳"时执行操作（边沿检测）
+   * 流程：
+   * 1. 握拳保持500ms → 呼出轮盘
+   * 2. 移动拳头选择工具
+   * 3. 松拳 → 检查防抖期，确认选择
+   * 4. 工具使用中
+   * 5. 松拳 → 检查防抖期，关闭工具
    */
   private onFist(data: any): void {
-    // 检查状态转换防抖
-    if (!this.canChangeState()) return;
+    const gestures = data.gestures || [];
+    const now = Date.now();
 
-    switch (this.state) {
-      case ToolState.WHEEL_OPEN:
-        // 轮盘已呼出，握拳确认选择
-        this.confirmToolSelection();
-        break;
+    gestures.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const isFist = gesture.fist?.isFist ?? false;
+      
+      // 获取上一帧状态
+      const prevFist = this.prevFistState.get(handIndex) ?? false;
+      
+      // 更新当前状态
+      this.prevFistState.set(handIndex, isFist);
+      
+      // 检测松拳边沿：从握拳变为松拳
+      const fistReleased = prevFist && !isFist;
+      
+      if (!fistReleased) {
+        // 不是松拳，忽略
+        return;
+      }
+      
+      console.log(`[ToolManager] 检测到松拳 (手: ${handIndex})`);
+      
+      // 检查状态转换防抖
+      if (!this.canChangeState()) {
+        console.log(`[ToolManager] 状态转换防抖中，忽略松拳`);
+        return;
+      }
 
-      case ToolState.TOOL_ACTIVE:
-      case ToolState.MEASURING:
-        // 工具激活中，握拳关闭工具
-        this.deactivateTool();
-        break;
+      switch (this.state) {
+        case ToolState.WHEEL_OPEN:
+          // 轮盘已呼出，检查防抖期
+          const timeSinceWheelOpen = now - this.wheelOpenTime;
+          if (timeSinceWheelOpen < WHEEL_CONFIRM_DEBOUNCE) {
+            // 防抖期内松拳 → 取消选择，关闭轮盘
+            console.log(`[ToolManager] 轮盘防抖期内松拳，取消选择 (${timeSinceWheelOpen}ms/${WHEEL_CONFIRM_DEBOUNCE}ms)`);
+            this.closeWheel();
+          } else {
+            // 防抖期后松拳 → 确认选择
+            console.log(`[ToolManager] 轮盘防抖期后松拳，确认选择 (${timeSinceWheelOpen}ms)`);
+            this.confirmToolSelection();
+          }
+          break;
 
-      default:
-        break;
-    }
+        case ToolState.TOOL_ACTIVE:
+        case ToolState.MEASURING:
+          // 工具激活中，检查防抖期
+          const timeSinceToolActive = now - this.toolActivateTime;
+          if (timeSinceToolActive < TOOL_CLOSE_DEBOUNCE) {
+            // 防抖期内松拳 → 忽略
+            console.log(`[ToolManager] 工具防抖期内松拳，忽略 (${timeSinceToolActive}ms/${TOOL_CLOSE_DEBOUNCE}ms)`);
+          } else {
+            // 防抖期后松拳 → 关闭工具
+            console.log(`[ToolManager] 工具防抖期后松拳，关闭工具 (${timeSinceToolActive}ms)`);
+            this.deactivateTool();
+          }
+          break;
+
+        default:
+          break;
+      }
+    });
   }
 
   /**
@@ -278,6 +338,9 @@ export class ToolManager {
     this.activeHandIndex = handIndex;
     this.setState(ToolState.WHEEL_OPEN);
 
+    // 记录轮盘呼出时间（用于防抖）
+    this.wheelOpenTime = Date.now();
+
     // 显示轮盘
     this.wheel.show(screenX, screenY);
 
@@ -304,6 +367,9 @@ export class ToolManager {
   private activateTool(toolType: ToolType): void {
     this.activeTool = toolType;
     this.setState(ToolState.TOOL_ACTIVE);
+
+    // 记录工具激活时间（用于防抖）
+    this.toolActivateTime = Date.now();
 
     // 关闭轮盘
     this.closeWheel();

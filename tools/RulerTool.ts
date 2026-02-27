@@ -13,8 +13,8 @@ import {
   MeasurementPoint,
   RulerMeasurement,
   ToolEventHandlers
-} from '../types.js';
-import { YINGZAO_UNITS } from '../config.js';
+} from './types.js';
+import { YINGZAO_UNITS } from './config.js';
 
 /**
  * 营造尺工具配置

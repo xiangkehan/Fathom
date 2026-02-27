@@ -97,3 +97,19 @@ export const WHEEL_OPEN_DURATION = 500;
  * 工具切换冷却时间（ms）
  */
 export const TOOL_SWITCH_COOLDOWN = 300;
+
+/**
+ * 轮盘确认防抖时间（ms）
+ * 
+ * 轮盘呼出后，在此时间内握拳不会确认选择
+ * 给用户充足时间移动选择
+ */
+export const WHEEL_CONFIRM_DEBOUNCE = 1000;
+
+/**
+ * 工具关闭防抖时间（ms）
+ * 
+ * 工具激活后，在此时间内握拳不会关闭工具
+ * 防止误触
+ */
+export const TOOL_CLOSE_DEBOUNCE = 500;

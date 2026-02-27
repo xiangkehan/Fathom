@@ -7,8 +7,8 @@
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import { ToolType, CompassMeasurement } from '../types.js';
-import { DIRECTIONS } from '../config.js';
+import { ToolType, CompassMeasurement } from './types.js';
+import { DIRECTIONS } from './config.js';
 
 /**
  * 罗盘工具配置
