@@ -85,16 +85,15 @@ export class HandTracker {
   async initialize(video: HTMLVideoElement): Promise<void> {
     this.video = video;
 
-    // 创建 Vision 任务
+    // 创建 Vision 任务（使用本地 WASM 文件）
     const vision = await FilesetResolver.forVisionTasks(
-      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
+      window.location.href
     );
 
     // 创建 HandLandmarker
     this.landmarker = await HandLandmarker.createFromOptions(vision, {
       baseOptions: {
-        modelAssetPath:
-          'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+        modelAssetPath: '/models/hand_landmarker.task',
         delegate: this.config.delegate,
       },
       runningMode: 'VIDEO',

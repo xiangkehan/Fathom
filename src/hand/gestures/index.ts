@@ -3,3 +3,4 @@
  */
 
 export { GestureDetector, type GestureListener } from './detector';
+export { GestureType } from '../types';

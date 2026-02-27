@@ -1,20 +1,11 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
-
-// 手部骨骼连接关系 (21个关键点)
-const HAND_CONNECTIONS: [number, number][] = [
-  [0, 1], [1, 2], [2, 3], [3, 4],           // 拇指
-  [0, 5], [5, 6], [6, 7], [7, 8],           // 食指
-  [0, 9], [9, 10], [10, 11], [11, 12],      // 中指
-  [0, 13], [13, 14], [14, 15], [15, 16],    // 无名指
-  [0, 17], [17, 18], [18, 19], [19, 20],    // 小指
-  [5, 9], [9, 13], [13, 17],                // 手掌
-];
+import { useHandTracking } from './hand/useHandTracking';
+import { HandType, HandState, GestureType } from './hand/types';
 
 /**
  * 主应用组件
- * 包含：摄像头视频层、Three.js 3D渲染层（含虚拟手）、UI层
+ * 包含：摄像头视频层、Three.js 3D渲染层（含程序化虚拟手）、UI层
  */
 function App() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -22,217 +13,104 @@ function App() {
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const handLandmarkerRef = useRef<HandLandmarker | null>(null);
-  const jointsRef = useRef<THREE.Mesh[]>([]);
-  const linesRef = useRef<THREE.Line[]>([]);
   const rafIdRef = useRef<number | null>(null);
-  const lastVideoTimeRef = useRef(-1);
+  
+  // 使用状态来触发 useHandTracking 重新初始化
+  const [isReady, setIsReady] = useState(false);
 
-  // 创建手部关节点
-  const createHandJoints = useCallback((scene: THREE.Scene) => {
-    const joints: THREE.Mesh[] = [];
-    const geometry = new THREE.SphereGeometry(0.05, 16, 16);
-    const material = new THREE.MeshBasicMaterial({ 
-      color: 0x00ff88,
-      transparent: true,
-      opacity: 0.9
-    });
-
-    // 创建21个关节点
-    for (let i = 0; i < 21; i++) {
-      const joint = new THREE.Mesh(geometry, material);
-      joint.visible = false;
-      scene.add(joint);
-      joints.push(joint);
-    }
-
-    return joints;
-  }, []);
-
-  // 创建手部连接线
-  const createHandLines = useCallback((scene: THREE.Scene) => {
-    const lines: THREE.Line[] = [];
-    const material = new THREE.LineBasicMaterial({ 
-      color: 0x00ff88,
-      transparent: true,
-      opacity: 0.6,
-      linewidth: 2
-    });
-
-    for (let i = 0; i < HAND_CONNECTIONS.length; i++) {
-      const geometry = new THREE.BufferGeometry();
-      const positions = new Float32Array(6);
-      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const line = new THREE.Line(geometry, material);
-      line.visible = false;
-      scene.add(line);
-      lines.push(line);
-    }
-
-    return lines;
-  }, []);
-
-  // 更新手部渲染
-  const updateHandVisualization = useCallback((landmarks: { x: number; y: number; z: number }[]) => {
-    const joints = jointsRef.current;
-    const lines = linesRef.current;
-
-    if (joints.length === 0 || lines.length === 0) return;
-
-    // 更新关节点位置
-    landmarks.forEach((landmark, index) => {
-      if (index < joints.length) {
-        const joint = joints[index];
-        // 坐标转换：MediaPipe (0-1) -> Three.js 3D空间
-        joint.position.x = (landmark.x - 0.5) * 8;
-        joint.position.y = -(landmark.y - 0.5) * 6;
-        joint.position.z = -landmark.z * 3;
-        joint.visible = true;
-      }
-    });
-
-    // 更新连接线
-    lines.forEach((line, index) => {
-      const connection = HAND_CONNECTIONS[index];
-      if (!connection) return;
-
-      const [startIdx, endIdx] = connection;
-      const startLandmark = landmarks[startIdx];
-      const endLandmark = landmarks[endIdx];
-
-      if (startLandmark && endLandmark) {
-        const positions = line.geometry.attributes.position.array as Float32Array;
-        
-        positions[0] = (startLandmark.x - 0.5) * 8;
-        positions[1] = -(startLandmark.y - 0.5) * 6;
-        positions[2] = -startLandmark.z * 3;
-        
-        positions[3] = (endLandmark.x - 0.5) * 8;
-        positions[4] = -(endLandmark.y - 0.5) * 6;
-        positions[5] = -endLandmark.z * 3;
-        
-        line.geometry.attributes.position.needsUpdate = true;
-        line.visible = true;
-      }
-    });
-  }, []);
-
-  // 处理视频帧
-  const processVideoFrame = useCallback(() => {
-    const video = videoRef.current;
-    const handLandmarker = handLandmarkerRef.current;
-
-    if (!video || !handLandmarker || video.paused || video.ended) {
-      rafIdRef.current = requestAnimationFrame(processVideoFrame);
-      return;
-    }
-
-    // 只在视频帧更新时处理
-    if (video.currentTime !== lastVideoTimeRef.current) {
-      lastVideoTimeRef.current = video.currentTime;
-      
-      const results = handLandmarker.detectForVideo(video, performance.now());
-      
-      if (results.landmarks && results.landmarks.length > 0) {
-        // 只处理第一只手
-        updateHandVisualization(results.landmarks[0]);
-      } else {
-        // 没有检测到手，隐藏所有元素
-        jointsRef.current.forEach(joint => joint.visible = false);
-        linesRef.current.forEach(line => line.visible = false);
-      }
-    }
-
-    rafIdRef.current = requestAnimationFrame(processVideoFrame);
-  }, [updateHandVisualization]);
-
+  // 初始化 Three.js 场景
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // 初始化 Three.js 场景
-    const initThree = (): (() => void) => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
 
-      const scene = new THREE.Scene();
-      sceneRef.current = scene;
+    // 创建场景
+    const scene = new THREE.Scene();
+    sceneRef.current = scene;
 
-      const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-      camera.position.z = 5;
-      cameraRef.current = camera;
+    // 创建相机
+    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+    camera.position.z = 5;
+    cameraRef.current = camera;
 
-      const renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
-      });
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x000000, 0);
-      containerRef.current!.appendChild(renderer.domElement);
-      renderer.domElement.className = 'three-canvas';
-      rendererRef.current = renderer;
+    // 创建渲染器
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+    });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    containerRef.current.appendChild(renderer.domElement);
+    renderer.domElement.className = 'three-canvas';
+    rendererRef.current = renderer;
 
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-      scene.add(ambientLight);
+    // 添加环境光
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
 
-      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-      directionalLight.position.set(5, 5, 5);
-      scene.add(directionalLight);
+    // 添加方向光
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    directionalLight.position.set(5, 5, 5);
+    scene.add(directionalLight);
 
-      jointsRef.current = createHandJoints(scene);
-      linesRef.current = createHandLines(scene);
-
-      const handleResize = (): void => {
-        const newWidth = window.innerWidth;
-        const newHeight = window.innerHeight;
-        camera.aspect = newWidth / newHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(newWidth, newHeight);
-      };
-      window.addEventListener('resize', handleResize);
-
-      const animate = (): void => {
-        requestAnimationFrame(animate);
-        renderer.render(scene, camera);
-      };
-      animate();
-
-      return () => {
-        window.removeEventListener('resize', handleResize);
-        renderer.dispose();
-        containerRef.current?.removeChild(renderer.domElement);
-      };
+    // 渲染循环
+    const animate = (): void => {
+      rafIdRef.current = requestAnimationFrame(animate);
+      renderer.render(scene, camera);
     };
+    animate();
 
-    // 初始化 HandLandmarker (使用本地模型)
-    const initHandLandmarker = async (): Promise<void> => {
-      try {
-        const filesetResolver = await FilesetResolver.forVisionTasks(
-          // WASM 文件所在目录
-          window.location.href
-        );
-
-        const handLandmarker = await HandLandmarker.createFromOptions(
-          filesetResolver,
-          {
-            baseOptions: {
-              modelAssetPath: '/models/hand_landmarker.task',
-              delegate: 'GPU',
-            },
-            runningMode: 'VIDEO',
-            numHands: 1,
-          }
-        );
-
-        handLandmarkerRef.current = handLandmarker;
-        console.log('HandLandmarker 初始化成功 (本地模型)');
-      } catch (error) {
-        console.error('HandLandmarker 初始化失败:', error);
+    // 窗口大小调整
+    const handleResize = (): void => {
+      const newWidth = window.innerWidth;
+      const newHeight = window.innerHeight;
+      camera.aspect = newWidth / newHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(newWidth, newHeight);
+    };
+    window.addEventListener('resize', handleResize);
+    
+    // 检查是否准备好初始化手部追踪
+    const checkReady = (): void => {
+      const video = videoRef.current;
+      if (video && video.readyState >= 2 && sceneRef.current) {
+        setIsReady(true);
       }
     };
+    
+    // 立即检查一次
+    checkReady();
+    
+    // 监听视频加载事件
+    const video = videoRef.current;
+    if (video) {
+      video.addEventListener('loadeddata', checkReady);
+    }
 
-    // 初始化摄像头
-    let isCameraMounted = true;
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (video) {
+        video.removeEventListener('loadeddata', checkReady);
+      }
+      if (rafIdRef.current) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
+      renderer.dispose();
+      if (containerRef.current && renderer.domElement.parentNode === containerRef.current) {
+        containerRef.current.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  // 初始化摄像头
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    let isMounted = true;
+
     const initCamera = async (): Promise<void> => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -243,16 +121,16 @@ function App() {
           },
         });
 
-        if (!isCameraMounted || !videoRef.current) {
+        if (!isMounted) {
           stream.getTracks().forEach((track) => track.stop());
           return;
         }
 
-        videoRef.current.srcObject = stream;
-        
+        video.srcObject = stream;
+
         try {
-          await videoRef.current.play();
-          rafIdRef.current = requestAnimationFrame(processVideoFrame);
+          await video.play();
+          console.log('📹 摄像头已启动');
         } catch (playError) {
           if (playError instanceof Error && playError.name !== 'AbortError') {
             console.error('视频播放失败:', playError);
@@ -263,28 +141,63 @@ function App() {
       }
     };
 
-    const cleanupThree = initThree();
-    initHandLandmarker().then(() => {
-      initCamera();
-    });
+    initCamera();
 
     return () => {
-      isCameraMounted = false;
-      cleanupThree?.();
-      
-      if (rafIdRef.current) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      
-      if (videoRef.current?.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
+      isMounted = false;
+      if (video.srcObject) {
+        const stream = video.srcObject as MediaStream;
         stream.getTracks().forEach((track) => track.stop());
-        videoRef.current.srcObject = null;
+        video.srcObject = null;
       }
-      
-      handLandmarkerRef.current?.close();
     };
-  }, [createHandJoints, createHandLines, processVideoFrame]);
+  }, []);
+  
+  // 当场景和视频都准备好后，触发 isReady
+  useEffect(() => {
+    if (sceneRef.current && videoRef.current && videoRef.current.readyState >= 2) {
+      setIsReady(true);
+    }
+  }, []);
+
+  // 使用手部追踪系统
+  const { isTracking, handCount } = useHandTracking({
+    scene: sceneRef.current,
+    video: videoRef.current,
+    enabled: isReady,
+    onGesture: (result) => {
+      // 手势事件回调
+      switch (result.type) {
+        case GestureType.PINCH:
+          console.log('🤏 捏合开始:', result.handType);
+          break;
+        case GestureType.FIST:
+          console.log('✊ 握拳开始:', result.handType);
+          break;
+        case GestureType.NONE:
+          console.log('👋 手势释放:', result.handType);
+          break;
+      }
+    },
+    onStateChange: (handType, state) => {
+      // 状态变更回调
+      const handName = handType === HandType.LEFT ? '左手' : '右手';
+      switch (state) {
+        case HandState.IDLE:
+          console.log(`${handName}: 空闲`);
+          break;
+        case HandState.WHEEL:
+          console.log(`${handName}: 轮盘选择中`);
+          break;
+        case HandState.SPAWN:
+          console.log(`${handName}: 工具召唤中`);
+          break;
+        case HandState.USING:
+          console.log(`${handName}: 使用工具中`);
+          break;
+      }
+    },
+  });
 
   return (
     <div ref={containerRef} className="app-container">
@@ -295,6 +208,20 @@ function App() {
         muted 
       />
       <div className="ui-layer">
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          left: '20px',
+          color: 'white',
+          fontFamily: 'monospace',
+          fontSize: '14px',
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          padding: '10px',
+          borderRadius: '8px',
+        }}>
+          <div>追踪状态: {isTracking ? '🟢 追踪中' : '🔴 未追踪'}</div>
+          <div>检测到手: {handCount} 只</div>
+        </div>
       </div>
     </div>
   );
