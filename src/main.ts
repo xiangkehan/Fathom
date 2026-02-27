@@ -3,6 +3,8 @@ import { HandTracker } from '../hand/index.js';
 import { VirtualHand3D } from './components/VirtualHand3D.js';
 import { VideoPreview } from './components/VideoPreview.js';
 import { GestureStatus } from './components/GestureStatus.js';
+import { SceneManager } from './components/SceneManager.js';
+import { ToolManager } from '../tools/ToolManager.js';
 // DEBUG: 调试工具（完成后可删除整个 import 语句）
 import { initDebugSystem } from './components/DebugTools.js';
 
@@ -16,6 +18,8 @@ class App {
   private virtualHand3D: VirtualHand3D | null = null;
   private videoPreview: VideoPreview | null = null;
   private gestureStatus: GestureStatus | null = null;
+  private sceneManager: SceneManager | null = null;
+  private toolManager: ToolManager | null = null;
   private stream: MediaStream | null = null;
 
   async init(): Promise<void> {
@@ -48,6 +52,21 @@ class App {
     // DEBUG: 初始化调试系统（完成后可删除此代码块）
     if (this.virtualHand3D) {
       this.debugSystem = initDebugSystem(this.virtualHand3D.getCamera(), eventBus);
+    }
+
+    // 初始化场景管理器
+    const sceneContainer = document.getElementById('scene-container') as HTMLDivElement;
+    if (sceneContainer) {
+      this.sceneManager = new SceneManager('scene-container');
+    }
+
+    // 初始化工具管理器
+    const toolWheelContainer = document.getElementById('tool-wheel-container') as HTMLDivElement;
+    if (toolWheelContainer) {
+      this.toolManager = new ToolManager({
+        eventBus,
+        wheelContainer: toolWheelContainer
+      });
     }
 
     // 绑定按钮事件

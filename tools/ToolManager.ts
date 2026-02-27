@@ -1,0 +1,342 @@
+/**
+ * 工具管理器
+ * 
+ * 管理工具状态机，协调工具轮盘和具体工具
+ * 订阅手势事件，驱动工具交互流程
+ */
+
+import type { Emitter } from 'mitt';
+import type { Events } from '../src/core/EventBus.js';
+import {
+  ToolType,
+  ToolState,
+  ToolWheelState,
+  ToolManagerDeps
+} from './types.js';
+import { TOOLS, STATE_DEBOUNCE_MS } from './config.js';
+import { ToolWheel } from './ToolWheel.js';
+
+/**
+ * 工具管理器类
+ */
+export class ToolManager {
+  // 依赖
+  private eventBus: Emitter<Events>;
+  private wheel: ToolWheel;
+
+  // 状态
+  private state: ToolState = ToolState.IDLE;
+  private activeTool: ToolType = ToolType.NONE;
+  private wheelState: ToolWheelState = {
+    visible: false,
+    position: { x: 0, y: 0 },
+    selectedIndex: 0,
+    activeHandIndex: null
+  };
+
+  // 防抖控制
+  private lastStateChange: number = 0;
+  private stateChangeInProgress: boolean = false;
+
+  // 双手优先级控制
+  private activeHandIndex: number | null = null;
+
+  // 事件处理器引用（用于取消订阅）
+  private handlers: {
+    fistHold?: (data: any) => void;
+    fist?: (data: any) => void;
+    pinch?: (data: any) => void;
+  } = {};
+
+  /**
+   * 构造函数
+   */
+  constructor(deps: ToolManagerDeps) {
+    this.eventBus = deps.eventBus;
+
+    // 初始化工具轮盘
+    this.wheel = new ToolWheel({
+      container: deps.wheelContainer,
+      tools: TOOLS,
+      onSelect: this.onToolSelect.bind(this)
+    });
+
+    // 绑定事件监听
+    this.bindEvents();
+
+    console.log('[ToolManager] 初始化完成');
+  }
+
+  /**
+   * 绑定事件监听
+   */
+  private bindEvents(): void {
+    // 监听握拳持续事件 - 呼出轮盘
+    this.handlers.fistHold = (data: any) => {
+      this.onFistHold(data);
+    };
+    this.eventBus.on('gesture:fist:hold', this.handlers.fistHold);
+
+    // 监听普通握拳事件 - 关闭工具/确认选择
+    this.handlers.fist = (data: any) => {
+      this.onFist(data);
+    };
+    this.eventBus.on('gesture:fist', this.handlers.fist);
+
+    // 监听捏合事件 - 工具交互
+    this.handlers.pinch = (data: any) => {
+      this.onPinch(data);
+    };
+    this.eventBus.on('gesture:pinch', this.handlers.pinch);
+
+    // 监听手部位置更新（用于轮盘选择）
+    this.eventBus.on('hand:landmarks', (data: any) => {
+      this.onHandMove(data);
+    });
+  }
+
+  /**
+   * 处理握拳持续事件
+   */
+  private onFistHold(data: { handIndex: number; isLeft: boolean; duration: number; position: { x: number; y: number; z: number } }): void {
+    // 检查状态转换防抖
+    if (!this.canChangeState()) return;
+
+    // 如果轮盘已经呼出，忽略其他手的握拳
+    if (this.state === ToolState.WHEEL_OPEN && this.activeHandIndex !== null && this.activeHandIndex !== data.handIndex) {
+      return;
+    }
+
+    // 只有在 IDLE 状态才能呼出轮盘
+    if (this.state === ToolState.IDLE) {
+      this.openWheel(data.position, data.handIndex);
+    }
+  }
+
+  /**
+   * 处理普通握拳事件
+   */
+  private onFist(data: any): void {
+    // 检查状态转换防抖
+    if (!this.canChangeState()) return;
+
+    switch (this.state) {
+      case ToolState.WHEEL_OPEN:
+        // 轮盘已呼出，握拳确认选择
+        this.confirmToolSelection();
+        break;
+
+      case ToolState.TOOL_ACTIVE:
+      case ToolState.MEASURING:
+        // 工具激活中，握拳关闭工具
+        this.deactivateTool();
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  /**
+   * 处理捏合事件
+   */
+  private onPinch(data: any): void {
+    // 捏合事件传递给当前激活的工具
+    if (this.state === ToolState.TOOL_ACTIVE && this.activeTool !== ToolType.NONE) {
+      // TODO: 将捏合事件传递给具体工具
+      console.log(`[ToolManager] 捏合事件传递给工具: ${this.activeTool}`);
+    }
+  }
+
+  /**
+   * 处理手部移动（用于轮盘选择）
+   */
+  private onHandMove(data: { landmarks: any[][]; handedness: string[] }): void {
+    // 只有在轮盘呼出状态才处理
+    if (this.state !== ToolState.WHEEL_OPEN) return;
+    if (this.activeHandIndex === null) return;
+
+    // 获取激活手的手腕位置
+    const handIndex = this.activeHandIndex;
+    if (handIndex >= data.landmarks.length) return;
+
+    const hand = data.landmarks[handIndex];
+    const wrist = hand[0]; // 手腕是第0个关键点
+
+    // 将归一化坐标转换为屏幕坐标
+    const screenX = wrist.x * window.innerWidth;
+    const screenY = wrist.y * window.innerHeight;
+
+    // 更新轮盘选择
+    this.wheel.updateSelection(screenX, screenY);
+  }
+
+  /**
+   * 呼出工具轮盘
+   */
+  private openWheel(position: { x: number; y: number }, handIndex: number): void {
+    // 将归一化坐标转换为屏幕坐标
+    const screenX = position.x * window.innerWidth;
+    const screenY = position.y * window.innerHeight;
+
+    this.wheelState = {
+      visible: true,
+      position: { x: screenX, y: screenY },
+      selectedIndex: 0,
+      activeHandIndex: handIndex
+    };
+
+    this.activeHandIndex = handIndex;
+    this.setState(ToolState.WHEEL_OPEN);
+
+    // 显示轮盘
+    this.wheel.show(screenX, screenY);
+
+    console.log(`[ToolManager] 轮盘呼出 at (${screenX}, ${screenY}), 手: ${handIndex}`);
+  }
+
+  /**
+   * 确认工具选择
+   */
+  private confirmToolSelection(): void {
+    const selectedTool = this.wheel.getSelectedTool();
+
+    if (selectedTool) {
+      this.activateTool(selectedTool.type);
+    } else {
+      // 没有选择，关闭轮盘
+      this.closeWheel();
+    }
+  }
+
+  /**
+   * 激活工具
+   */
+  private activateTool(toolType: ToolType): void {
+    this.activeTool = toolType;
+    this.setState(ToolState.TOOL_ACTIVE);
+
+    // 关闭轮盘
+    this.closeWheel();
+
+    console.log(`[ToolManager] 工具激活: ${toolType}`);
+
+    // TODO: 初始化具体工具
+  }
+
+  /**
+   * 关闭工具
+   */
+  private deactivateTool(): void {
+    console.log(`[ToolManager] 工具关闭: ${this.activeTool}`);
+
+    this.activeTool = ToolType.NONE;
+    this.setState(ToolState.IDLE);
+
+    // TODO: 清理工具状态
+  }
+
+  /**
+   * 关闭轮盘
+   */
+  private closeWheel(): void {
+    this.wheel.hide();
+
+    this.wheelState = {
+      visible: false,
+      position: { x: 0, y: 0 },
+      selectedIndex: 0,
+      activeHandIndex: null
+    };
+
+    this.activeHandIndex = null;
+
+    if (this.state === ToolState.WHEEL_OPEN) {
+      this.setState(ToolState.IDLE);
+    }
+
+    console.log('[ToolManager] 轮盘关闭');
+  }
+
+  /**
+   * 工具选择回调
+   */
+  private onToolSelect(toolIndex: number, toolType: ToolType): void {
+    this.wheelState.selectedIndex = toolIndex;
+    console.log(`[ToolManager] 选择工具: ${toolType} (索引: ${toolIndex})`);
+  }
+
+  /**
+   * 检查是否可以改变状态（防抖）
+   */
+  private canChangeState(): boolean {
+    if (this.stateChangeInProgress) return false;
+
+    const now = Date.now();
+    if (now - this.lastStateChange < STATE_DEBOUNCE_MS) return false;
+
+    return true;
+  }
+
+  /**
+   * 设置状态
+   */
+  private setState(newState: ToolState): void {
+    if (this.state === newState) return;
+
+    this.stateChangeInProgress = true;
+    this.lastStateChange = Date.now();
+
+    const oldState = this.state;
+    this.state = newState;
+
+    console.log(`[ToolManager] 状态转换: ${oldState} -> ${newState}`);
+
+    // 防抖结束后重置标志
+    setTimeout(() => {
+      this.stateChangeInProgress = false;
+    }, STATE_DEBOUNCE_MS);
+  }
+
+  /**
+   * 获取当前状态
+   */
+  getState(): ToolState {
+    return this.state;
+  }
+
+  /**
+   * 获取当前激活的工具
+   */
+  getActiveTool(): ToolType {
+    return this.activeTool;
+  }
+
+  /**
+   * 获取轮盘状态
+   */
+  getWheelState(): ToolWheelState {
+    return { ...this.wheelState };
+  }
+
+  /**
+   * 销毁工具管理器
+   */
+  destroy(): void {
+    // 取消事件订阅
+    if (this.handlers.fistHold) {
+      this.eventBus.off('gesture:fist:hold', this.handlers.fistHold);
+    }
+    if (this.handlers.fist) {
+      this.eventBus.off('gesture:fist', this.handlers.fist);
+    }
+    if (this.handlers.pinch) {
+      this.eventBus.off('gesture:pinch', this.handlers.pinch);
+    }
+
+    // 销毁轮盘
+    this.wheel.destroy();
+
+    console.log('[ToolManager] 已销毁');
+  }
+}
