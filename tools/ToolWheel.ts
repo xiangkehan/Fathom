@@ -109,10 +109,8 @@ export class ToolWheel {
 
     // 计算扇区角度
     const startAngle = index * anglePerTool;
-    const endAngle = (index + 1) * anglePerTool;
-    const midAngle = (startAngle + endAngle) / 2;
 
-    // 扇区样式
+    // 扇区样式（添加过渡效果用于高亮动画）
     sector.style.cssText = `
       position: absolute;
       top: 50%;
@@ -120,14 +118,16 @@ export class ToolWheel {
       width: ${this.config.radius}px;
       height: ${this.config.radius}px;
       transform-origin: 0 0;
-      transform: rotate(${startAngle}deg);
+      transform: rotate(${startAngle}deg) translateZ(0px);
       clip-path: polygon(0 0, 100% 0, 100% 100%);
       background: transparent;
       cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
     `;
 
     // 扇区内容（图标和文字）
     const content = document.createElement('div');
+    content.className = 'sector-content';
     content.style.cssText = `
       position: absolute;
       top: 30%;
@@ -136,6 +136,7 @@ export class ToolWheel {
       text-align: center;
       color: ${this.config.textColor};
       pointer-events: none;
+      transition: filter 0.2s ease;
     `;
 
     const icon = document.createElement('div');
@@ -155,19 +156,6 @@ export class ToolWheel {
     content.appendChild(icon);
     content.appendChild(label);
     sector.appendChild(content);
-
-    // 扇区高亮层
-    const highlight = document.createElement('div');
-    highlight.className = 'sector-highlight';
-    highlight.style.cssText = `
-      position: absolute;
-      inset: 0;
-      background: ${this.config.highlightColor};
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      border-radius: 0 100% 0 0;
-    `;
-    sector.appendChild(highlight);
 
     return sector;
   }
@@ -230,14 +218,36 @@ export class ToolWheel {
   }
 
   /**
+   * 水平镜像坐标（用于相机180度旋转）
+   * 
+   * 因为相机旋转了180度，画面是左右镜像的
+   * 只需要水平翻转，不需要垂直翻转
+   */
+  private mirrorCoordinates(x: number, y: number): { x: number; y: number } {
+    const screenWidth = window.innerWidth;
+    const centerX = screenWidth / 2;
+    
+    // 只进行水平镜像（左右翻转）
+    const mirroredX = centerX - (x - centerX);
+    
+    // Y坐标保持不变
+    return { x: mirroredX, y: y };
+  }
+
+  /**
    * 更新选择（根据手部位置）
+   * 
+   * 注意：因为相机旋转180度，手部坐标需要先镜像
    */
   updateSelection(handX: number, handY: number): void {
     if (!this.visible) return;
 
+    // 镜像手部坐标（相机180度旋转）
+    const mirroredHand = this.mirrorCoordinates(handX, handY);
+
     // 计算手部相对于轮盘中心的角度
-    const dx = handX - this.position.x;
-    const dy = handY - this.position.y;
+    const dx = mirroredHand.x - this.position.x;
+    const dy = mirroredHand.y - this.position.y;
     let angle = Math.atan2(dy, dx) * (180 / Math.PI);
 
     // 将角度转换为 0-360
@@ -257,23 +267,45 @@ export class ToolWheel {
 
   /**
    * 设置选中的工具索引
+   * 
+   * 高亮效果：选中扇区升高 + 变亮（不再使用半透明层）
    */
   private setSelectedIndex(index: number): void {
-    // 移除旧的高亮
+    // 恢复旧的选中扇区样式
     if (this.sectorElements[this.selectedIndex]) {
-      const oldHighlight = this.sectorElements[this.selectedIndex].querySelector('.sector-highlight');
-      if (oldHighlight) {
-        (oldHighlight as HTMLElement).style.opacity = '0';
+      const oldSector = this.sectorElements[this.selectedIndex];
+      const anglePerTool = 360 / this.tools.length;
+      const startAngle = this.selectedIndex * anglePerTool;
+      
+      // 恢复原始位置和亮度
+      oldSector.style.transform = `rotate(${startAngle}deg) translateZ(0px)`;
+      oldSector.style.filter = 'brightness(1)';
+      oldSector.style.zIndex = '1';
+      
+      // 恢复内容亮度
+      const oldContent = oldSector.querySelector('.sector-content') as HTMLElement;
+      if (oldContent) {
+        oldContent.style.filter = 'brightness(1)';
       }
     }
 
     this.selectedIndex = index;
 
-    // 添加新的高亮
+    // 应用新的选中扇区样式
     if (this.sectorElements[this.selectedIndex]) {
-      const newHighlight = this.sectorElements[this.selectedIndex].querySelector('.sector-highlight');
-      if (newHighlight) {
-        (newHighlight as HTMLElement).style.opacity = '1';
+      const newSector = this.sectorElements[this.selectedIndex];
+      const anglePerTool = 360 / this.tools.length;
+      const startAngle = this.selectedIndex * anglePerTool;
+      
+      // 升高 + 变亮
+      newSector.style.transform = `rotate(${startAngle}deg) translateZ(20px) scale(1.05)`;
+      newSector.style.filter = 'brightness(1.4)';
+      newSector.style.zIndex = '10';
+      
+      // 内容也变亮
+      const newContent = newSector.querySelector('.sector-content') as HTMLElement;
+      if (newContent) {
+        newContent.style.filter = 'brightness(1.2)';
       }
     }
 

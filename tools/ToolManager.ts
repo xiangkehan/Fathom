@@ -321,16 +321,38 @@ export class ToolManager {
   }
 
   /**
+   * 水平镜像坐标（用于相机180度旋转）
+   * 
+   * 因为相机旋转了180度，画面是左右镜像的
+   * 只需要水平翻转，不需要垂直翻转
+   */
+  private mirrorCoordinates(x: number, y: number): { x: number; y: number } {
+    const screenWidth = window.innerWidth;
+    const centerX = screenWidth / 2;
+    
+    // 只进行水平镜像（左右翻转）
+    const mirroredX = centerX - (x - centerX);
+    
+    // Y坐标保持不变
+    return { x: mirroredX, y: y };
+  }
+
+  /**
    * 呼出工具轮盘
+   * 
+   * 注意：坐标需要镜像（相机180度旋转）
    */
   private openWheel(position: { x: number; y: number }, handIndex: number): void {
     // 将归一化坐标转换为屏幕坐标
     const screenX = position.x * window.innerWidth;
     const screenY = position.y * window.innerHeight;
 
+    // 镜像坐标（相机180度旋转）
+    const mirroredPos = this.mirrorCoordinates(screenX, screenY);
+
     this.wheelState = {
       visible: true,
-      position: { x: screenX, y: screenY },
+      position: { x: mirroredPos.x, y: mirroredPos.y },
       selectedIndex: 0,
       activeHandIndex: handIndex
     };
@@ -341,10 +363,10 @@ export class ToolManager {
     // 记录轮盘呼出时间（用于防抖）
     this.wheelOpenTime = Date.now();
 
-    // 显示轮盘
-    this.wheel.show(screenX, screenY);
+    // 显示轮盘（使用镜像后的坐标）
+    this.wheel.show(mirroredPos.x, mirroredPos.y);
 
-    console.log(`[ToolManager] 轮盘呼出 at (${screenX}, ${screenY}), 手: ${handIndex}`);
+    console.log(`[ToolManager] 轮盘呼出 at (${mirroredPos.x}, ${mirroredPos.y}), 手: ${handIndex}`);
   }
 
   /**
