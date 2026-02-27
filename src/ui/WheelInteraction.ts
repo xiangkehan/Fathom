@@ -58,18 +58,28 @@ export class WheelInteractionController {
   /** 更新交互状态
    * @param isFist 是否握拳
    * @param fistDuration 握拳持续时间
-   * @param handPosition 手部位置（归一化坐标）
+   * @param handPosition 手部位置（归一化坐标），可以为 null
    */
   update(
     isFist: boolean,
     fistDuration: number,
-    handPosition: Landmark
+    handPosition: Landmark | null
   ): {
     state: WheelState;
     wheelCenter: { x: number; y: number };
     selectedIndex: number;
     shouldShow: boolean;
   } {
+    // 如果没有手部位置，直接返回当前状态
+    if (!handPosition) {
+      return {
+        state: this.state,
+        wheelCenter: this.wheelCenter,
+        selectedIndex: this.selectedToolIndex,
+        shouldShow: this.state !== 'hidden',
+      };
+    }
+    
     switch (this.state) {
       case 'hidden':
         if (isFist && fistDuration >= this.config.fistDurationThreshold) {

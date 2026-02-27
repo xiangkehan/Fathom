@@ -30,8 +30,9 @@ function App() {
   const handRendererRef = useRef<HandRenderer | null>(null);
   const wheelInteractionRef = useRef<WheelInteractionController | null>(null);
   const latestTrackingResultRef = useRef<HandTrackingResult | null>(null);
-  const fistDurationRef = useRef<number>(0);
-  const lastFistTimeRef = useRef<number>(0);
+  const fistDurationRef = useRef(0);
+  const lastFistTimeRef = useRef(0);
+  const isFistTrackingRef = useRef(false); // 是否正在握拳计时中
 
   // 轮盘UI状态
   const [wheelVisible, setWheelVisible] = useState(false);
@@ -39,6 +40,7 @@ function App() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedTool, setSelectedTool] = useState<ToolType | null>(null);
   const [trackerStatus, setTrackerStatus] = useState<string>('idle');
+  const [fistDuration, setFistDuration] = useState(0);
 
   // 初始化
   useEffect(() => {
@@ -114,18 +116,39 @@ function App() {
         tracker.onResult((result: HandTrackingResult) => {
           latestTrackingResultRef.current = result;
 
+          // 调试：输出完整结果
+          console.log('📋 onResult 回调, hands数量:', result.hands.length, 'isReliable:', result.isReliable);
+          
+          if (result.hands.length > 0) {
+            result.hands.forEach((hand, idx) => {
+              console.log(`🖐️ 手[${idx}] ${hand.handedness}:`, {
+                isFist: hand.gesture.isFist,
+                isPinching: hand.gesture.isPinching,
+                confidence: hand.confidence.toFixed(2)
+              });
+            });
+          }
           // 更新握拳持续时间
           if (result.hands.length > 0) {
             const hand = result.hands[0];
             const now = performance.now();
 
             if (hand.gesture.isFist) {
-              if (fistDurationRef.current === 0) {
+              // 握拳检测到
+              if (!isFistTrackingRef.current) {
+                // 握拳刚开始，记录开始时间
                 lastFistTimeRef.current = now;
+                isFistTrackingRef.current = true;
               }
+              // 计算握拳持续时间
               fistDurationRef.current = now - lastFistTimeRef.current;
+              setFistDuration(fistDurationRef.current);
+              console.log('✊ 握拳持续:', fistDurationRef.current.toFixed(0), 'ms');
             } else {
+              // 握拳结束，重置状态
+              isFistTrackingRef.current = false;
               fistDurationRef.current = 0;
+              setFistDuration(0);
             }
 
             // 更新轮盘交互
@@ -134,13 +157,23 @@ function App() {
               fistDurationRef.current,
               hand.landmarks[9] // 使用中指根部作为手部位置参考
             );
+            
+            console.log('🎡 轮盘状态:', {
+              shouldShow: wheelState.shouldShow,
+              selectedIndex: wheelState.selectedIndex,
+              wheelCenter: wheelState.wheelCenter
+            });
 
             setWheelVisible(wheelState.shouldShow);
             setWheelCenter(wheelState.wheelCenter);
             setSelectedIndex(wheelState.selectedIndex);
           } else {
             // 没有检测到手
+            isFistTrackingRef.current = false;
             fistDurationRef.current = 0;
+            setFistDuration(0);
+            const wheelState = wheelInteraction.update(false, 0, null);
+            setWheelVisible(wheelState.shouldShow);
           }
         });
 
@@ -305,6 +338,24 @@ function App() {
             当前工具: {selectedTool === 'camera' ? '📷 相机' : selectedTool === 'ruler' ? '📏 营造尺' : '🧭 罗盘'}
           </div>
         )}
+      </div>
+      
+      {/* 调试面板 */}
+      <div style={{
+        position: 'fixed',
+        bottom: 20,
+        right: 20,
+        background: 'rgba(0,0,0,0.7)',
+        color: 'white',
+        padding: '10px 15px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontFamily: 'monospace',
+        zIndex: 200,
+      }}>
+        <div>握拳: {fistDuration > 0 ? `✊ ${(fistDuration/1000).toFixed(1)}s` : '✋ 未检测'}</div>
+        <div>轮盘: {wheelVisible ? '✅ 显示中' : '❌ 隐藏'}</div>
+        <div>进度: {Math.min(100, (fistDuration / 300 * 100)).toFixed(0)}%</div>
       </div>
     </div>
   );

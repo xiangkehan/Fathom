@@ -259,21 +259,32 @@ export class HandTracker implements IHandTracker {
       z: (thumbTip.z + indexTip.z) / 2,
     };
     
-    // 握拳检测：所有指尖到手掌中心的距离
-    const palmCenter = landmarks[0]; // 手腕作为参考点
+    // 握拳检测：所有指尖到手腕的距离
+    const wrist = landmarks[0];
     const fingerTips = [4, 8, 12, 16, 20]; // 各指尖索引
+    const fingerNames = ['拇指', '食指', '中指', '无名指', '小指'];
     let fistScore = 0;
+    const distances: number[] = [];
     
-    for (const tipIndex of fingerTips) {
-      const distance = this.calculateDistance(landmarks[tipIndex], palmCenter);
-      // 如果指尖靠近手腕，增加握拳分数
-      if (distance < 0.2) {
+    for (let i = 0; i < fingerTips.length; i++) {
+      const tipIndex = fingerTips[i];
+      const distance = this.calculateDistance(landmarks[tipIndex], wrist);
+      distances.push(distance);
+      // 如果指尖靠近手腕，增加握拳分数（阈值放宽到 0.25）
+      if (distance < 0.25) {
         fistScore += 1;
       }
     }
     
-    const isFist = fistScore >= 4; // 至少4个指尖靠近
+    // 调试：输出指尖距离
+    console.log('👊 握拳检测:', {
+      distances: distances.map((d, i) => `${fingerNames[i]}:${d.toFixed(3)}`).join(', '),
+      fistScore,
+      isFist: fistScore >= 3
+    });
     
+    // 至少 3 个指尖靠近手腕（拇指和食指可能不完全贴合）
+    const isFist = fistScore >= 3;
     return {
       isPinching,
       pinchStrength,
