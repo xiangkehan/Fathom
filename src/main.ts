@@ -5,6 +5,7 @@ import { VideoPreview } from './components/VideoPreview.js';
 import { GestureStatus } from './components/GestureStatus.js';
 import { SceneManager } from './components/SceneManager.js';
 import { ToolManager } from '../tools/ToolManager.js';
+import { NoteManager } from '../notes/index.js';
 // DEBUG: 调试工具（完成后可删除整个 import 语句）
 import { initDebugSystem } from './components/DebugTools.js';
 
@@ -20,6 +21,7 @@ class App {
   private gestureStatus: GestureStatus | null = null;
   private sceneManager: SceneManager | null = null;
   private toolManager: ToolManager | null = null;
+  private noteManager: NoteManager | null = null;
   private stream: MediaStream | null = null;
 
   async init(): Promise<void> {
@@ -68,6 +70,9 @@ class App {
         wheelContainer: toolWheelContainer
       });
     }
+
+    // 初始化研究笔记系统
+    this.noteManager = new NoteManager(eventBus);
 
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());

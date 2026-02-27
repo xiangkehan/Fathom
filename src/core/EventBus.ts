@@ -50,6 +50,12 @@ type IndexUpData = {
   };
 };
 
+// 测量结果数据（各个工具的数据结构不同）
+type MeasurementData = {
+  tool: string;
+  [key: string]: unknown;
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
@@ -59,6 +65,10 @@ type Events = {
   'gesture:fist': GestureData;
   'gesture:fist:hold': FistHoldData;
   'gesture:indexup': IndexUpData;
+  // 工具测量事件
+  'measure:complete': MeasurementData;
+  'measure:compass': MeasurementData;
+  'measure:photo': MeasurementData;
   // DEBUG: 调试事件（完成后可删除）
   'debug:rotateCamera': void;
 };

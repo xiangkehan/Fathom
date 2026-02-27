@@ -1,0 +1,100 @@
+/**
+ * 研究笔记系统类型定义
+ * 
+ * 笔记系统用于呼出和显示研究笔记卡片
+ * 通过食指伸出+拖拽手势操作
+ */
+
+/**
+ * 笔记系统状态
+ */
+export enum NoteState {
+  /** 完全关闭 */
+  CLOSED = 'closed',
+  /** 准备就绪 - 食指伸出，显示PullHandle */
+  READY = 'ready',
+  /** 正在拖拽 - 食指向左拖动中 */
+  PULLING = 'pulling',
+  /** 完全打开 */
+  OPEN = 'open',
+  /** 正在关闭 */
+  CLOSING = 'closing'
+}
+
+/**
+ * PullHandle配置
+ */
+export interface PullHandleConfig {
+  /** 原点大小(px) */
+  originSize: number;
+  /** 可拖拽球大小(px) */
+  ballSize: number;
+  /** 完全打开所需拖拽距离(px) */
+  pullThreshold: number;
+  /** z-index层级 */
+  zIndex: number;
+}
+
+/**
+ * 拖拽位置信息
+ */
+export interface PullPosition {
+  /** 原点坐标 */
+  origin: { x: number; y: number };
+  /** 当前拖拽球坐标 */
+  current: { x: number; y: number };
+  /** 拖拽进度 (0-1) */
+  progress: number;
+}
+
+/**
+ * 笔记面板配置
+ */
+export interface NotePanelConfig {
+  /** 面板宽度 (屏幕百分比) */
+  width: number;
+  /** 面板圆角大小 */
+  borderRadius: number;
+  /** z-index层级 */
+  zIndex: number;
+}
+
+/**
+ * 关闭区配置
+ */
+export interface CloseZoneConfig {
+  /** 关闭区宽度(px) */
+  width: number;
+  /** 背景透明度 */
+  opacity: number;
+  /** z-index层级 */
+  zIndex: number;
+}
+
+/**
+ * 默认PullHandle配置
+ */
+export const DEFAULT_PULL_HANDLE_CONFIG: PullHandleConfig = {
+  originSize: 80,
+  ballSize: 50,
+  pullThreshold: 250,
+  zIndex: 5
+};
+
+/**
+ * 默认笔记面板配置
+ */
+export const DEFAULT_NOTE_PANEL_CONFIG: NotePanelConfig = {
+  width: 33, // 屏幕右侧1/3
+  borderRadius: 16,
+  zIndex: 15
+};
+
+/**
+ * 默认关闭区配置
+ */
+export const DEFAULT_CLOSE_ZONE_CONFIG: CloseZoneConfig = {
+  width: 80,
+  opacity: 0.15,
+  zIndex: 14
+};
