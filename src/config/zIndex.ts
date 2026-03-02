@@ -14,6 +14,10 @@
 /** 场景背景 */
 export const Z_LAYER_BASE_SCENE = 0;
 
+// =====================================================
+// 内容层 (10-19)
+// =====================================================
+
 /** 文献卡片 - 最底层的内容层 */
 export const Z_LAYER_CONTENT_PAPER_OVERLAY = 10;
 
@@ -21,27 +25,30 @@ export const Z_LAYER_CONTENT_PAPER_OVERLAY = 10;
 export const Z_LAYER_CONTENT_PAPER_PANEL = 20;
 
 // =====================================================
-// 交互工具层 (20-49)
+// 交互工具层 (30-49)
 // =====================================================
 
 /** 工具轮盘 */
-export const Z_LAYER_TOOL_WHEEL = 20;
+export const Z_LAYER_TOOL_WHEEL = 30;
 
 /** 拉取把手 */
-export const Z_LAYER_TOOL_PULL_HANDLE = 30;
+export const Z_LAYER_TOOL_PULL_HANDLE = 40;
 
 /** 测量工具主体 (营造尺、相机、罗盘) */
-export const Z_LAYER_TOOL_MEASUREMENT = 40;
+export const Z_LAYER_TOOL_MEASUREMENT = 45;
 
 /** 吸附提示点 */
-export const Z_LAYER_TOOL_SNAP_INDICATOR = 45;
+export const Z_LAYER_TOOL_SNAP_INDICATOR = 48;
 
 // =====================================================
-// 虚拟手部层 (50)
+// 虚拟手部层 (50-55)
 // =====================================================
+
+/** 研究笔记面板 - 位于吸附提示和虚拟手之间 */
+export const Z_LAYER_PANEL_NOTE = 50;
 
 /** 3D 虚拟手 - 覆盖在工具层之上 */
-export const Z_LAYER_HAND_VIRTUAL = 50;
+export const Z_LAYER_HAND_VIRTUAL = 55;
 
 // =====================================================
 // 信息展示层 (60-69)
@@ -59,9 +66,6 @@ export const Z_LAYER_UI_HINTS = 70;
 
 /** 关闭区 */
 export const Z_LAYER_PANEL_CLOSE_ZONE = 79;
-
-/** 研究笔记面板 */
-export const Z_LAYER_PANEL_NOTE = 80;
 
 /** 拍照选项容器 */
 export const Z_LAYER_PANEL_PHOTO_OPTIONS = 85;
@@ -98,11 +102,11 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_TOOL_PULL_HANDLE,
     Z_LAYER_TOOL_MEASUREMENT,
     Z_LAYER_TOOL_SNAP_INDICATOR,
+    Z_LAYER_PANEL_NOTE,
     Z_LAYER_HAND_VIRTUAL,
     Z_LAYER_UI_VIDEO_PREVIEW,
     Z_LAYER_UI_HINTS,
     Z_LAYER_PANEL_CLOSE_ZONE,
-    Z_LAYER_PANEL_NOTE,
     Z_LAYER_PANEL_PHOTO_OPTIONS,
     Z_LAYER_CONTROL_BUTTONS,
     Z_LAYER_CONTROL_TOOL_UI,
@@ -122,38 +126,38 @@ export function validateZIndex(name: string, value: number): boolean {
  */
 export function getZIndexDescription(): string {
   return `
-Z-Index 层级结构:
-─────────────────────────────
-基础层 (0-9)
-  ${Z_LAYER_BASE_SCENE}          - 场景背景
-  
-内容层 (10-19)
-  ${Z_LAYER_CONTENT_PAPER_OVERLAY}         - 文献卡片
-  ${Z_LAYER_CONTENT_PAPER_PANEL}         - 文献面板
-  
-交互工具层 (20-49)
-  ${Z_LAYER_TOOL_WHEEL}         - 工具轮盘
-  ${Z_LAYER_TOOL_PULL_HANDLE}         - 拉取把手
-  ${Z_LAYER_TOOL_MEASUREMENT}         - 测量工具
-  ${Z_LAYER_TOOL_SNAP_INDICATOR}         - 吸附提示
-  
-虚拟手部层 (50)
-  ${Z_LAYER_HAND_VIRTUAL}         - 3D虚拟手
-  
-信息展示层 (60-69)
-  ${Z_LAYER_UI_VIDEO_PREVIEW}         - 视频预览
-  ${Z_LAYER_UI_HINTS}         - 提示文字
-  
-面板层 (75-85)
-  ${Z_LAYER_PANEL_CLOSE_ZONE}         - 关闭区
-  ${Z_LAYER_PANEL_NOTE}         - 研究笔记
-  ${Z_LAYER_PANEL_PHOTO_OPTIONS}         - 拍照选项
-  
-控制层 (90-100)
-  ${Z_LAYER_CONTROL_BUTTONS}        - 控制按钮
-  
-特效层 (9999)
-  ${Z_LAYER_EFFECT_FLASH}       - 闪光效果
-─────────────────────────────
+ Z-Index 层级结构:
+ ─────────────────────────────
+ 基础层 (0-9)
+   ${Z_LAYER_BASE_SCENE}          - 场景背景
+   
+ 内容层 (10-19)
+   ${Z_LAYER_CONTENT_PAPER_OVERLAY}         - 文献卡片
+   ${Z_LAYER_CONTENT_PAPER_PANEL}         - 文献面板
+   
+ 交互工具层 (30-49)
+   ${Z_LAYER_TOOL_WHEEL}         - 工具轮盘
+   ${Z_LAYER_TOOL_PULL_HANDLE}         - 拉取把手
+   ${Z_LAYER_TOOL_MEASUREMENT}         - 测量工具
+   ${Z_LAYER_TOOL_SNAP_INDICATOR}         - 吸附提示
+   
+ 虚拟手部层 (50-55)
+   ${Z_LAYER_PANEL_NOTE}         - 研究笔记
+   ${Z_LAYER_HAND_VIRTUAL}         - 3D虚拟手
+   
+ 信息展示层 (60-69)
+   ${Z_LAYER_UI_VIDEO_PREVIEW}         - 视频预览
+   ${Z_LAYER_UI_HINTS}         - 提示文字
+   
+ 面板层 (75-85)
+   ${Z_LAYER_PANEL_CLOSE_ZONE}         - 关闭区
+   ${Z_LAYER_PANEL_PHOTO_OPTIONS}         - 拍照选项
+   
+ 控制层 (90-100)
+   ${Z_LAYER_CONTROL_BUTTONS}        - 控制按钮
+   
+ 特效层 (9999)
+   ${Z_LAYER_EFFECT_FLASH}       - 闪光效果
+ ─────────────────────────────
   `;
 }
