@@ -115,9 +115,28 @@ hand/               # Core hand tracking module
 ├── utils.ts        # Helper functions
 └── smoothing.ts    # Algorithm implementations
 
+gesture/            # Gesture recognition module
+├── index.ts        # Barrel exports
+├── detector.ts     # Gesture detector
+├── types.ts        # Type definitions
+└── config.ts       # Gesture config
+
 src/
 ├── core/           # Shared infrastructure
+│   └── EventBus.ts # Event bus (mitt)
 ├── components/     # UI components
+│   ├── VirtualHand2D.ts      # 2D hand renderer
+│   ├── pinch/                # Pinch indicator module
+│   │   ├── index.ts          # Module exports
+│   │   ├── PinchIndicator.ts # Main controller
+│   │   ├── PinchTrail.ts     # Trail effect
+│   │   ├── PinchPulse.ts     # Pulse animation
+│   │   ├── types.ts          # Type definitions
+│   │   └── config.ts         # Configuration
+│   └── [other components]
+├── config/         # Configuration
+│   ├── index.ts    # Config exports
+│   └── zIndex.ts   # Z-index layer management
 └── main.ts         # App entry
 ```
 
@@ -138,3 +157,38 @@ Key dependencies to be aware of:
 - `mitt`: Event bus (lightweight)
 
 When adding new dependencies, ensure they support ESM.
+
+## Module Documentation
+
+### Pinch Indicator Module (src/components/pinch/)
+
+**功能**：为捏合手势提供视觉反馈，包含拖尾和脉动效果
+
+**组件架构**：
+- **PinchIndicator**: 主控制器，订阅 `gesture:pinch` 事件，协调子组件渲染
+- **PinchTrail**: 拖尾效果组件，管理轨迹点的采样和淡出
+- **PinchPulse**: 脉动动画组件，提供呼吸效果的缩放值
+
+**数据流**：
+```
+GestureDetector → EventBus('gesture:pinch') → PinchIndicator
+                                                   ↓
+                                            PinchTrail + PinchPulse
+                                                   ↓
+                                            VirtualHand2D.render()
+```
+
+**渲染顺序**（z-index 从低到高）：
+1. 拖尾轨迹 (z-index: 52)
+2. 虚拟手 (z-index: 55)
+3. 捏合指示点 (z-index: 52，在虚拟手之下)
+
+**配置参数**：
+- 拖尾：最大 8 点，300ms 淡出，50ms 采样间隔
+- 脉动：1.5Hz 频率，±15% 幅度
+- 指示点：基础半径 12px，最大 20px
+
+**扩展性**：
+- 遵循 `PinchEffect` 接口，可轻松添加新效果（如涟漪、粒子）
+- 配置驱动，支持细粒度调整
+- 独立组件，易于测试和维护
