@@ -212,7 +212,7 @@ export class PaperOverlay {
    */
   private bindEvents(): void {
     // 监听标记点吸附事件
-    this.eventBus.on('paper:marker_snap', (data: any) => {
+    this.eventBus.on('paper:marker:snap', (data: any) => {
       this.handleMarkerSnap(data.markerId, data.position);
     });
   }

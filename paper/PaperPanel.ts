@@ -138,7 +138,7 @@ export class PaperPanel {
     // 创建标签页
     this.chapters.forEach((chapter, index) => {
       const tab = this.createTab(chapter, index);
-      this.tabContainer.appendChild(tab);
+      this.tabContainer?.appendChild(tab);
     });
 
     // 内容容器
@@ -315,7 +315,7 @@ export class PaperPanel {
         this.updateTabLockState();
         
         // 发送章节解锁事件
-        this.eventBus.emit('paper:chapter_unlocked', {
+        this.eventBus.emit('paper:chapter:unlocked', {
           chapterId: nextChapter.id,
           chapterTitle: nextChapter.title
         } as any);
