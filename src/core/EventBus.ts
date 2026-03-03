@@ -114,13 +114,35 @@ type DoublePinchData = {
   timestamp: number;
 };
 
+// 手势开始事件数据（边沿检测）
+type GestureStartData = {
+  /** 开始手势的手列表 */
+  hands: HandGestureState[];
+  /** 时间戳 */
+  timestamp: number;
+};
+
+// 手势结束事件数据（边沿检测）
+type GestureEndData = {
+  /** 结束手势的手列表 */
+  hands: HandGestureState[];
+  /** 时间戳 */
+  timestamp: number;
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
   'hand:stop': void;
   'camera:toggle': boolean;
+  // 捏合手势事件（三元模型：start/持续/end）
   'gesture:pinch': GestureData;
+  'gesture:pinch:start': GestureStartData;
+  'gesture:pinch:end': GestureEndData;
+  // 握拳手势事件（三元模型：start/持续/end）
   'gesture:fist': GestureData;
+  'gesture:fist:start': GestureStartData;
+  'gesture:fist:end': GestureEndData;
   'gesture:fist:hold': FistHoldData;
   'gesture:indexup': IndexUpData;
   'gesture:double-pinch': DoublePinchData;
@@ -143,7 +165,7 @@ type Events = {
 export const eventBus = mitt<Events>();
 
 // 重新导出类型
-export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, DoublePinchData, Events };
+export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, DoublePinchData, GestureStartData, GestureEndData, Events };
 
 // 文献系统事件类型导出
 export type {

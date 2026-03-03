@@ -5,13 +5,17 @@
  * 支持向后兼容：保留原有持续事件，新增 start/end 边沿事件
  */
 
-import type { EventBus } from '../src/core/EventBus';
+// 简单的 EventBus 类型定义（避免循环依赖）
+type EventBus = {
+  emit: (event: string, data: any) => void;
+};
+
 import type { HandGestureState } from '../gesture/types';
 
 /**
  * 手势开始事件数据
  */
-export interface GestureStartData {
+interface GestureStartData {
   /** 开始手势的手列表 */
   hands: HandGestureState[];
   /** 时间戳 */
@@ -21,7 +25,7 @@ export interface GestureStartData {
 /**
  * 手势结束事件数据
  */
-export interface GestureEndData {
+interface GestureEndData {
   /** 结束手势的手列表 */
   hands: HandGestureState[];
   /** 时间戳 */
