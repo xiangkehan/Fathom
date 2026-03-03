@@ -26,6 +26,7 @@ import type {
   PaperCardState,
   YingzaoValue
 } from './types.js';
+import type { SnapPoint } from '../tools/types.js';
 import { PaperPanel } from './PaperPanel.js';
 import { PaperOverlay } from './PaperOverlay.js';
 
@@ -409,7 +410,7 @@ export class PaperManager {
     return this.paperPanel;
   }
 
-  /**
+/**
    * 检查标记点吸附
    */
   checkMarkerSnap(screenX: number, screenY: number): boolean {
@@ -421,6 +422,36 @@ export class PaperManager {
       return true;
     }
     return false;
+  }
+
+  /**
+   * 获取当前营造尺任务的吸附点和正确答案
+   * @returns 如果当前任务是营造尺测量任务，返回数据；否则返回 null
+   */
+  getRulerTaskData(): { snapPoints: SnapPoint[]; correctValue: YingzaoValue } | null {
+    if (this.state !== PaperState.TASK_ACTIVE || !this.currentPaper) return null;
+
+    const task = this.currentPaper.tasks[this.currentTaskIndex] as MeasurementTask;
+    if (task.type !== 'measurement' || task.tool !== 'ruler') return null;
+
+    // 构建吸附点
+    const snapPoints: SnapPoint[] = [
+      {
+        taskId: task.id,
+        markerId: 'A',
+        position: task.pointA
+      },
+      {
+        taskId: task.id,
+        markerId: 'B',
+        position: task.pointB
+      }
+    ];
+
+    return {
+      snapPoints,
+      correctValue: task.correctValue
+    };
   }
 
   /**

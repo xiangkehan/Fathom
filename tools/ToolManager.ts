@@ -11,7 +11,8 @@ import {
   ToolType,
   ToolState,
   ToolWheelState,
-  ToolManagerDeps
+  ToolManagerDeps,
+  type SnapPoint
 } from './types.js';
 import { TOOLS, STATE_DEBOUNCE_MS, WHEEL_CONFIRM_DEBOUNCE, TOOL_CLOSE_DEBOUNCE, YINGZAO_UNITS } from './config.js';
 import { ToolWheel } from './ToolWheel.js';
@@ -26,6 +27,7 @@ export class ToolManager {
   // 依赖
   private eventBus: Emitter<Events>;
   private wheel: ToolWheel;
+  private getRulerTaskData?: () => { snapPoints: SnapPoint[]; correctValue: any } | null;
 
   // 状态
   private state: ToolState = ToolState.IDLE;
@@ -67,11 +69,12 @@ export class ToolManager {
   private pinchStartPosition: { x: number; y: number } | null = null;
   private isPinching: boolean = false;
 
-  /**
+/**
    * 构造函数
    */
   constructor(deps: ToolManagerDeps) {
     this.eventBus = deps.eventBus;
+    this.getRulerTaskData = deps.getRulerTaskData;
 
     // 初始化工具轮盘
     this.wheel = new ToolWheel({
@@ -389,7 +392,7 @@ export class ToolManager {
     }
   }
 
-  /**
+/**
    * 激活工具
    */
   private activateTool(toolType: ToolType): void {
@@ -407,6 +410,17 @@ export class ToolManager {
     if (tool) {
       this.currentTool = tool;
       tool.activate();
+
+      // 营造尺工具：设置吸附点和正确答案
+      if (toolType === ToolType.RULER && this.getRulerTaskData) {
+        const taskData = this.getRulerTaskData();
+        if (taskData) {
+          (tool as RulerTool).setSnapPoints(taskData.snapPoints);
+          (tool as RulerTool).setCorrectValue(taskData.correctValue);
+          console.log('[ToolManager] 营造尺任务数据已设置');
+        }
+      }
+
       console.log(`[ToolManager] 工具激活: ${toolType}`);
     }
   }
@@ -492,16 +506,9 @@ export class ToolManager {
     }, STATE_DEBOUNCE_MS);
   }
 
-  /**
-   * 获取当前状态
-   */
-  getState(): ToolState {
-    return this.state;
-  }
-
-  /**
-   * 获取当前激活的工具
-   */
+/**
+  * 获取当前激活的工具
+  */
   getActiveTool(): ToolType {
     return this.activeTool;
   }
