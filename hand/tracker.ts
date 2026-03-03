@@ -136,8 +136,8 @@ export class HandTracker {
         };
         this.eventBus.emit('hand:landmarks', handData);
 
-        // 检测手势
-        this.detectGestures(smoothedLandmarks, parsedData.handedness, timestamp);
+        // 检测手势（使用镜像后的数据）
+        this.detectGestures(smoothedLandmarks, mirroredData.handedness, timestamp);
       } else {
         // 没有检测到手时，重置滤波器
         this.resetSmoothers();
