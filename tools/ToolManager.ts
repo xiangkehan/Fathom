@@ -247,7 +247,7 @@ export class ToolManager {
     });
   }
 
-  /**
+/**
    * 处理捏合事件
    */
   private onPinch(data: any): void {
@@ -256,6 +256,13 @@ export class ToolManager {
 
     const gestures = data.gestures || [];
     
+    // 营造尺工具：支持双手独立操作
+    if (this.currentTool instanceof RulerTool) {
+      this.handleRulerPinch(gestures);
+      return;
+    }
+    
+    // 其他工具：单手操作
     gestures.forEach((gesture: any) => {
       const pinch = gesture.pinch;
       if (!pinch) return;
@@ -265,34 +272,55 @@ export class ToolManager {
       const screenY = pinch.center.y * window.innerHeight;
 
       if (pinch.isPinched && !this.isPinching) {
-        // 捏合开始
         this.isPinching = true;
         this.pinchStartPosition = { x: screenX, y: screenY };
         
-        // 传递给具体工具
-        if (this.currentTool instanceof RulerTool) {
-          this.currentTool.onPinchStart({ x: screenX, y: screenY });
-        } else if (this.currentTool instanceof CameraTool) {
+        if (this.currentTool instanceof CameraTool) {
           this.currentTool.takePhoto();
         } else if (this.currentTool instanceof CompassTool) {
           this.currentTool.lockAngle();
         }
         
         console.log(`[ToolManager] 捏合开始 at (${screenX}, ${screenY})`);
-      } else if (pinch.isPinched && this.isPinching) {
-        // 捏合移动中
-        if (this.currentTool instanceof RulerTool) {
-          this.currentTool.onPinchMove({ x: screenX, y: screenY });
-        }
       } else if (!pinch.isPinched && this.isPinching) {
-        // 捏合结束
         this.isPinching = false;
-        
-        if (this.currentTool instanceof RulerTool) {
-          this.currentTool.onPinchEnd();
-        }
-        
         console.log('[ToolManager] 捏合结束');
+      }
+    });
+  }
+
+  /**
+   * 处理营造尺工具的捏合事件（支持双手独立操作）
+   */
+  private rulerPinchStates: Map<number, boolean> = new Map();
+
+  private handleRulerPinch(gestures: any[]): void {
+    const rulerTool = this.currentTool as RulerTool;
+
+    gestures.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      const wasPinching = this.rulerPinchStates.get(handIndex) ?? false;
+
+      if (pinch.isPinched && !wasPinching) {
+        // 捏合开始
+        this.rulerPinchStates.set(handIndex, true);
+        rulerTool.onPinchStart(handIndex, position);
+        console.log(`[ToolManager] 营造尺捏合开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
+      } else if (pinch.isPinched && wasPinching) {
+        // 捏合移动中
+        rulerTool.onPinchMove(handIndex, position);
+      } else if (!pinch.isPinched && wasPinching) {
+        // 捏合结束
+        this.rulerPinchStates.set(handIndex, false);
+        rulerTool.onPinchEnd(handIndex);
+        console.log(`[ToolManager] 营造尺捏合结束 (手 ${handIndex})`);
       }
     });
   }
@@ -383,7 +411,7 @@ export class ToolManager {
     }
   }
 
-  /**
+/**
    * 关闭工具
    */
   private deactivateTool(): void {
@@ -399,6 +427,7 @@ export class ToolManager {
     this.setState(ToolState.IDLE);
     this.isPinching = false;
     this.pinchStartPosition = null;
+    this.rulerPinchStates.clear();
   }
 
   /**

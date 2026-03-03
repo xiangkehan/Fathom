@@ -109,12 +109,21 @@ export interface RulerMeasurement {
   /** 像素距离 */
   pixelDistance: number;
   /** 营造尺距离 */
-  yingzaoDistance: {
-    chi: number;    // 尺
-    cun: number;    // 寸
-    fen: number;    // 分
-    totalFen: number; // 总分（便于计算）
-  };
+  yingzaoDistance: YingzaoValue;
+}
+
+/**
+ * 营造尺数值
+ */
+export interface YingzaoValue {
+  /** 尺 */
+  chi: number;
+  /** 寸 */
+  cun: number;
+  /** 分 */
+  fen: number;
+  /** 总分（便于计算） */
+  totalFen: number;
 }
 
 /**

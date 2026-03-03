@@ -1,58 +1,52 @@
 /**
- * 营造尺工具
+ * 营造尺工具 (重构版)
  * 
- * 使用捏合手势进行两点测量
- * 将像素距离转换为营造尺单位（尺/寸/分）
- * 1 营造尺 = 32 cm = 100 像素（可配置）
+ * 功能：
+ * - 双手独立操作两个端点
+ * - 引导吸附机制
+ * - 端点固定后显示刻度
  */
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import { Z_LAYER_TOOL_MEASUREMENT, Z_LAYER_TOOL_SNAP_INDICATOR } from '../src/config/index.js';
+import { Z_LAYER_TOOL_MEASUREMENT, Z_LAYER_TOOL_LOADING } from '../src/config/index.js';
 import {
   ToolType,
-  MeasurementPoint,
-  RulerMeasurement,
-  ToolEventHandlers
+  RulerToolState,
+  EndpointState,
+  type Endpoint,
+  type SnapPoint,
+  type HandToolState,
+  type RulerMeasurement,
+  type YingzaoValue
 } from './types.js';
 import { YINGZAO_UNITS } from './config.js';
 
-/**
- * 吸附点配置
- */
-interface SnapPoint {
-  x: number;
-  y: number;
-  markerId?: string;
-}
+/** 配置常量 */
+const CONFIG = {
+  /** 端点半径 */
+  ENDPOINT_RADIUS: 12,
+  /** 加载条半径 */
+  LOADING_RADIUS: 16,
+  /** 吸附检测半径 */
+  SNAP_RADIUS: 30,
+  /** 加载时间 (ms) */
+  LOADING_DURATION: 1000,
+  /** 初始长度比例 (屏幕宽度的百分比) */
+  INITIAL_LENGTH_RATIO: 0.2,
+  /** 刻度文字偏移 (像素) */
+  SCALE_OFFSET: 30,
+  /** 端点选择距离阈值 */
+  ENDPOINT_SELECT_DISTANCE: 50
+};
 
 /**
  * 营造尺工具配置
  */
 interface RulerToolConfig {
-  /** 像素到营造尺的转换系数 */
-  pixelToChi: number;
-  /** 事件总线 */
   eventBus: Emitter<Events>;
-  /** 测量完成回调 */
+  pixelToChi: number;
   onMeasurementComplete?: (measurement: RulerMeasurement) => void;
-  /** 测量更新回调 */
-  onMeasurementUpdate?: (measurement: Partial<RulerMeasurement>) => void;
-  /** 吸附半径（像素） */
-  snapRadius?: number;
-  /** 吸附点列表 */
-  snapPoints?: SnapPoint[];
-  /** 吸附回调 */
-  onSnap?: (point: SnapPoint, index: number) => void;
-}
-
-/**
- * 营造尺工具状态
- */
-enum RulerState {
-  IDLE = 'idle',           // 空闲，等待第一个点
-  FIRST_POINT = 'first',   // 已确定第一个点
-  MEASURING = 'measuring'  // 正在测量（移动中）
 }
 
 /**
@@ -60,35 +54,58 @@ enum RulerState {
  */
 export class RulerTool {
   private type = ToolType.RULER;
-  private state: RulerState = RulerState.IDLE;
   private config: RulerToolConfig;
-
-  // 测量数据
-  private firstPoint: MeasurementPoint | null = null;
-  private secondPoint: MeasurementPoint | null = null;
-  private currentMeasurement: Partial<RulerMeasurement> | null = null;
-
-  // DOM 元素（测量线显示）
-  private lineElement: HTMLElement | null = null;
-  private labelElement: HTMLElement | null = null;
-
-  // 吸附相关
+  
+  // 核心状态
+  private state: RulerToolState = RulerToolState.IDLE;
+  
+  // 端点
+  private endpointA: Endpoint;
+  private endpointB: Endpoint;
+  
+  // 双手状态
+  private handStates: Record<number, HandToolState> = {
+    0: { fallbackChance: true, owningEndpoint: null },
+    1: { fallbackChance: true, owningEndpoint: null }
+  };
+  
+  // 吸附点（从 PaperManager 获取）
   private snapPoints: SnapPoint[] = [];
-  private snapRadius: number = 30;
-  private snappedFirst: SnapPoint | null = null;
-  private snappedSecond: SnapPoint | null = null;
-
-  /**
-   * 构造函数
-   */
+  
+  // 正确答案（从任务获取）
+  private correctValue: YingzaoValue | null = null;
+  
+  // DOM 元素
+  private container: HTMLElement | null = null;
+  private canvas: HTMLCanvasElement | null = null;
+  private ctx: CanvasRenderingContext2D | null = null;
+  
+  // 加载动画
+  private loadingAnimationId: number | null = null;
+  
   constructor(config: RulerToolConfig) {
     this.config = config;
-    this.snapRadius = config.snapRadius ?? 30;
-    this.snapPoints = config.snapPoints ?? [];
+    
+    // 初始化端点
+    this.endpointA = this.createEndpoint('A');
+    this.endpointB = this.createEndpoint('B');
+    
     this.createUI();
     console.log('[RulerTool] 初始化完成');
   }
-
+  
+  /**
+   * 创建端点
+   */
+  private createEndpoint(id: 'A' | 'B'): Endpoint {
+    return {
+      id,
+      position: { x: 0, y: 0 },
+      state: EndpointState.FREE,
+      loadingProgress: 0
+    };
+  }
+  
   /**
    * 设置吸附点
    */
@@ -96,370 +113,530 @@ export class RulerTool {
     this.snapPoints = points;
     console.log('[RulerTool] 吸附点已设置:', points.length, '个点');
   }
-
+  
+  /**
+   * 设置正确答案
+   */
+  setCorrectValue(value: YingzaoValue): void {
+    this.correctValue = value;
+    console.log('[RulerTool] 正确答案已设置:', value);
+  }
+  
   /**
    * 清除吸附点
    */
   clearSnapPoints(): void {
     this.snapPoints = [];
-    this.snappedFirst = null;
-    this.snappedSecond = null;
+    this.correctValue = null;
   }
-
-  /**
-   * 检查点是否吸附到标记点
-   */
-  private checkSnap(position: { x: number; y: number }): SnapPoint | null {
-    for (const point of this.snapPoints) {
-      const dx = position.x - point.x;
-      const dy = position.y - point.y;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      
-      if (distance <= this.snapRadius) {
-        return point;
-      }
-    }
-    return null;
-  }
-
-  /**
-   * 应用吸附效果（视觉反馈）
-   */
-  private applySnapVisual(snapPoint: SnapPoint): void {
-    // 发送吸附事件，让PaperOverlay更新标记点状态
-    if (snapPoint.markerId) {
-      this.config.eventBus.emit('paper:marker:snap', {
-        markerId: snapPoint.markerId,
-        position: { x: snapPoint.x, y: snapPoint.y }
-      });
-    }
-  }
-
+  
   /**
    * 激活工具
    */
   activate(): void {
-    this.state = RulerState.IDLE;
-    this.firstPoint = null;
-    this.secondPoint = null;
-    this.currentMeasurement = null;
+    this.state = RulerToolState.POSITIONING;
+    this.resetEndpoints();
+    this.resetHandStates();
+    this.showUI();
     console.log('[RulerTool] 工具激活');
   }
-
+  
   /**
    * 停用工具
    */
   deactivate(): void {
-    this.clearMeasurement();
+    this.state = RulerToolState.IDLE;
     this.hideUI();
+    this.stopLoadingAnimation();
     console.log('[RulerTool] 工具停用');
   }
-
+  
   /**
-   * 创建测量线 UI
+   * 重置端点到初始位置
+   */
+  private resetEndpoints(): void {
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const halfLength = (window.innerWidth * CONFIG.INITIAL_LENGTH_RATIO) / 2;
+    
+    this.endpointA = {
+      id: 'A',
+      position: { x: centerX - halfLength, y: centerY },
+      state: EndpointState.FREE,
+      loadingProgress: 0
+    };
+    
+    this.endpointB = {
+      id: 'B',
+      position: { x: centerX + halfLength, y: centerY },
+      state: EndpointState.FREE,
+      loadingProgress: 0
+    };
+  }
+  
+  /**
+   * 重置双手状态
+   */
+  private resetHandStates(): void {
+    this.handStates = {
+      0: { fallbackChance: true, owningEndpoint: null },
+      1: { fallbackChance: true, owningEndpoint: null }
+    };
+  }
+  
+  /**
+   * 创建 UI
    */
   private createUI(): void {
-    // 测量线
-    this.lineElement = document.createElement('div');
-    this.lineElement.className = 'ruler-measurement-line';
-    this.lineElement.style.cssText = `
-      position: absolute;
-      height: 2px;
-      background: linear-gradient(90deg, #3498db, #2980b9);
-      transform-origin: left center;
+    this.container = document.createElement('div');
+    this.container.className = 'ruler-tool-container';
+    this.container.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: ${Z_LAYER_TOOL_MEASUREMENT};
       display: none;
-      box-shadow: 0 0 4px rgba(52, 152, 219, 0.5);
     `;
-
-    // 距离标签
-    this.labelElement = document.createElement('div');
-    this.labelElement.className = 'ruler-measurement-label';
-    this.labelElement.style.cssText = `
-      position: absolute;
-      padding: 4px 8px;
-      background: rgba(0, 0, 0, 0.8);
-      color: #fff;
-      font-size: 12px;
-      border-radius: 4px;
-      pointer-events: none;
-      z-index: ${Z_LAYER_TOOL_SNAP_INDICATOR};
-      display: none;
-      white-space: nowrap;
-      border: 1px solid #3498db;
-    `;
-
-    // 添加到 body（或专门的测量层）
-    document.body.appendChild(this.lineElement);
-    document.body.appendChild(this.labelElement);
-  }
-
-  /**
-   * 捏合开始 - 确定测量点（支持吸附）
-   */
-  onPinchStart(position: { x: number; y: number }): void {
-    // 检查是否需要吸附
-    const snapPoint = this.checkSnap(position);
-    const finalPosition = snapPoint ?? position;
-
-    const point: MeasurementPoint = {
-      index: this.state === RulerState.IDLE ? 0 : 1,
-      screen: { x: finalPosition.x, y: finalPosition.y },
-      world: { x: finalPosition.x, y: finalPosition.y, z: 0 },
-      timestamp: Date.now()
-    };
-
-    if (this.state === RulerState.IDLE) {
-      // 第一个点
-      this.firstPoint = point;
-      this.snappedFirst = snapPoint;
-      
-      if (snapPoint) {
-        this.applySnapVisual(snapPoint);
-        console.log('[RulerTool] 第一个点已吸附到标记点:', snapPoint);
-      } else {
-        console.log('[RulerTool] 确定第一个点:', point.screen);
-      }
-      
-      this.state = RulerState.FIRST_POINT;
-    } else if (this.state === RulerState.FIRST_POINT) {
-      // 第二个点
-      this.secondPoint = point;
-      this.snappedSecond = snapPoint;
-      
-      if (snapPoint) {
-        this.applySnapVisual(snapPoint);
-        console.log('[RulerTool] 第二个点已吸附到标记点:', snapPoint);
-      } else {
-        console.log('[RulerTool] 确定第二个点:', point.screen);
-      }
-      
-      this.completeMeasurement();
+    
+    this.canvas = document.createElement('canvas');
+    this.canvas.style.cssText = 'width: 100%; height: 100%;';
+    this.container.appendChild(this.canvas);
+    
+    document.body.appendChild(this.container);
+    
+    const ctx = this.canvas.getContext('2d');
+    if (ctx) {
+      this.ctx = ctx;
     }
+    
+    this.resizeCanvas();
+    window.addEventListener('resize', () => this.resizeCanvas());
   }
-
+  
   /**
-   * 捏合移动 - 实时更新测量线
+   * 调整 Canvas 尺寸
    */
-  onPinchMove(position: { x: number; y: number }): void {
-    if (this.state !== RulerState.FIRST_POINT || !this.firstPoint) return;
-
-    // 更新第二个点位置
-    this.secondPoint = {
-      index: 1,
-      screen: { x: position.x, y: position.y },
-      world: { x: position.x, y: position.y, z: 0 },
-      timestamp: Date.now()
-    };
-
-    // 实时更新测量线和距离显示
-    this.updateMeasurementLine();
-    this.updateMeasurementLabel();
-  }
-
-  /**
-   * 捏合结束
-   */
-  onPinchEnd(): void {
-    // 如果正在测量中，不处理（等待下一次捏合）
-    if (this.state === RulerState.MEASURING) {
-      this.state = RulerState.FIRST_POINT;
+  private resizeCanvas(): void {
+    if (!this.canvas) return;
+    
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = window.innerWidth * dpr;
+    this.canvas.height = window.innerHeight * dpr;
+    
+    if (this.ctx) {
+      this.ctx.scale(dpr, dpr);
     }
+    
+    this.render();
   }
-
+  
   /**
-   * 完成测量
+   * 显示 UI
    */
-  private completeMeasurement(): void {
-    if (!this.firstPoint || !this.secondPoint) return;
-
-    // 计算距离
-    const pixelDistance = this.calculatePixelDistance(
-      this.firstPoint.screen,
-      this.secondPoint.screen
-    );
-
-    // 转换为营造尺
-    const yingzaoDistance = this.pixelToYingzao(pixelDistance);
-
-    // 构建测量结果
-    const measurement: RulerMeasurement = {
-      start: this.firstPoint,
-      end: this.secondPoint,
-      pixelDistance,
-      yingzaoDistance
-    };
-
-    this.currentMeasurement = measurement;
-
-    // 触发完成回调
-    if (this.config.onMeasurementComplete) {
-      this.config.onMeasurementComplete(measurement);
+  private showUI(): void {
+    if (this.container) {
+      this.container.style.display = 'block';
     }
-
-    // 发送事件
-    this.config.eventBus.emit('measure:complete', {
-      tool: ToolType.RULER,
-      result: measurement
-    });
-
-    console.log('[RulerTool] 测量完成:', measurement.yingzaoDistance);
-
-    // 重置状态，准备下一次测量
-    this.reset();
+    this.render();
   }
-
-  /**
-   * 更新测量线显示
-   */
-  private updateMeasurementLine(): void {
-    if (!this.firstPoint || !this.secondPoint || !this.lineElement) return;
-
-    const start = this.firstPoint.screen;
-    const end = this.secondPoint.screen;
-
-    // 计算线的长度和角度
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.sqrt(dx * dx + dy * dy);
-    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-
-    // 更新线的样式
-    this.lineElement.style.display = 'block';
-    this.lineElement.style.left = `${start.x}px`;
-    this.lineElement.style.top = `${start.y}px`;
-    this.lineElement.style.width = `${length}px`;
-    this.lineElement.style.transform = `rotate(${angle}deg)`;
-  }
-
-  /**
-   * 更新测量标签显示
-   */
-  private updateMeasurementLabel(): void {
-    if (!this.firstPoint || !this.secondPoint || !this.labelElement) return;
-
-    const pixelDistance = this.calculatePixelDistance(
-      this.firstPoint.screen,
-      this.secondPoint.screen
-    );
-
-    const yingzao = this.pixelToYingzao(pixelDistance);
-    const label = this.formatYingzaoDistance(yingzao);
-
-    // 计算标签位置（中点）
-    const midX = (this.firstPoint.screen.x + this.secondPoint.screen.x) / 2;
-    const midY = (this.firstPoint.screen.y + this.secondPoint.screen.y) / 2;
-
-    this.labelElement.style.display = 'block';
-    this.labelElement.style.left = `${midX}px`;
-    this.labelElement.style.top = `${midY - 20}px`;
-    this.labelElement.textContent = label;
-    this.labelElement.style.transform = 'translate(-50%, -100%)';
-  }
-
-  /**
-   * 计算像素距离
-   */
-  private calculatePixelDistance(
-    start: { x: number; y: number },
-    end: { x: number; y: number }
-  ): number {
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  /**
-   * 像素转换为营造尺
-   */
-  private pixelToYingzao(pixels: number): RulerMeasurement['yingzaoDistance'] {
-    // 1 尺 = 100 像素
-    const chi = pixels / this.config.pixelToChi;
-    const totalFen = Math.round(chi * YINGZAO_UNITS.CUN_PER_CHI * YINGZAO_UNITS.FEN_PER_CUN);
-
-    return {
-      chi: Math.floor(chi),
-      cun: Math.floor((chi % 1) * YINGZAO_UNITS.CUN_PER_CHI),
-      fen: Math.round(((chi * YINGZAO_UNITS.CUN_PER_CHI) % 1) * YINGZAO_UNITS.FEN_PER_CUN),
-      totalFen
-    };
-  }
-
-  /**
-   * 格式化营造尺距离显示
-   */
-  private formatYingzaoDistance(distance: RulerMeasurement['yingzaoDistance']): string {
-    if (distance.chi > 0) {
-      return `${distance.chi}尺${distance.cun}寸${distance.fen}分`;
-    } else if (distance.cun > 0) {
-      return `${distance.cun}寸${distance.fen}分`;
-    } else {
-      return `${distance.fen}分`;
-    }
-  }
-
-  /**
-   * 清除测量显示
-   */
-  private clearMeasurement(): void {
-    if (this.lineElement) {
-      this.lineElement.style.display = 'none';
-    }
-    if (this.labelElement) {
-      this.labelElement.style.display = 'none';
-    }
-  }
-
+  
   /**
    * 隐藏 UI
    */
   private hideUI(): void {
-    this.clearMeasurement();
+    if (this.container) {
+      this.container.style.display = 'none';
+    }
   }
-
+  
   /**
-   * 重置工具状态
+   * 捏合开始
    */
-  private reset(): void {
-    this.state = RulerState.IDLE;
-    this.firstPoint = null;
-    this.secondPoint = null;
-    this.currentMeasurement = null;
-
-    // 延迟清除测量线，让用户看到结果
-    setTimeout(() => {
-      this.clearMeasurement();
-    }, 2000);
+  onPinchStart(handIndex: number, position: { x: number; y: number }): void {
+    if (this.state === RulerToolState.IDLE) return;
+    
+    const handState = this.handStates[handIndex];
+    
+    // 检查是否靠近某个端点
+    const nearestEndpoint = this.findNearestEndpoint(position);
+    const distance = nearestEndpoint ? this.getDistance(position, nearestEndpoint.position) : Infinity;
+    
+    if (nearestEndpoint && distance < CONFIG.ENDPOINT_SELECT_DISTANCE) {
+      // 靠近端点：锁定该端点
+      if (nearestEndpoint.state === EndpointState.FREE) {
+        handState.owningEndpoint = nearestEndpoint.id;
+        console.log(`[RulerTool] 手 ${handIndex} 控制端点 ${nearestEndpoint.id}`);
+      }
+    } else if (handState.fallbackChance) {
+      // 不在任何端点附近：触发引导吸附
+      const targetEndpoint = this.findEndpointForGuidedSnap(handIndex);
+      if (targetEndpoint && targetEndpoint.state === EndpointState.FREE) {
+        targetEndpoint.position = { ...position };
+        handState.owningEndpoint = targetEndpoint.id;
+        handState.fallbackChance = false;
+        console.log(`[RulerTool] 手 ${handIndex} 引导吸附到端点 ${targetEndpoint.id}`);
+      }
+    }
+    
+    this.render();
   }
-
+  
+  /**
+   * 捏合移动
+   */
+  onPinchMove(handIndex: number, position: { x: number; y: number }): void {
+    if (this.state === RulerToolState.IDLE) return;
+    
+    const handState = this.handStates[handIndex];
+    const endpointId = handState.owningEndpoint;
+    
+    if (!endpointId) return;
+    
+    const endpoint = endpointId === 'A' ? this.endpointA : this.endpointB;
+    
+    // 只有 FREE 状态才能移动
+    if (endpoint.state !== EndpointState.FREE) return;
+    
+    // 更新位置
+    endpoint.position = { ...position };
+    
+    // 检查吸附
+    this.checkSnapping(endpoint);
+    
+    this.render();
+  }
+  
+  /**
+   * 捏合结束
+   */
+  onPinchEnd(handIndex: number): void {
+    const handState = this.handStates[handIndex];
+    const endpointId = handState.owningEndpoint;
+    
+    if (endpointId) {
+      const endpoint = endpointId === 'A' ? this.endpointA : this.endpointB;
+      
+      // 如果正在吸附中，开始加载
+      if (endpoint.state === EndpointState.SNAPPING) {
+        this.startLoadingAnimation(endpoint);
+      }
+      
+      console.log(`[RulerTool] 手 ${handIndex} 释放端点 ${endpointId}`);
+    }
+    
+    handState.owningEndpoint = null;
+    this.render();
+  }
+  
+  /**
+   * 查找最近的端点
+   */
+  private findNearestEndpoint(position: { x: number; y: number }): Endpoint | null {
+    const distA = this.getDistance(position, this.endpointA.position);
+    const distB = this.getDistance(position, this.endpointB.position);
+    
+    if (distA < distB) {
+      return this.endpointA;
+    } else if (distB < distA) {
+      return this.endpointB;
+    }
+    return this.endpointA;
+  }
+  
+  /**
+   * 为引导吸附找到目标端点
+   */
+  private findEndpointForGuidedSnap(handIndex: number): Endpoint | null {
+    // 找另一个手没有控制的端点
+    const otherHandIndex = handIndex === 0 ? 1 : 0;
+    const otherHandEndpoint = this.handStates[otherHandIndex].owningEndpoint;
+    
+    if (otherHandEndpoint === 'A') {
+      return this.endpointB;
+    } else if (otherHandEndpoint === 'B') {
+      return this.endpointA;
+    }
+    
+    // 两只手都没有控制端点，返回 A
+    return this.endpointA;
+  }
+  
+  /**
+   * 检查吸附
+   */
+  private checkSnapping(endpoint: Endpoint): void {
+    if (endpoint.state !== EndpointState.FREE) return;
+    
+    for (const snapPoint of this.snapPoints) {
+      const distance = this.getDistance(endpoint.position, snapPoint.position);
+      
+      if (distance <= CONFIG.SNAP_RADIUS) {
+        // 吸附到标记点
+        endpoint.position = { ...snapPoint.position };
+        endpoint.state = EndpointState.SNAPPING;
+        endpoint.snappedTo = snapPoint;
+        endpoint.loadingProgress = 0;
+        
+        // 发送吸附事件
+        this.config.eventBus.emit('paper:marker:snap', {
+          markerId: snapPoint.markerId,
+          position: snapPoint.position
+        });
+        
+        console.log(`[RulerTool] 端点 ${endpoint.id} 吸附到标记点 ${snapPoint.markerId}`);
+        return;
+      }
+    }
+  }
+  
+  /**
+   * 开始加载动画
+   */
+  private startLoadingAnimation(endpoint: Endpoint): void {
+    if (this.loadingAnimationId) {
+      cancelAnimationFrame(this.loadingAnimationId);
+    }
+    
+    const startTime = Date.now();
+    
+    const animate = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / CONFIG.LOADING_DURATION, 1);
+      
+      endpoint.loadingProgress = progress;
+      this.render();
+      
+      if (progress < 1) {
+        this.loadingAnimationId = requestAnimationFrame(animate);
+      } else {
+        // 加载完成，固定端点
+        endpoint.state = EndpointState.FIXED;
+        console.log(`[RulerTool] 端点 ${endpoint.id} 已固定`);
+        
+        // 检查是否两端都已固定
+        this.checkBothEndpointsFixed();
+      }
+    };
+    
+    this.loadingAnimationId = requestAnimationFrame(animate);
+  }
+  
+  /**
+   * 停止加载动画
+   */
+  private stopLoadingAnimation(): void {
+    if (this.loadingAnimationId) {
+      cancelAnimationFrame(this.loadingAnimationId);
+      this.loadingAnimationId = null;
+    }
+  }
+  
+  /**
+   * 检查是否两端都已固定
+   */
+  private checkBothEndpointsFixed(): void {
+    if (this.endpointA.state === EndpointState.FIXED && 
+        this.endpointB.state === EndpointState.FIXED) {
+      this.state = RulerToolState.READY;
+      console.log('[RulerTool] 两端都已固定，显示刻度');
+      
+      // 重置引导吸附机会（验证成功后）
+      this.resetHandStates();
+      
+      this.render();
+    }
+  }
+  
+  /**
+   * 计算两点距离
+   */
+  private getDistance(p1: { x: number; y: number }, p2: { x: number; y: number }): number {
+    const dx = p1.x - p2.x;
+    const dy = p1.y - p2.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  
+  /**
+   * 渲染
+   */
+  private render(): void {
+    if (!this.ctx || !this.canvas) return;
+    
+    const ctx = this.ctx;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    
+    // 清空画布
+    ctx.clearRect(0, 0, width, height);
+    
+    if (this.state === RulerToolState.IDLE) return;
+    
+    // 绘制连接线
+    this.drawLine(ctx);
+    
+    // 绘制端点
+    this.drawEndpoint(ctx, this.endpointA);
+    this.drawEndpoint(ctx, this.endpointB);
+    
+    // 绘制加载条
+    if (this.endpointA.state === EndpointState.SNAPPING) {
+      this.drawLoadingRing(ctx, this.endpointA);
+    }
+    if (this.endpointB.state === EndpointState.SNAPPING) {
+      this.drawLoadingRing(ctx, this.endpointB);
+    }
+    
+    // 两端固定后显示刻度
+    if (this.state === RulerToolState.READY && this.correctValue) {
+      this.drawScale(ctx);
+    }
+  }
+  
+  /**
+   * 绘制连接线
+   */
+  private drawLine(ctx: CanvasRenderingContext2D): void {
+    ctx.beginPath();
+    ctx.moveTo(this.endpointA.position.x, this.endpointA.position.y);
+    ctx.lineTo(this.endpointB.position.x, this.endpointB.position.y);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  
+  /**
+   * 绘制端点
+   */
+  private drawEndpoint(ctx: CanvasRenderingContext2D, endpoint: Endpoint): void {
+    const { x, y } = endpoint.position;
+    const radius = CONFIG.ENDPOINT_RADIUS;
+    
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    
+    // 根据状态设置颜色
+    switch (endpoint.state) {
+      case EndpointState.FREE:
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#3498db';
+        break;
+      case EndpointState.SNAPPING:
+        ctx.fillStyle = '#f39c12';
+        ctx.strokeStyle = '#e67e22';
+        break;
+      case EndpointState.FIXED:
+        ctx.fillStyle = '#27ae60';
+        ctx.strokeStyle = '#2ecc71';
+        break;
+    }
+    
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  
+  /**
+   * 绘制加载环
+   */
+  private drawLoadingRing(ctx: CanvasRenderingContext2D, endpoint: Endpoint): void {
+    const { x, y } = endpoint.position;
+    const radius = CONFIG.LOADING_RADIUS;
+    const progress = endpoint.loadingProgress;
+    
+    // 背景环
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(52, 152, 219, 0.3)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    
+    // 进度环
+    if (progress > 0) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.strokeStyle = '#3498db';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
+  
+  /**
+   * 绘制刻度
+   */
+  private drawScale(ctx: CanvasRenderingContext2D): void {
+    if (!this.correctValue) return;
+    
+    // 计算中点
+    const midX = (this.endpointA.position.x + this.endpointB.position.x) / 2;
+    const midY = (this.endpointA.position.y + this.endpointB.position.y) / 2;
+    
+    // 格式化刻度文字
+    const text = this.formatYingzaoValue(this.correctValue);
+    
+    // 绘制背景
+    ctx.font = '14px sans-serif';
+    const metrics = ctx.measureText(text);
+    const padding = 8;
+    const bgWidth = metrics.width + padding * 2;
+    const bgHeight = 24;
+    
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+    ctx.beginPath();
+    ctx.roundRect(midX - bgWidth / 2, midY - CONFIG.SCALE_OFFSET - bgHeight, bgWidth, bgHeight, 4);
+    ctx.fill();
+    
+    // 绘制边框
+    ctx.strokeStyle = '#3498db';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    
+    // 绘制文字
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, midX, midY - CONFIG.SCALE_OFFSET - bgHeight / 2);
+  }
+  
+  /**
+   * 格式化营造尺值
+   */
+  private formatYingzaoValue(value: YingzaoValue): string {
+    const parts: string[] = [];
+    if (value.chi > 0) parts.push(`${value.chi}尺`);
+    if (value.cun > 0) parts.push(`${value.cun}寸`);
+    if (value.fen > 0 || parts.length === 0) parts.push(`${value.fen}分`);
+    return parts.join('');
+  }
+  
   /**
    * 获取工具类型
    */
   getType(): ToolType {
     return this.type;
   }
-
+  
   /**
    * 获取当前状态
    */
-  getState(): RulerState {
+  getState(): RulerToolState {
     return this.state;
   }
-
+  
   /**
    * 销毁工具
    */
   destroy(): void {
     this.deactivate();
-
-    if (this.lineElement && this.lineElement.parentNode) {
-      this.lineElement.parentNode.removeChild(this.lineElement);
+    
+    window.removeEventListener('resize', () => this.resizeCanvas());
+    
+    if (this.container && this.container.parentNode) {
+      this.container.parentNode.removeChild(this.container);
     }
-    if (this.labelElement && this.labelElement.parentNode) {
-      this.labelElement.parentNode.removeChild(this.labelElement);
-    }
-
+    
     console.log('[RulerTool] 已销毁');
   }
 }
