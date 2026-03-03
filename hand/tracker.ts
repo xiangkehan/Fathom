@@ -152,10 +152,10 @@ export class HandTracker {
    * 镜像翻转手部数据
    * - x 坐标镜像（1 - x）
    * - z 坐标翻转（-z）
-   * - 左右手标签交换
+   * - handedness 不交换（MediaPipe 已基于镜像画面判断）
    * 
-   * 原因：摄像头画面是镜像的，MediaPipe 检测的是镜像画面中的手
-   * 翻转后：用户举右手 → 屏幕右侧显示手 → 符合直觉
+   * 原因：摄像头画面是镜像的，MediaPipe 基于镜像后的解剖学特征判断左右手
+   * 所以不需要交换标签，只需翻转坐标
    */
   private mirrorHandData(data: { 
     landmarks: { x: number; y: number; z: number }[][]; 
@@ -172,7 +172,7 @@ export class HandTracker {
           z: -p.z
         }))
       ),
-      handedness: data.handedness.map(h => h === 'Left' ? 'Right' : 'Left')
+      handedness: data.handedness
     };
   }
 
