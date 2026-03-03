@@ -85,7 +85,7 @@ export class NoteManager {
         
         if (hand) {
           const indexTip = hand[8]; // 食指指尖
-          const screenX = (1 - indexTip.x) * window.innerWidth;
+          const screenX = indexTip.x * window.innerWidth;
           const screenY = indexTip.y * window.innerHeight;
           
           // 更新拖拽球位置
@@ -166,8 +166,8 @@ export class NoteManager {
    * 进入READY状态 - 显示PullHandle
    */
   private enterReadyState(data: IndexUpData): void {
-    // 转换为屏幕坐标（镜像处理）
-    const screenX = (1 - data.position.x) * window.innerWidth;
+    // 转换为屏幕坐标（数据已在 tracker 中翻转）
+    const screenX = data.position.x * window.innerWidth;
     const screenY = data.position.y * window.innerHeight;
     
     // 调整位置：在食指指尖左侧显示
@@ -194,7 +194,7 @@ export class NoteManager {
    * 更新拖拽位置
    */
   private updateDragPosition(data: IndexUpData, screenPos?: { x: number; y: number }): void {
-    const screenX = screenPos?.x ?? (1 - data.position.x) * window.innerWidth;
+    const screenX = screenPos?.x ?? data.position.x * window.innerWidth;
     const screenY = screenPos?.y ?? data.position.y * window.innerHeight;
     
     // 判断是否开始拖拽（食指移动超过一定距离）
