@@ -176,13 +176,13 @@ export class VirtualHand2D {
    * 近（z 负值）→ 大，远（z 正值）→ 小
    */
   private depthToRadius(z: number): number {
-    // z 负值表示靠近相机（近），正值表示远离相机（远）
-    // 映射：z=-0.15 → max, z=0.15 → min
-    const normalized = (z + 0.15) / 0.3; // 归一化到 0~1
+    // MediaPipe: z 正值 = 靠近相机，z 负值 = 远离相机
+    // 映射：z=0.15(近) → max, z=-0.15(远) → min
+    const normalized = (z + 0.15) / 0.3;
     const clamped = Math.max(0, Math.min(1, normalized));
     
-    // 反向映射：近(0) → 大，远(1) → 小
-    const radius = this.JOINT_MAX_RADIUS - clamped * (this.JOINT_MAX_RADIUS - this.JOINT_MIN_RADIUS);
+    // z 正（近）→ 大，z 负（远）→ 小
+    const radius = this.JOINT_MIN_RADIUS + clamped * (this.JOINT_MAX_RADIUS - this.JOINT_MIN_RADIUS);
     
     return Math.max(this.JOINT_MIN_RADIUS, Math.min(this.JOINT_MAX_RADIUS, radius));
   }
