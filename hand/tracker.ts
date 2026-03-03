@@ -121,15 +121,18 @@ export class HandTracker {
       if (results.landmarks && results.landmarks.length > 0) {
         const parsedData = parseHandResults(results);
         
+        // 镜像翻转：符合用户直觉
+        const mirroredData = this.mirrorHandData(parsedData);
+        
         // 应用平滑滤波
         const smoothedLandmarks = this.applySmoothing(
-          parsedData.landmarks,
+          mirroredData.landmarks,
           timestamp
         );
 
         const handData: HandData = {
           landmarks: smoothedLandmarks,
-          handedness: parsedData.handedness
+          handedness: mirroredData.handedness
         };
         this.eventBus.emit('hand:landmarks', handData);
 
@@ -143,6 +146,34 @@ export class HandTracker {
 
     // 继续下一帧
     this.animationFrameId = requestAnimationFrame(() => this.predictWebcam());
+  }
+
+  /**
+   * 镜像翻转手部数据
+   * - x 坐标镜像（1 - x）
+   * - z 坐标翻转（-z）
+   * - 左右手标签交换
+   * 
+   * 原因：摄像头画面是镜像的，MediaPipe 检测的是镜像画面中的手
+   * 翻转后：用户举右手 → 屏幕右侧显示手 → 符合直觉
+   */
+  private mirrorHandData(data: { 
+    landmarks: { x: number; y: number; z: number }[][]; 
+    handedness: string[] 
+  }): { 
+    landmarks: { x: number; y: number; z: number }[][]; 
+    handedness: string[] 
+  } {
+    return {
+      landmarks: data.landmarks.map(hand =>
+        hand.map(p => ({
+          x: 1 - p.x,
+          y: p.y,
+          z: -p.z
+        }))
+      ),
+      handedness: data.handedness.map(h => h === 'Left' ? 'Right' : 'Left')
+    };
   }
 
   /**
