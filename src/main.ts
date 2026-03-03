@@ -1,6 +1,6 @@
 import { eventBus } from './core/EventBus.js';
 import { HandTracker } from '../hand/index.js';
-import { VirtualHand3D } from './components/VirtualHand3D.js';
+import { VirtualHand2D } from './components/VirtualHand2D.js';
 import { VideoPreview } from './components/VideoPreview.js';
 import { GestureStatus } from './components/GestureStatus.js';
 import { SceneManager } from './components/SceneManager.js';
@@ -10,8 +10,6 @@ import { NoteManager } from '../notes/index.js';
 import { PaperManager } from '../paper/PaperManager.js';
 import { PaperPanel } from '../paper/PaperPanel.js';
 import type { PapersData, Chapter } from '../paper/types.js';
-// DEBUG: 调试工具（完成后可删除整个 import 语句）
-import { initDebugSystem } from './components/DebugTools.js';
 
 /**
  * 主程序入口
@@ -20,7 +18,7 @@ import { initDebugSystem } from './components/DebugTools.js';
  */
 class App {
   private handTracker: HandTracker | null = null;
-  private virtualHand3D: VirtualHand3D | null = null;
+  private virtualHand: VirtualHand2D | null = null;
   private videoPreview: VideoPreview | null = null;
   private gestureStatus: GestureStatus | null = null;
   private sceneManager: SceneManager | null = null;
@@ -28,7 +26,6 @@ class App {
   private noteManager: NoteManager | null = null;
   private paperManager: PaperManager | null = null;
   private stream: MediaStream | null = null;
-  // 文献数据缓存
   private papersData: PapersData | null = null;
 
   async init(): Promise<void> {
@@ -48,8 +45,8 @@ class App {
     // 初始化视频预览
     this.videoPreview = new VideoPreview(previewContainer, eventBus);
 
-    // 初始化 3D 虚拟手渲染器
-    this.virtualHand3D = new VirtualHand3D(handContainer, eventBus);
+    // 初始化 2D 虚拟手渲染器
+    this.virtualHand = new VirtualHand2D(handContainer, eventBus);
 
     // 初始化手部追踪器
     this.handTracker = new HandTracker(videoElement, eventBus);
@@ -57,11 +54,6 @@ class App {
 
     // 初始化手势状态显示
     this.gestureStatus = new GestureStatus(eventBus);
-
-    // DEBUG: 初始化调试系统（完成后可删除此代码块）
-    if (this.virtualHand3D) {
-      this.debugSystem = initDebugSystem(this.virtualHand3D.getCamera(), eventBus);
-    }
 
     // 初始化场景管理器
     const sceneContainer = document.getElementById('scene-container') as HTMLDivElement;
@@ -94,9 +86,6 @@ class App {
   /**
    * 启动/停止追踪
    */
-  // DEBUG: 调试系统引用（完成后可删除）
-  private debugSystem: ReturnType<typeof initDebugSystem> | null = null;
-
   private async toggleTracking(): Promise<void> {
     if (!this.handTracker) return;
 
