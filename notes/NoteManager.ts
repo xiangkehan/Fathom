@@ -193,62 +193,6 @@ export class NoteManager {
   }
 
   /**
-   * 更新拖拽位置
-   */
-  private updateDragPosition(data: IndexUpData, screenPos?: { x: number; y: number }): void {
-    const screenX = screenPos?.x ?? data.position.x * window.innerWidth;
-    const screenY = screenPos?.y ?? data.position.y * window.innerHeight;
-    
-    // 判断是否开始拖拽（食指移动超过一定距离）
-    if (!this.isDragging) {
-      const distance = Math.sqrt(
-        Math.pow(screenX - this.dragStartX, 2) + 
-        Math.pow(screenY - this.dragStartY, 2)
-      );
-      
-      if (distance > 20) {
-        this.isDragging = true;
-        this.state = NoteState.PULLING;
-        console.log('[NoteManager] 开始拖拽');
-      }
-    }
-    
-    if (this.isDragging) {
-      // 更新PullHandle的球位置
-      this.pullHandle.updateBallPosition(screenX, screenY);
-      
-      // 计算拖拽进度
-      const progress = this.pullHandle.getProgress();
-      
-      // 更新NotePanel显示
-      this.notePanel.updateByProgress(progress);
-      
-      // 检查是否达到完全打开阈值并保持0.5秒
-      // 使用容差(0.95)避免轻微抖动导致计时重置
-      const PROGRESS_TOLERANCE = 0.95;
-      if (progress >= PROGRESS_TOLERANCE) {
-        if (!this.holdThresholdMet) {
-          // 第一次达到阈值，记录时间
-          this.holdThresholdMet = true;
-          this.holdStartTime = Date.now();
-        } else {
-          // 检查是否保持了0.5秒
-          const heldDuration = Date.now() - this.holdStartTime;
-          if (heldDuration >= this.HOLD_DURATION) {
-            this.enterOpenState();
-          }
-        }
-      } else {
-        // 只有显著回弹(低于0.8)才重置计时，避免轻微抖动
-        if (progress < 0.8) {
-          this.holdThresholdMet = false;
-          this.holdStartTime = 0;
-        }
-      }
-    }
-  }
-
-  /**
    * 进入OPEN状态 - 完全打开笔记
    */
   private enterOpenState(): void {

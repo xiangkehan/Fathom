@@ -88,9 +88,9 @@ export class GestureStatus {
       this.updateFromGestures(data.gestures, 'fist');
     });
 
-    // 监听伸出食指事件
+    // 监听伸出食指事件（持续状态）
     this.eventBus.on('gesture:indexup', (data) => {
-      this.updateFromIndexUp(data);
+      this.updateFromGestures(data.gestures, 'indexup');
     });
   }
 
@@ -126,26 +126,6 @@ export class GestureStatus {
         state.strength = strength;
       }
     });
-
-    // 重置超时计时器
-    this.resetTimeout();
-
-    // 节流更新UI
-    this.throttledUpdate();
-  }
-
-  /**
-   * 从伸出食指事件更新状态
-   */
-  private updateFromIndexUp(data: { handIndex: number; isLeft: boolean }): void {
-    const now = Date.now();
-    const state = data.isLeft ? this.leftState : this.rightState;
-
-    // 更新状态 - 伸出食指手势，默认强度80%
-    state.detected = true;
-    state.lastUpdate = now;
-    state.gesture = 'indexup';
-    state.strength = 0.8; // 伸出食指固定显示80%强度
 
     // 重置超时计时器
     this.resetTimeout();
