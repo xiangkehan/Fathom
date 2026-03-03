@@ -115,10 +115,6 @@ export class GestureDetector {
         indexUp,
         doublePinch
       });
-
-      if (this.config.debug) {
-        this.logDebug(index, isLeft, pinch, fist, indexUp);
-      }
     });
 
     return results;
@@ -374,23 +370,6 @@ export class GestureDetector {
   }
 
   /**
-   * 调试日志
-   */
-  private logDebug(
-    handIndex: number,
-    isLeft: boolean,
-    pinch: PinchState,
-    fist: FistState,
-    indexUp: IndexUpState
-  ): void {
-    const handName = isLeft ? '左手' : '右手';
-
-    if (fist.isFist) {
-      console.log(`[GestureDetector] ${handName} 握拳 - 强度: ${fist.intensity.toFixed(2)}`);
-    }
-  }
-
-  /**
    * 检测食指指天手势
    * 判定条件：食指伸直，其他手指弯曲
    * 
@@ -498,14 +477,12 @@ export class GestureDetector {
         if (risingEdge) {
           state.edgeState = 1;
           state.lastPinchTime = timestamp;
-          console.log(`[GestureDetector 双击] 手${handIndex}: 上升沿#1, 0->1`);
         }
         return { isDoublePinch: false, pinchCount: 0, lastPinchTime: state.lastPinchTime };
 
       case 1: // 等待下降沿（第一次松开）
         if (fallingEdge) {
           state.edgeState = 2;
-          console.log(`[GestureDetector 双击] 手${handIndex}: 下降沿, 1->2`);
         }
         return { isDoublePinch: false, pinchCount: 1, lastPinchTime: state.lastPinchTime };
 
@@ -514,12 +491,10 @@ export class GestureDetector {
         const elapsed = timestamp - state.lastPinchTime;
         if (elapsed > this.DOUBLE_PINCH_INTERVAL) {
           state.edgeState = 0;
-          console.log(`[GestureDetector 双击] 手${handIndex}: 超时${elapsed}ms, 重置为0`);
           return { isDoublePinch: false, pinchCount: 0, lastPinchTime: 0 };
         }
 
         if (risingEdge) {
-          console.log(`[GestureDetector 双击] 手${handIndex}: 上升沿#2, 双击完成! 用时${elapsed}ms`);
           // 双击完成，重置状态
           state.edgeState = 0;
           return { isDoublePinch: true, pinchCount: 2, lastPinchTime: timestamp };
