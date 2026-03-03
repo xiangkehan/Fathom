@@ -5,8 +5,8 @@
  */
 
 import type { Emitter } from 'mitt';
-import type { Events } from '../../../core/EventBus.js';
-import type { HandGestureState, GestureEventData } from '../../../gesture/types.js';
+import type { Events, GestureData } from '../../core/EventBus.js';
+import type { HandGestureState } from '../../../gesture/types.js';
 import type { PinchIndicatorConfig, ScreenPoint } from './types.js';
 import { PinchPulse } from './PinchPulse.js';
 import { PinchTrail } from './PinchTrail.js';
@@ -14,7 +14,7 @@ import { PinchTrail } from './PinchTrail.js';
 export class PinchIndicator {
   private pulse: PinchPulse;
   private trail: PinchTrail;
-  private gestureData: GestureEventData | null = null;
+  private gestureData: GestureData | null = null;
   
   constructor(
     private ctx: CanvasRenderingContext2D,
@@ -28,7 +28,7 @@ export class PinchIndicator {
     this.trail = new PinchTrail(config.trail, width, height);
     
     // 订阅手势事件
-    this.eventBus.on('gesture:pinch', (data: GestureEventData) => {
+    this.eventBus.on('gesture:pinch', (data: GestureData) => {
       this.gestureData = data;
     });
   }
