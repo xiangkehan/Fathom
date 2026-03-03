@@ -3,7 +3,7 @@ import path from 'path';
 
 export default defineConfig({
   server: {
-    port: 8080,
+    port: 5175,
     open: true,
     fs: {
       allow: ['..', './node_modules/@mediapipe']
