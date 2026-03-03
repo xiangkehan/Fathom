@@ -37,6 +37,9 @@ export const Z_LAYER_TOOL_PULL_HANDLE = 40;
 /** 测量工具主体 (营造尺、相机、罗盘) */
 export const Z_LAYER_TOOL_MEASUREMENT = 45;
 
+/** 工具加载指示器 (营造尺端点加载条) */
+export const Z_LAYER_TOOL_LOADING = 46;
+
 /** 吸附提示点 */
 export const Z_LAYER_TOOL_SNAP_INDICATOR = 48;
 
@@ -104,6 +107,7 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_TOOL_WHEEL,
     Z_LAYER_TOOL_PULL_HANDLE,
     Z_LAYER_TOOL_MEASUREMENT,
+    Z_LAYER_TOOL_LOADING,
     Z_LAYER_TOOL_SNAP_INDICATOR,
     Z_LAYER_PANEL_NOTE,
     Z_LAYER_HAND_PINCH_INDICATOR,

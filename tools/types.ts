@@ -179,3 +179,69 @@ export interface ToolEventHandlers {
   /** 握拳持续 */
   onFistHold?: (duration: number) => void;
 }
+
+// =====================================================
+// 营造尺工具专用类型
+// =====================================================
+
+/**
+ * 端点状态枚举
+ */
+export enum EndpointState {
+  /** 自由移动 */
+  FREE = 'free',
+  /** 正在吸附（加载中） */
+  SNAPPING = 'snapping',
+  /** 已固定 */
+  FIXED = 'fixed'
+}
+
+/**
+ * 吸附点（来自任务数据）
+ */
+export interface SnapPoint {
+  /** 任务ID */
+  taskId: string;
+  /** 标记点ID ('A' 或 'B') */
+  markerId: 'A' | 'B';
+  /** 位置坐标（像素） */
+  position: { x: number; y: number };
+}
+
+/**
+ * 端点数据
+ */
+export interface Endpoint {
+  /** 端点标识 */
+  id: 'A' | 'B';
+  /** 当前位置（像素） */
+  position: { x: number; y: number };
+  /** 端点状态 */
+  state: EndpointState;
+  /** 吸附到的标记点（如果已吸附） */
+  snappedTo?: SnapPoint;
+  /** 加载进度 (0-1)，用于吸附时的圆形加载条 */
+  loadingProgress: number;
+}
+
+/**
+ * 单手的工具交互状态
+ */
+export interface HandToolState {
+  /** 是否还有引导吸附机会 */
+  fallbackChance: boolean;
+  /** 当前控制的端点ID（如果正在控制） */
+  owningEndpoint: 'A' | 'B' | null;
+}
+
+/**
+ * 营造尺工具状态
+ */
+export enum RulerToolState {
+  /** 未激活 */
+  IDLE = 'idle',
+  /** 调整端点位置中（两端未都固定） */
+  POSITIONING = 'positioning',
+  /** 两端点已固定，显示刻度 */
+  READY = 'ready'
+}
