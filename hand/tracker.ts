@@ -7,6 +7,7 @@ import { type HandTrackerConfig, DEFAULT_CONFIG } from './config.js';
 import { parseHandResults } from './utils.js';
 import { HandSmoother } from './smoothing.js';
 import { GestureDetector } from '../gesture/index.js';
+import { GestureStateManager } from './GestureStateManager.js';
 import type { Emitter } from 'mitt';
 import type { Events, HandData } from '../src/core/EventBus.js';
 
@@ -30,6 +31,9 @@ export class HandTracker {
   
   // 手势检测器
   private gestureDetector: GestureDetector;
+  
+  // 手势状态管理器
+  private gestureStateManager: GestureStateManager;
 
   constructor(
     videoElement: HTMLVideoElement,
@@ -42,6 +46,9 @@ export class HandTracker {
     
     // 初始化手势检测器（启用调试模式）
     this.gestureDetector = new GestureDetector({ debug: true });
+    
+    // 初始化手势状态管理器
+    this.gestureStateManager = new GestureStateManager(this.eventBus);
   }
 
   /**
@@ -230,20 +237,14 @@ export class HandTracker {
     const indexUpGestures = gestureStates.filter(g => g.indexUp.isIndexUp);
     const doublePinchGestures = gestureStates.filter(g => g.doublePinch.isDoublePinch);
 
-    // 发布捏合事件
-    if (pinchGestures.length > 0) {
-      this.eventBus.emit('gesture:pinch', {
-        gestures: pinchGestures,
-        timestamp
-      });
-    }
+    // 使用 GestureStateManager 统一管理手势事件
+    // 发送三元事件：start（开始）、持续状态、end（结束）
+    this.gestureStateManager.processGesture('pinch', pinchGestures);
+    this.gestureStateManager.processGesture('fist', fistGestures);
 
-    // 发布握拳事件（总是发送所有手势状态，用于检测松拳边沿）
-    this.eventBus.emit('gesture:fist', {
-      gestures: gestureStates,
-      timestamp
-    });
-
+    // 握拳持续、食指指天、双击捏合仍然使用单独的事件处理
+    // 因为这些是特殊的手势，不适合用 start/end 模式
+    
     // 发布握拳持续事件
     fistHoldGestures.forEach(gesture => {
       this.eventBus.emit('gesture:fist:hold', {
