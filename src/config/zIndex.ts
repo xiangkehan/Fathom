@@ -41,11 +41,14 @@ export const Z_LAYER_TOOL_MEASUREMENT = 45;
 export const Z_LAYER_TOOL_SNAP_INDICATOR = 48;
 
 // =====================================================
-// 虚拟手部层 (50-55)
+// 虚拟手部层 (50-59)
 // =====================================================
 
 /** 研究笔记面板 - 位于吸附提示和虚拟手之间 */
 export const Z_LAYER_PANEL_NOTE = 50;
+
+/** 捏合指示点（拖尾 + 主指示点）- 位于虚拟手之下 */
+export const Z_LAYER_HAND_PINCH_INDICATOR = 52;
 
 /** 3D 虚拟手 - 覆盖在工具层之上 */
 export const Z_LAYER_HAND_VIRTUAL = 55;
@@ -103,6 +106,7 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_TOOL_MEASUREMENT,
     Z_LAYER_TOOL_SNAP_INDICATOR,
     Z_LAYER_PANEL_NOTE,
+    Z_LAYER_HAND_PINCH_INDICATOR,
     Z_LAYER_HAND_VIRTUAL,
     Z_LAYER_UI_VIDEO_PREVIEW,
     Z_LAYER_UI_HINTS,
@@ -141,9 +145,10 @@ export function getZIndexDescription(): string {
    ${Z_LAYER_TOOL_MEASUREMENT}         - 测量工具
    ${Z_LAYER_TOOL_SNAP_INDICATOR}         - 吸附提示
    
- 虚拟手部层 (50-55)
-   ${Z_LAYER_PANEL_NOTE}         - 研究笔记
-   ${Z_LAYER_HAND_VIRTUAL}         - 3D虚拟手
+  虚拟手部层 (50-59)
+    ${Z_LAYER_PANEL_NOTE}         - 研究笔记
+    ${Z_LAYER_HAND_PINCH_INDICATOR}         - 捏合指示点
+    ${Z_LAYER_HAND_VIRTUAL}         - 3D虚拟手
    
  信息展示层 (60-69)
    ${Z_LAYER_UI_VIDEO_PREVIEW}         - 视频预览

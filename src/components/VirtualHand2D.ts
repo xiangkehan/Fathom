@@ -2,6 +2,7 @@ import type { Emitter } from 'mitt';
 import type { Events, HandData } from '../core/EventBus.js';
 import { HAND_CONNECTIONS, HAND_COLORS } from '../../hand/index.js';
 import { Z_LAYER_HAND_VIRTUAL } from '../config/index.js';
+import { PinchIndicator, DEFAULT_PINCH_CONFIG } from './pinch/index.js';
 
 /**
  * VirtualHand2D - 2D 虚拟手渲染组件
@@ -20,6 +21,7 @@ export class VirtualHand2D {
   private ctx: CanvasRenderingContext2D;
   private width: number;
   private height: number;
+  private pinchIndicator: PinchIndicator;
 
   // 绘制配置
   private readonly JOINT_BASE_RADIUS = 8;
@@ -59,6 +61,15 @@ export class VirtualHand2D {
     this.ctx = ctx;
     this.ctx.scale(dpr, dpr);
 
+    // 初始化捏合指示器
+    this.pinchIndicator = new PinchIndicator(
+      this.ctx,
+      this.eventBus,
+      DEFAULT_PINCH_CONFIG,
+      this.width,
+      this.height
+    );
+
     // 订阅手部数据
     this.eventBus.on('hand:landmarks', (data) => {
       this.render(data);
@@ -75,6 +86,7 @@ export class VirtualHand2D {
    */
   private render(data: HandData): void {
     const { landmarks, handedness } = data;
+    const now = Date.now();
 
     // 清空画布
     this.ctx.clearRect(0, 0, this.width, this.height);
@@ -82,11 +94,17 @@ export class VirtualHand2D {
     // 如果没有检测到手，直接返回
     if (!landmarks || landmarks.length === 0) return;
 
+    // 渲染拖尾（在虚拟手之下）
+    this.pinchIndicator.renderTrails(now);
+
     // 绘制每只手
     landmarks.forEach((hand, index) => {
       const isLeft = handedness[index] === 'Left';
       this.drawHand(hand, isLeft);
     });
+
+    // 渲染指示点（在虚拟手之下）
+    this.pinchIndicator.renderPoints(now);
   }
 
   /**
@@ -208,6 +226,7 @@ export class VirtualHand2D {
   dispose(): void {
     this.eventBus.off('hand:landmarks');
     window.removeEventListener('resize', () => this.onResize());
+    this.pinchIndicator.dispose();
     this.container.removeChild(this.canvas);
   }
 }
