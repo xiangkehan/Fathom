@@ -241,9 +241,10 @@ export class HandTracker {
     // 发送三元事件：start（开始）、持续状态、end（结束）
     this.gestureStateManager.processGesture('pinch', pinchGestures);
     this.gestureStateManager.processGesture('fist', fistGestures);
+    this.gestureStateManager.processGesture('indexup', indexUpGestures);
 
-    // 握拳持续、食指指天、双击捏合仍然使用单独的事件处理
-    // 因为这些是特殊的手势，不适合用 start/end 模式
+    // 握拳持续、双击捏合仍然使用单独的事件处理
+    // 因为这些是触发式手势，不适合用 start/end 模式
     
     // 发布握拳持续事件
     fistHoldGestures.forEach(gesture => {
@@ -252,15 +253,6 @@ export class HandTracker {
         isLeft: gesture.isLeft,
         duration: gesture.fistHold.duration,
         position: gesture.fistHold.position
-      });
-    });
-
-    // 发布食指伸出事件
-    indexUpGestures.forEach(gesture => {
-      this.eventBus.emit('gesture:indexup', {
-        handIndex: gesture.handIndex,
-        isLeft: gesture.isLeft,
-        position: gesture.indexUp.indexTip
       });
     });
 

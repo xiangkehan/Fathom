@@ -144,7 +144,10 @@ type Events = {
   'gesture:fist:start': GestureStartData;
   'gesture:fist:end': GestureEndData;
   'gesture:fist:hold': FistHoldData;
-  'gesture:indexup': IndexUpData;
+  // 食指伸出事件（三元模型：start/持续/end）
+  'gesture:indexup': GestureData;
+  'gesture:indexup:start': GestureStartData;
+  'gesture:indexup:end': GestureEndData;
   'gesture:double-pinch': DoublePinchData;
   // 工具测量事件
   'measure:complete': MeasurementData;
