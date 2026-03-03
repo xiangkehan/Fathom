@@ -128,8 +128,6 @@ type Events = {
   'measure:complete': MeasurementData;
   'measure:compass': MeasurementData;
   'measure:photo': MeasurementData;
-  // DEBUG: 调试事件（完成后可删除）
-  'debug:rotateCamera': void;
   // Paper 文献系统事件
   'paper:select': PaperSelectData;
   'paper:open': PaperOpenData;
