@@ -163,9 +163,11 @@ export interface ToolManagerDeps {
   /** 轮盘容器元素 */
   wheelContainer: HTMLElement;
   /** Three.js 场景（用于工具可视化） */
-  scene?: THREE.Scene;
+  scene?: any;
   /** Three.js 相机 */
-  camera?: THREE.Camera;
+  camera?: any;
+  /** 获取营造尺任务数据的回调 */
+  getRulerTaskData?: () => { snapPoints: SnapPoint[]; correctValue: YingzaoValue } | null;
 }
 
 /**
