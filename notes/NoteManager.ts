@@ -11,7 +11,8 @@
  * CLOSED -> READY -> PULLING -> OPEN -> CLOSING -> CLOSED
  */
 
-import { eventBus, type IndexUpData, type HandData, type DoublePinchData } from '../src/core/EventBus.js';
+import { eventBus, type GestureStartData, type HandData, type DoublePinchData } from '../src/core/EventBus.js';
+import type { HandGestureState } from '../gesture/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { NotePullHandle } from './NotePullHandle.js';
@@ -64,13 +65,11 @@ export class NoteManager {
    * 绑定事件监听
    */
   private bindEvents(): void {
-    // 监听食指伸出事件 - 进入READY状态
-    this.eventBus.on('gesture:indexup', (data: IndexUpData) => {
+    // 监听食指伸出开始事件 - 进入READY状态
+    // 使用 gesture:indexup:start 替代 gesture:indexup，语义更清晰
+    this.eventBus.on('gesture:indexup:start', (data: GestureStartData) => {
       if (this.state === NoteState.CLOSED) {
-        this.enterReadyState(data);
-      } else if (this.state === NoteState.READY || this.state === NoteState.PULLING) {
-        // 更新拖拽位置
-        this.updateDragPosition(data);
+        this.enterReadyState(data.hands[0]);
       }
     });
 
@@ -164,11 +163,14 @@ export class NoteManager {
 
   /**
    * 进入READY状态 - 显示PullHandle
+   * 
+   * @param hand 手势状态数据
    */
-  private enterReadyState(data: IndexUpData): void {
+  private enterReadyState(hand: HandGestureState): void {
+    // 从 indexUp 数据中获取食指指尖位置
     // 转换为屏幕坐标（数据已在 tracker 中翻转）
-    const screenX = data.position.x * window.innerWidth;
-    const screenY = data.position.y * window.innerHeight;
+    const screenX = hand.indexUp.indexTip.x * window.innerWidth;
+    const screenY = hand.indexUp.indexTip.y * window.innerHeight;
     
     // 调整位置：在食指指尖左侧显示
     const originX = screenX - 80;
@@ -183,7 +185,7 @@ export class NoteManager {
     
     // 记录状态
     this.state = NoteState.READY;
-    this.activeHandIndex = data.handIndex;
+    this.activeHandIndex = hand.handIndex;
     this.dragStartX = screenX;
     this.dragStartY = screenY;
     
