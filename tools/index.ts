@@ -37,3 +37,5 @@ export { ToolWheel } from './ToolWheel.js';
 export { RulerTool } from './RulerTool.js';
 export { CameraTool } from './CameraTool.js';
 export { CompassTool } from './CompassTool.js';
+export { SketchTool } from './SketchTool.js';
+export { CameraPhotoTool } from './CameraPhotoTool.js';

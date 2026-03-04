@@ -1,0 +1,464 @@
+/**
+ * ResearchNoteManager - 研究笔记管理器
+ * 
+ * 集成研究笔记面板和工具交互
+ * 处理填空选中、工具呼出、答案提交等逻辑
+ */
+
+import type { ResearchPaper, BlankSegment, RulerBlankConfig, SketchBlankConfig, CameraBlankConfig } from '../paper/types.js';
+import { ToolType, BlankState } from '../paper/types.js';
+import { ResearchPaperPanel } from './ResearchPaperPanel.js';
+import type { ToolManager } from '../tools/ToolManager.js';
+import type { Emitter } from 'mitt';
+import type { Events } from '../src/core/EventBus.js';
+import type { NotePanel } from './NotePanel.js';
+
+/**
+ * 研究笔记管理器类
+ */
+export class ResearchNoteManager {
+  private paper: ResearchPaper;
+  private eventBus: Emitter<Events>;
+  private toolManager: ToolManager;
+  private notePanel: NotePanel;
+  
+  private researchPanel: ResearchPaperPanel | null = null;
+  
+  // 当前选中的填空
+  private selectedBlankId: string | null = null;
+  
+  // 数值气泡状态（测量题专用）
+  private valueBubble: {
+    visible: boolean;
+    value: number;
+    unit: string;
+    position: { x: number; y: number };
+    element: HTMLElement | null;
+    isDragging: boolean;
+    blankId: string | null;
+  } = {
+    visible: false,
+    value: 0,
+    unit: '',
+    position: { x: 0, y: 0 },
+    element: null,
+    isDragging: false,
+    blankId: null
+  };
+
+  /**
+   * 构造函数
+   */
+  constructor(
+    paper: ResearchPaper,
+    eventBus: Emitter<Events>,
+    toolManager: ToolManager,
+    notePanel: NotePanel
+  ) {
+    this.paper = paper;
+    this.eventBus = eventBus;
+    this.toolManager = toolManager;
+    this.notePanel = notePanel;
+    
+    this.setupEventListeners();
+    this.createResearchPanel();
+  }
+
+  /**
+   * 设置事件监听
+   */
+  private setupEventListeners(): void {
+    // 监听营造尺测量完成事件
+    this.eventBus.on('tool:ruler:measurement:complete', (data: any) => {
+      this.onRulerMeasurementComplete(data);
+    });
+
+    // 监听捏合事件（用于数值气泡拖动）
+    this.eventBus.on('hand:pinch:start', (data: any) => {
+      this.onPinchStart(data);
+    });
+
+    this.eventBus.on('hand:pinch:end', (data: any) => {
+      this.onPinchEnd(data);
+    });
+
+    this.eventBus.on('hand:pinch:move', (data: any) => {
+      this.onPinchMove(data);
+    });
+  }
+
+  /**
+   * 创建研究笔记面板
+   */
+  private createResearchPanel(): void {
+    this.researchPanel = new ResearchPaperPanel(
+      this.paper,
+      this.eventBus,
+      (blankId: string, toolType: ToolType, config: any) => {
+        this.onBlankSelected(blankId, toolType, config);
+      }
+    );
+
+    // 将研究面板添加到笔记面板的内容区域
+    const contentElement = this.notePanel.getContentElement();
+    if (contentElement) {
+      contentElement.innerHTML = '';
+      contentElement.appendChild(this.researchPanel.getElement());
+    }
+  }
+
+  /**
+   * 填空被选中
+   */
+  private onBlankSelected(blankId: string, toolType: ToolType, config: any): void {
+    this.selectedBlankId = blankId;
+    
+    // 根据工具类型呼出对应工具
+    switch (toolType) {
+      case ToolType.RULER:
+        this.activateRulerTool(blankId, config as RulerBlankConfig);
+        break;
+      case ToolType.SKETCH:
+        this.activateSketchTool(blankId, config as SketchBlankConfig);
+        break;
+      case ToolType.CAMERA:
+        this.activateCameraTool(blankId, config as CameraBlankConfig);
+        break;
+    }
+  }
+
+  /**
+   * 激活营造尺工具
+   */
+  private activateRulerTool(blankId: string, config: RulerBlankConfig): void {
+    // 准备任务数据
+    const taskData = {
+      type: 'measurement',
+      tool: 'ruler',
+      snapPoints: config.points.map((point, index) => ({
+        markerId: `marker-${index}`,
+        x: point.x,
+        y: point.y
+      })),
+      correctValue: config.answer
+    };
+
+    // 呼出营造尺工具
+    this.toolManager.activateToolWithData('ruler', taskData);
+  }
+
+  /**
+   * 激活素描工具
+   */
+  private activateSketchTool(blankId: string, config: SketchBlankConfig): void {
+    // 显示目标图像在主屏幕上
+    this.showSketchTarget(config);
+    
+    // 发送事件通知工具管理器
+    this.eventBus.emit('tool:sketch:activate', {
+      blankId,
+      targetImage: config.targetImage,
+      keyPoints: config.keyPoints
+    });
+  }
+
+  /**
+   * 激活拍照工具
+   */
+  private activateCameraTool(blankId: string, config: CameraBlankConfig): void {
+    // 显示候选图像在主屏幕上
+    this.showCameraCandidates(config);
+    
+    // 发送事件通知工具管理器
+    this.eventBus.emit('tool:camera:activate', {
+      blankId,
+      candidates: config.candidates,
+      correctIndex: config.correctIndex
+    });
+  }
+
+  /**
+   * 营造尺测量完成
+   */
+  private onRulerMeasurementComplete(data: any): void {
+    if (!this.selectedBlankId) return;
+
+    const blankConfig = this.findBlankConfig(this.selectedBlankId);
+    if (!blankConfig || blankConfig.config.tool !== ToolType.RULER) return;
+
+    const rulerConfig = blankConfig.config as RulerBlankConfig;
+    const measuredValue = data.value;
+    const tolerance = rulerConfig.tolerance || 0;
+
+    // 检查答案是否正确
+    const isCorrect = Math.abs(measuredValue - rulerConfig.answer) <= tolerance;
+
+    if (isCorrect) {
+      // 显示数值气泡
+      this.showValueBubble(measuredValue, rulerConfig.unit);
+    } else {
+      // 答案错误，提示重试
+      this.showErrorFeedback('测量结果不准确，请重试');
+    }
+  }
+
+  /**
+   * 显示数值气泡
+   */
+  private showValueBubble(value: number, unit: string): void {
+    // 获取营造尺刻度显示位置
+    const rulerCenter = this.getRulerCenterPosition();
+    
+    this.valueBubble = {
+      visible: true,
+      value,
+      unit,
+      position: {
+        x: rulerCenter.x,
+        y: rulerCenter.y - 50 // 在营造尺上方
+      },
+      element: this.createValueBubbleElement(value, unit),
+      isDragging: false,
+      blankId: this.selectedBlankId
+    };
+  }
+
+  /**
+   * 创建数值气泡元素
+   */
+  private createValueBubbleElement(value: number, unit: string): HTMLElement {
+    const bubble = document.createElement('div');
+    bubble.className = 'value-bubble';
+    bubble.style.cssText = `
+      position: fixed;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #92400e;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      pointer-events: none;
+      z-index: 1000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    `;
+    bubble.textContent = `${value}${unit}`;
+    
+    document.body.appendChild(bubble);
+    return bubble;
+  }
+
+  /**
+   * 获取营造尺中心位置
+   */
+  private getRulerCenterPosition(): { x: number; y: number } {
+    // 这里应该从RulerTool获取实际位置
+    // 暂时返回屏幕中心
+    return {
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2
+    };
+  }
+
+  /**
+   * 捏合开始（数值气泡拖动）
+   */
+  private onPinchStart(data: any): void {
+    if (!this.valueBubble.visible || !this.valueBubble.element) return;
+
+    const { x, y } = data;
+    
+    // 检查是否捏合在数值气泡上
+    const bubbleRect = this.valueBubble.element.getBoundingClientRect();
+    const distance = Math.sqrt(
+      Math.pow(x - bubbleRect.left - bubbleRect.width / 2, 2) +
+      Math.pow(y - bubbleRect.top - bubbleRect.height / 2, 2)
+    );
+
+    if (distance < 50) {
+      this.valueBubble.isDragging = true;
+      this.valueBubble.element.style.cursor = 'grabbing';
+    }
+  }
+
+  /**
+   * 捏合移动（数值气泡拖动）
+   */
+  private onPinchMove(data: any): void {
+    if (!this.valueBubble.isDragging || !this.valueBubble.element) return;
+
+    const { x, y } = data;
+    this.valueBubble.position = { x, y };
+    
+    this.valueBubble.element.style.left = `${x}px`;
+    this.valueBubble.element.style.top = `${y}px`;
+  }
+
+  /**
+   * 捏合结束（数值气泡释放）
+   */
+  private onPinchEnd(data: any): void {
+    if (!this.valueBubble.isDragging) return;
+
+    this.valueBubble.isDragging = false;
+    
+    if (this.valueBubble.element) {
+      this.valueBubble.element.style.cursor = 'default';
+    }
+
+    // 检查是否释放到填空区域
+    const blankElement = this.researchPanel?.getBlankElement(this.selectedBlankId!);
+    if (blankElement) {
+      const blankRect = blankElement.getBoundingClientRect();
+      const { x, y } = this.valueBubble.position;
+
+      if (
+        x >= blankRect.left &&
+        x <= blankRect.right &&
+        y >= blankRect.top &&
+        y <= blankRect.bottom
+      ) {
+        // 释放到填空区域，提交答案
+        this.submitAnswer(this.selectedBlankId!, this.valueBubble.value);
+        this.hideValueBubble();
+      } else {
+        // 未释放到填空区域，气泡弹回
+        this.animateBubbleReturn();
+      }
+    }
+  }
+
+  /**
+   * 数值气泡弹回动画
+   */
+  private animateBubbleReturn(): void {
+    if (!this.valueBubble.element) return;
+
+    const rulerCenter = this.getRulerCenterPosition();
+    const bubble = this.valueBubble.element;
+    
+    bubble.style.transition = 'all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+    bubble.style.left = `${rulerCenter.x}px`;
+    bubble.style.top = `${rulerCenter.y - 50}px`;
+
+    setTimeout(() => {
+      bubble.style.transition = 'transform 0.1s ease';
+    }, 300);
+  }
+
+  /**
+   * 隐藏数值气泡
+   */
+  private hideValueBubble(): void {
+    if (this.valueBubble.element) {
+      this.valueBubble.element.remove();
+    }
+    
+    this.valueBubble = {
+      visible: false,
+      value: 0,
+      unit: '',
+      position: { x: 0, y: 0 },
+      element: null,
+      isDragging: false,
+      blankId: null
+    };
+  }
+
+  /**
+   * 提交答案
+   */
+  private submitAnswer(blankId: string, answer: number | boolean): void {
+    this.researchPanel?.updateBlankAnswer(blankId, answer);
+    
+    // 发送答案提交事件
+    this.eventBus.emit('research:answer:submitted', {
+      blankId,
+      answer
+    });
+  }
+
+  /**
+   * 显示素描目标
+   */
+  private showSketchTarget(config: SketchBlankConfig): void {
+    // 在主屏幕上显示目标图像
+    this.eventBus.emit('overlay:show:image', {
+      image: config.targetImage,
+      keyPoints: config.keyPoints
+    });
+  }
+
+  /**
+   * 显示拍照候选
+   */
+  private showCameraCandidates(config: CameraBlankConfig): void {
+    // 在主屏幕上显示候选图像
+    this.eventBus.emit('overlay:show:candidates', {
+      candidates: config.candidates
+    });
+  }
+
+  /**
+   * 显示错误反馈
+   */
+  private showErrorFeedback(message: string): void {
+    // 创建临时提示
+    const toast = document.createElement('div');
+    toast.className = 'error-toast';
+    toast.style.cssText = `
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.9);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 9999;
+      animation: fadeInOut 2s ease;
+    `;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.remove();
+    }, 2000);
+  }
+
+  /**
+   * 查找填空配置
+   */
+  private findBlankConfig(blankId: string): BlankSegment | null {
+    for (const chapter of this.paper.chapters) {
+      for (const paragraph of chapter.paragraphs) {
+        for (const segment of paragraph.segments) {
+          if (segment.type === 'blank' && (segment as BlankSegment).id === blankId) {
+            return segment as BlankSegment;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 获取研究面板
+   */
+  getResearchPanel(): ResearchPaperPanel | null {
+    return this.researchPanel;
+  }
+
+  /**
+   * 销毁管理器
+   */
+  destroy(): void {
+    this.hideValueBubble();
+    this.researchPanel?.destroy();
+    this.researchPanel = null;
+  }
+}

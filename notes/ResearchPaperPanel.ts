@@ -1,0 +1,619 @@
+/**
+ * ResearchPaperPanel - 研究笔记面板组件
+ * 
+ * 支持段落式内容组织和填空交互
+ * 显示在研究笔记面板的右侧1/3区域
+ */
+
+import type { ResearchPaper, ResearchChapter, Paragraph, BlankSegment, SegmentType } from '../paper/types.js';
+import { BlankState, ToolType } from '../paper/types.js';
+import type { Emitter } from 'mitt';
+import type { Events } from '../src/core/EventBus.js';
+
+/**
+ * 填空选中回调
+ */
+type OnBlankSelect = (blankId: string, toolType: ToolType, config: any) => void;
+
+/**
+ * 研究笔记面板类
+ */
+export class ResearchPaperPanel {
+  private container: HTMLElement | null = null;
+  private chapterTabsElement: HTMLElement | null = null;
+  private contentElement: HTMLElement | null = null;
+  
+  private paper: ResearchPaper;
+  private eventBus: Emitter<Events>;
+  private onBlankSelect: OnBlankSelect;
+  
+  // 当前激活的章节索引
+  private activeChapterIndex: number = 0;
+  
+  // 填空状态映射 (blankId -> BlankState)
+  private blankStates: Map<string, BlankState> = new Map();
+  
+  // 填空答案映射 (blankId -> userAnswer)
+  private blankAnswers: Map<string, number | boolean> = new Map();
+  
+  // 填空DOM元素映射 (blankId -> HTMLElement)
+  private blankElements: Map<string, HTMLElement> = new Map();
+
+  /**
+   * 构造函数
+   */
+  constructor(
+    paper: ResearchPaper,
+    eventBus: Emitter<Events>,
+    onBlankSelect: OnBlankSelect
+  ) {
+    this.paper = paper;
+    this.eventBus = eventBus;
+    this.onBlankSelect = onBlankSelect;
+    
+    this.initializeBlankStates();
+    this.createElements();
+  }
+
+  /**
+   * 初始化填空状态
+   */
+  private initializeBlankStates(): void {
+    this.paper.chapters.forEach(chapter => {
+      chapter.paragraphs.forEach(paragraph => {
+        paragraph.segments.forEach(segment => {
+          if (segment.type === SegmentType.BLANK) {
+            const blankSegment = segment as BlankSegment;
+            this.blankStates.set(blankSegment.id, BlankState.PENDING);
+          }
+        });
+      });
+    });
+  }
+
+  /**
+   * 创建DOM元素
+   */
+  private createElements(): void {
+    // 主容器
+    this.container = document.createElement('div');
+    this.container.className = 'research-paper-panel';
+    this.container.style.cssText = `
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fafaf9;
+      font-family: 'Noto Serif SC', Georgia, serif;
+      line-height: 1.8;
+      color: #292524;
+    `;
+
+    // 章节标签页
+    this.chapterTabsElement = document.createElement('div');
+    this.chapterTabsElement.className = 'chapter-tabs';
+    this.chapterTabsElement.style.cssText = `
+      display: flex;
+      border-bottom: 1px solid #e7e5e4;
+      background: #f5f5f4;
+    `;
+
+    // 创建章节标签
+    this.paper.chapters.forEach((chapter, index) => {
+      const tab = this.createChapterTab(chapter, index);
+      this.chapterTabsElement!.appendChild(tab);
+    });
+
+    // 内容区域
+    this.contentElement = document.createElement('div');
+    this.contentElement.className = 'research-content';
+    this.contentElement.style.cssText = `
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    `;
+
+    // 渲染第一个章节
+    this.renderChapter(0);
+
+    // 组装
+    this.container.appendChild(this.chapterTabsElement);
+    this.container.appendChild(this.contentElement);
+  }
+
+  /**
+   * 创建章节标签
+   */
+  private createChapterTab(chapter: ResearchChapter, index: number): HTMLElement {
+    const isActive = index === this.activeChapterIndex;
+
+    const tab = document.createElement('button');
+    tab.className = `chapter-tab ${isActive ? 'active' : ''}`;
+    tab.style.cssText = `
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: ${isActive ? '#fafaf9' : 'transparent'};
+      border-bottom: ${isActive ? '2px solid #dc2626' : '2px solid transparent'};
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: ${isActive ? '600' : '400'};
+      color: ${isActive ? '#dc2626' : '#78716c'};
+      transition: all 0.2s ease;
+    `;
+    tab.textContent = chapter.title;
+
+    // 点击事件
+    tab.addEventListener('click', () => {
+      this.switchChapter(index);
+    });
+
+    // 悬停效果
+    tab.addEventListener('mouseenter', () => {
+      if (index !== this.activeChapterIndex) {
+        tab.style.background = '#f0f0ef';
+      }
+    });
+
+    tab.addEventListener('mouseleave', () => {
+      if (index !== this.activeChapterIndex) {
+        tab.style.background = 'transparent';
+      }
+    });
+
+    return tab;
+  }
+
+  /**
+   * 切换章节
+   */
+  private switchChapter(index: number): void {
+    if (index === this.activeChapterIndex) return;
+
+    this.activeChapterIndex = index;
+
+    // 更新标签页样式
+    const tabs = this.chapterTabsElement?.querySelectorAll('.chapter-tab');
+    tabs?.forEach((tab, i) => {
+      const isActive = i === index;
+      (tab as HTMLElement).style.background = isActive ? '#fafaf9' : 'transparent';
+      (tab as HTMLElement).style.borderBottom = isActive ? '2px solid #dc2626' : '2px solid transparent';
+      (tab as HTMLElement).style.fontWeight = isActive ? '600' : '400';
+      (tab as HTMLElement).style.color = isActive ? '#dc2626' : '#78716c';
+    });
+
+    // 重新渲染内容
+    this.renderChapter(index);
+  }
+
+  /**
+   * 渲染章节内容
+   */
+  private renderChapter(index: number): void {
+    if (!this.contentElement) return;
+
+    // 清空内容
+    this.contentElement.innerHTML = '';
+    this.blankElements.clear();
+
+    const chapter = this.paper.chapters[index];
+
+    // 渲染每个段落
+    chapter.paragraphs.forEach(paragraph => {
+      const paragraphElement = this.createParagraph(paragraph);
+      this.contentElement!.appendChild(paragraphElement);
+    });
+  }
+
+  /**
+   * 创建段落元素
+   */
+  private createParagraph(paragraph: Paragraph): HTMLElement {
+    const element = document.createElement('div');
+    element.className = 'research-paragraph';
+    element.style.cssText = `
+      margin-bottom: 24px;
+    `;
+
+    // 渲染每个片段
+    paragraph.segments.forEach(segment => {
+      const segmentElement = this.createSegment(segment);
+      if (segmentElement) {
+        element.appendChild(segmentElement);
+      }
+    });
+
+    return element;
+  }
+
+  /**
+   * 创建片段元素
+   */
+  private createSegment(segment: any): HTMLElement | null {
+    switch (segment.type) {
+      case SegmentType.TEXT:
+        return this.createTextSegment(segment);
+      case SegmentType.BLANK:
+        return this.createBlankSegment(segment);
+      case SegmentType.IMAGE:
+        return this.createImageSegment(segment);
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * 创建文本片段
+   */
+  private createTextSegment(segment: any): HTMLElement {
+    const element = document.createElement('span');
+    element.className = 'text-segment';
+    element.style.cssText = `
+      font-size: 16px;
+      line-height: 1.8;
+    `;
+    element.textContent = segment.content;
+    return element;
+  }
+
+  /**
+   * 创建填空片段
+   */
+  private createBlankSegment(segment: BlankSegment): HTMLElement {
+    const blankId = segment.id;
+    const state = this.blankStates.get(blankId) ?? BlankState.PENDING;
+    const isCompleted = state === BlankState.COMPLETED;
+    const toolType = segment.config.tool;
+
+    const container = document.createElement('span');
+    container.className = 'blank-segment';
+    container.dataset.blankId = blankId;
+    container.style.cssText = `
+      display: inline-block;
+      vertical-align: middle;
+      margin: 0 4px;
+    `;
+
+    if (toolType === ToolType.RULER) {
+      // 测量题：下划线样式
+      const isCompleted = state === BlankState.COMPLETED;
+      const userAnswer = this.blankAnswers.get(blankId) as number | undefined;
+      
+      container.style.cssText += `
+        min-width: ${segment.width}px;
+        text-align: center;
+        cursor: ${isCompleted ? 'default' : 'pointer'};
+        padding: 2px 4px;
+        border-radius: 2px;
+        transition: all 0.2s ease;
+      `;
+
+      if (isCompleted && userAnswer !== undefined) {
+        // 已完成：显示实线下划线文字
+        container.style.borderBottom = '2px solid #292524';
+        container.textContent = `${userAnswer}${segment.config.unit}`;
+      } else {
+        // 未完成：显示虚线下划线
+        container.style.borderBottom = '2px dashed #a8a29e';
+        container.style.minHeight = '1.2em';
+        container.innerHTML = '&nbsp;';
+        
+        // 添加悬停/选中效果
+        this.setupBlankInteractions(container, blankId, state);
+      }
+    } else {
+      // 素描题和拍照题：虚线矩形框
+      const width = segment.width;
+      const height = segment.height || 100;
+      
+      container.style.cssText += `
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: ${width}px;
+        height: ${height}px;
+        border: 2px dashed ${isCompleted ? '#22c55e' : '#a8a29e'};
+        border-radius: 8px;
+        background: ${isCompleted ? '#f0fdf4' : '#fafaf9'};
+        cursor: ${isCompleted ? 'default' : 'pointer'};
+        margin: 8px 0;
+        transition: all 0.2s ease;
+      `;
+
+      if (isCompleted) {
+        // 已完成：显示结果图片
+        const img = document.createElement('img');
+        img.src = toolType === ToolType.SKETCH 
+          ? (segment.config as any).resultImage
+          : (segment.config as any).candidates[(segment.config as any).correctIndex];
+        img.style.cssText = `
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          border-radius: 4px;
+        `;
+        container.appendChild(img);
+      } else {
+        // 未完成：显示提示文字
+        const prompt = document.createElement('span');
+        prompt.textContent = segment.config.prompt;
+        prompt.style.cssText = `
+          font-size: 12px;
+          color: #78716c;
+          text-align: center;
+          padding: 8px;
+        `;
+        container.appendChild(prompt);
+        
+        // 添加悬停/选中效果
+        this.setupBlankInteractions(container, blankId, state);
+      }
+    }
+
+    // 保存引用
+    this.blankElements.set(blankId, container);
+
+    return container;
+  }
+
+  /**
+   * 设置填空交互效果
+   */
+  private setupBlankInteractions(element: HTMLElement, blankId: string, state: BlankState): void {
+    // 鼠标悬停
+    element.addEventListener('mouseenter', () => {
+      if (this.blankStates.get(blankId) === BlankState.COMPLETED) return;
+      
+      this.setBlankHoverState(blankId, true);
+    });
+
+    element.addEventListener('mouseleave', () => {
+      if (this.blankStates.get(blankId) === BlankState.COMPLETED) return;
+      
+      this.setBlankHoverState(blankId, false);
+    });
+
+    // 鼠标点击
+    element.addEventListener('click', () => {
+      if (this.blankStates.get(blankId) === BlankState.COMPLETED) return;
+      
+      this.selectBlank(blankId);
+    });
+  }
+
+  /**
+   * 设置填空悬停状态
+   */
+  private setBlankHoverState(blankId: string, isHover: boolean): void {
+    const element = this.blankElements.get(blankId);
+    if (!element) return;
+
+    const currentState = this.blankStates.get(blankId);
+    if (currentState === BlankState.COMPLETED) return;
+
+    if (isHover) {
+      // 悬停：黄色荧光笔高亮加深
+      element.style.background = 'rgba(254, 240, 138, 0.6)';
+      this.blankStates.set(blankId, BlankState.HOVER);
+    } else {
+      // 离开：恢复原状
+      element.style.background = 'transparent';
+      if (currentState === BlankState.HOVER) {
+        this.blankStates.set(blankId, BlankState.PENDING);
+      }
+    }
+  }
+
+  /**
+   * 选中填空
+   */
+  private selectBlank(blankId: string): void {
+    // 重置所有填空的选中状态
+    this.blankStates.forEach((state, id) => {
+      if (state === BlankState.SELECTED) {
+        this.blankStates.set(id, BlankState.PENDING);
+        const element = this.blankElements.get(id);
+        if (element) {
+          element.style.background = 'transparent';
+          element.style.boxShadow = 'none';
+        }
+      }
+    });
+
+    // 设置当前填空为选中状态
+    this.blankStates.set(blankId, BlankState.SELECTED);
+    const element = this.blankElements.get(blankId);
+    if (element) {
+      // 红色荧光笔高亮
+      element.style.background = 'rgba(254, 202, 202, 0.6)'';
+      element.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.3)';
+    }
+
+    // 获取填空配置并触发回调
+    const blankConfig = this.findBlankConfig(blankId);
+    if (blankConfig) {
+      this.onBlankSelect(blankId, blankConfig.config.tool, blankConfig.config);
+      
+      // 发送事件
+      this.eventBus.emit('research:blank:selected', {
+        blankId,
+        toolType: blankConfig.config.tool
+      } as any);
+    }
+  }
+
+  /**
+   * 查找填空配置
+   */
+  private findBlankConfig(blankId: string): BlankSegment | null {
+    for (const chapter of this.paper.chapters) {
+      for (const paragraph of chapter.paragraphs) {
+        for (const segment of paragraph.segments) {
+          if (segment.type === SegmentType.BLANK && (segment as BlankSegment).id === blankId) {
+            return segment as BlankSegment;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 创建图片片段
+   */
+  private createImageSegment(segment: any): HTMLElement {
+    const container = document.createElement('figure');
+    container.className = 'image-segment';
+    container.style.cssText = `
+      margin: 16px 0;
+      text-align: center;
+    `;
+
+    const img = document.createElement('img');
+    img.src = segment.src;
+    img.style.cssText = `
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    `;
+
+    container.appendChild(img);
+
+    // 添加说明文字
+    if (segment.caption) {
+      const caption = document.createElement('figcaption');
+      caption.textContent = segment.caption;
+      caption.style.cssText = `
+        margin-top: 8px;
+        font-size: 13px;
+        color: #78716c;
+        font-style: italic;
+      `;
+      container.appendChild(caption);
+    }
+
+    return container;
+  }
+
+  /**
+   * 更新填空答案
+   */
+  updateBlankAnswer(blankId: string, answer: number | boolean): void {
+    this.blankAnswers.set(blankId, answer);
+    this.blankStates.set(blankId, BlankState.COMPLETED);
+
+    // 重新渲染该填空
+    const blankConfig = this.findBlankConfig(blankId);
+    if (blankConfig) {
+      const element = this.blankElements.get(blankId);
+      if (element) {
+        // 创建新的填空元素替换旧的
+        const newElement = this.createBlankSegment(blankConfig);
+        if (newElement && element.parentNode) {
+          element.parentNode.replaceChild(newElement, element);
+          this.blankElements.set(blankId, newElement);
+        }
+      }
+    }
+
+    // 检查是否需要自动跳转到下一题
+    this.checkAutoAdvance(blankId);
+  }
+
+  /**
+   * 检查是否自动跳转到下一题
+   */
+  private checkAutoAdvance(completedBlankId: string): void {
+    // 找到下一个未完成的填空
+    const allBlankIds: string[] = [];
+    this.paper.chapters.forEach(chapter => {
+      chapter.paragraphs.forEach(paragraph => {
+        paragraph.segments.forEach(segment => {
+          if (segment.type === SegmentType.BLANK) {
+            allBlankIds.push((segment as BlankSegment).id);
+          }
+        });
+      });
+    });
+
+    const currentIndex = allBlankIds.indexOf(completedBlankId);
+    if (currentIndex >= 0 && currentIndex < allBlankIds.length - 1) {
+      const nextBlankId = allBlankIds[currentIndex + 1];
+      const nextState = this.blankStates.get(nextBlankId);
+      
+      if (nextState === BlankState.PENDING || nextState === BlankState.HOVER) {
+        // 短暂延迟后自动选中下一题
+        setTimeout(() => {
+          this.selectBlank(nextBlankId);
+        }, 500);
+      }
+    } else if (currentIndex === allBlankIds.length - 1) {
+      // 所有题目完成
+      this.eventBus.emit('research:all:completed', {
+        paperId: this.paper.id
+      } as any);
+    }
+  }
+
+  /**
+   * 获取面板元素
+   */
+  getElement(): HTMLElement {
+    return this.container!;
+  }
+
+  /**
+   * 获取当前章节
+   */
+  getActiveChapter(): ResearchChapter {
+    return this.paper.chapters[this.activeChapterIndex];
+  }
+
+  /**
+   * 获取填空状态
+   */
+  getBlankState(blankId: string): BlankState | undefined {
+    return this.blankStates.get(blankId);
+  }
+
+  /**
+   * 获取所有填空状态
+   */
+  getAllBlankStates(): Map<string, BlankState> {
+    return new Map(this.blankStates);
+  }
+
+  /**
+   * 获取填空答案
+   */
+  getBlankAnswer(blankId: string): number | boolean | undefined {
+    return this.blankAnswers.get(blankId);
+  }
+
+  /**
+   * 获取研究文献数据
+   */
+  getPaper(): ResearchPaper {
+    return this.paper;
+  }
+
+  /**
+   * 销毁面板
+   */
+  destroy(): void {
+    this.blankElements.clear();
+    this.blankStates.clear();
+    this.blankAnswers.clear();
+
+    if (this.container && this.container.parentNode) {
+      this.container.parentNode.removeChild(this.container);
+    }
+    
+    this.container = null;
+    this.chapterTabsElement = null;
+    this.contentElement = null;
+  }
+}

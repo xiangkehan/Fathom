@@ -2,6 +2,11 @@
  * Paper 文献系统类型定义
  * 
  * "考古修复笔记" - 通过测量文献数据，逐步还原历史色彩
+ * 
+ * 新架构支持研究笔记交互系统：
+ * - 段落式内容组织（segments）
+ * - 三种题目类型：测量题(ruler)、素描题(sketch)、拍照题(camera)
+ * - 填空交互和手势焦点管理
  */
 
 import { Z_LAYER_CONTENT_PAPER_PANEL, Z_LAYER_CONTENT_PAPER_OVERLAY } from '../src/config/index.js';
@@ -23,7 +28,33 @@ export enum PaperState {
 }
 
 /**
- * 任务类型
+ * 填空状态
+ */
+export enum BlankState {
+  /** 未完成 - 显示虚线/虚线框 */
+  PENDING = 'pending',
+  /** 悬停 - 黄色荧光笔高亮加深 */
+  HOVER = 'hover',
+  /** 选中 - 红色荧光笔高亮 */
+  SELECTED = 'selected',
+  /** 已完成 - 显示答案，无高亮 */
+  COMPLETED = 'completed'
+}
+
+/**
+ * 工具类型
+ */
+export enum ToolType {
+  /** 营造尺 - 测量题 */
+  RULER = 'ruler',
+  /** 铅笔 - 素描题 */
+  SKETCH = 'sketch',
+  /** 相机 - 拍照题 */
+  CAMERA = 'camera'
+}
+
+/**
+ * 任务类型（兼容旧版）
  */
 export enum TaskType {
   /** 测量任务 - 使用营造尺/罗盘 */
@@ -33,13 +64,202 @@ export enum TaskType {
 }
 
 /**
- * 测量工具类型
+ * 测量工具类型（兼容旧版）
  */
 export enum MeasurementTool {
   /** 营造尺 - 线性测量 */
   RULER = 'ruler',
   /** 罗盘 - 角度测量 */
   COMPASS = 'compass'
+}
+
+// =====================================================
+// 新研究笔记系统类型定义
+// =====================================================
+
+/**
+ * 段落内容片段类型
+ */
+export enum SegmentType {
+  /** 纯文本 */
+  TEXT = 'text',
+  /** 填空区域 */
+  BLANK = 'blank',
+  /** 图片 */
+  IMAGE = 'image'
+}
+
+/**
+ * 基础段落片段
+ */
+export interface BaseSegment {
+  type: SegmentType;
+}
+
+/**
+ * 文本片段
+ */
+export interface TextSegment extends BaseSegment {
+  type: SegmentType.TEXT;
+  /** 文本内容 */
+  content: string;
+}
+
+/**
+ * 测量题填空配置
+ */
+export interface RulerBlankConfig {
+  /** 工具类型 */
+  tool: ToolType.RULER;
+  /** 正确答案（营造尺总分） */
+  answer: number;
+  /** 单位 */
+  unit: string;
+  /** 测量点坐标（相对图片比例 0-1） */
+  points: [Point, Point];
+  /** 误差容忍度（分） */
+  tolerance?: number;
+}
+
+/**
+ * 素描题填空配置
+ */
+export interface SketchBlankConfig {
+  /** 工具类型 */
+  tool: ToolType.SKETCH;
+  /** 提示文字 */
+  prompt: string;
+  /** 目标图像路径 */
+  targetImage: string;
+  /** 关键点坐标（相对图片比例 0-1） */
+  keyPoints: Point[];
+  /** 预制草图路径（完成后显示） */
+  resultImage: string;
+}
+
+/**
+ * 拍照题填空配置
+ */
+export interface CameraBlankConfig {
+  /** 工具类型 */
+  tool: ToolType.CAMERA;
+  /** 提示文字 */
+  prompt: string;
+  /** 拍摄要求描述 */
+  description: string;
+  /** 候选图片路径列表 */
+  candidates: string[];
+  /** 正确答案索引 */
+  correctIndex: number;
+}
+
+/**
+ * 填空片段
+ */
+export interface BlankSegment extends BaseSegment {
+  type: SegmentType.BLANK;
+  /** 填空ID */
+  id: string;
+  /** 填空宽度（像素） */
+  width: number;
+  /** 填空高度（像素，仅素描和拍照题） */
+  height?: number;
+  /** 题目配置 */
+  config: RulerBlankConfig | SketchBlankConfig | CameraBlankConfig;
+  /** 当前状态 */
+  state?: BlankState;
+  /** 用户答案（测量题为数值，其他为布尔） */
+  userAnswer?: number | boolean;
+}
+
+/**
+ * 图片片段
+ */
+export interface ImageSegment extends BaseSegment {
+  type: SegmentType.IMAGE;
+  /** 图片路径 */
+  src: string;
+  /** 图片说明 */
+  caption?: string;
+  /** 宽度（可选，默认自适应） */
+  width?: number;
+}
+
+/**
+ * 段落内容片段联合类型
+ */
+export type Segment = TextSegment | BlankSegment | ImageSegment;
+
+/**
+ * 段落数据
+ */
+export interface Paragraph {
+  /** 段落ID */
+  id: string;
+  /** 段落内容片段列表 */
+  segments: Segment[];
+}
+
+/**
+ * 新文献数据（研究笔记格式）
+ */
+export interface ResearchPaper {
+  /** 文献ID */
+  id: string;
+  /** 文献标题 */
+  title: string;
+  /** 文献摘要 */
+  abstract?: string;
+  /** 章节列表 */
+  chapters: ResearchChapter[];
+  /** 封面图片（黑白） */
+  coverGrayscale: string;
+  /** 封面图片（彩色） */
+  coverColor: string;
+}
+
+/**
+ * 研究章节
+ */
+export interface ResearchChapter {
+  /** 章节ID */
+  id: string;
+  /** 章节标题 */
+  title: string;
+  /** 排序顺序 */
+  order: number;
+  /** 段落列表 */
+  paragraphs: Paragraph[];
+}
+
+/**
+ * 焦点状态
+ */
+export interface FocusState {
+  /** 当前聚焦的填空ID */
+  blankId: string | null;
+  /** 光标位置（屏幕坐标） */
+  cursorPosition: Point | null;
+  /** 是否正在捏合 */
+  isPinching: boolean;
+}
+
+/**
+ * 数值气泡状态（测量题专用）
+ */
+export interface ValueBubbleState {
+  /** 是否可见 */
+  visible: boolean;
+  /** 数值 */
+  value: number;
+  /** 单位 */
+  unit: string;
+  /** 屏幕位置 */
+  position: Point;
+  /** 是否被拖动中 */
+  isDragging: boolean;
+  /** 关联的填空ID */
+  blankId: string;
 }
 
 /**

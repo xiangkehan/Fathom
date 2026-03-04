@@ -4,12 +4,12 @@ import { VirtualHand2D } from './components/VirtualHand2D.js';
 import { VideoPreview } from './components/VideoPreview.js';
 import { GestureStatus } from './components/GestureStatus.js';
 import { SceneManager } from './components/SceneManager.js';
-import { ToolManager } from '../tools/ToolManager.js';
-import { NoteManager } from '../notes/index.js';
+import { ToolManager, SketchTool, CameraPhotoTool } from '../tools/index.js';
+import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
 import { PaperManager } from '../paper/PaperManager.js';
 import { PaperPanel } from '../paper/PaperPanel.js';
-import type { PapersData, Chapter } from '../paper/types.js';
+import type { PapersData, Chapter, ResearchPaper } from '../paper/types.js';
 
 /**
  * 主程序入口
@@ -27,6 +27,12 @@ class App {
   private paperManager: PaperManager | null = null;
   private stream: MediaStream | null = null;
   private papersData: PapersData | null = null;
+  
+  // 新研究笔记系统
+  private researchNoteManager: ResearchNoteManager | null = null;
+  private sketchTool: SketchTool | null = null;
+  private cameraPhotoTool: CameraPhotoTool | null = null;
+  private researchPaper: ResearchPaper | null = null;
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
@@ -157,48 +163,121 @@ class App {
         throw new Error(`加载papers.json失败: ${response.status}`);
       }
       
-      this.papersData = await response.json() as PapersData;
-      console.log('[App] 文献数据加载成功:', this.papersData.chapters.length, '个章节');
-
-      // 创建PaperManager
-      this.paperManager = new PaperManager({
-        eventBus,
-        chapters: this.papersData.chapters
-      });
-
-      // 创建PaperPanel并集成到NotePanel
-      const paperPanel = new PaperPanel(
-        this.papersData.chapters,
-        (paperId, chapterId) => {
-          console.log('[App] 选择文献:', paperId, chapterId);
-          // 调用 PaperManager 处理文献选择
-          this.paperManager?.selectPaper(paperId, chapterId);
-        },
-        eventBus
-      );
-
-      // 将PaperPanel设置到NotePanel
-      if (this.noteManager) {
-        const notePanel = this.noteManager.getNotePanel();
-        if (notePanel && notePanel.setPaperPanel) {
-          notePanel.setPaperPanel(paperPanel);
-          console.log('[App] PaperPanel已成功设置到NotePanel');
-          console.log('[App] PaperPanel章节数:', this.papersData.chapters[0]?.papers?.length || 0);
-        } else {
-          console.warn('[App] 无法设置PaperPanel:', { notePanel: !!notePanel });
-        }
+      const data = await response.json();
+      
+      // 检查是否有新的研究笔记格式
+      if (data.researchPapers && data.researchPapers.length > 0) {
+        // 使用新的研究笔记系统
+        await this.initResearchNoteSystem(data.researchPapers[0]);
       } else {
-        console.warn('[App] noteManager未初始化');
+        // 使用旧的文献系统（向后兼容）
+        await this.initLegacyPaperSystem(data as PapersData);
       }
-
-      // 保存PaperPanel引用
-      (this.paperManager as any).paperPanel = paperPanel;
 
       console.log('[App] 文献系统初始化完成');
     } catch (error) {
       console.error('[App] 初始化文献系统失败:', error);
       // 文献系统初始化失败不应阻止主应用运行
     }
+  }
+
+  /**
+   * 初始化新的研究笔记系统
+   */
+  private async initResearchNoteSystem(researchPaper: ResearchPaper): Promise<void> {
+    console.log('[App] 初始化新的研究笔记系统:', researchPaper.title);
+    
+    this.researchPaper = researchPaper;
+    
+    // 初始化素描工具
+    this.sketchTool = new SketchTool(eventBus);
+    
+    // 初始化拍照工具
+    this.cameraPhotoTool = new CameraPhotoTool(eventBus);
+    
+    // 初始化研究笔记管理器
+    if (this.noteManager && this.toolManager) {
+      this.researchNoteManager = new ResearchNoteManager(
+        researchPaper,
+        eventBus,
+        this.toolManager,
+        this.noteManager.getNotePanel()
+      );
+      
+      console.log('[App] 研究笔记管理器初始化完成');
+    }
+    
+    // 监听研究笔记完成事件
+    eventBus.on('research:all:completed', () => {
+      console.log('[App] 研究笔记全部完成');
+      this.showResearchCompleteFeedback();
+    });
+  }
+
+  /**
+   * 显示研究完成反馈
+   */
+  private showResearchCompleteFeedback(): void {
+    // 创建完成提示
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      padding: 20px 40px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 8px 32px rgba(34, 197, 94, 0.4);
+      animation: fadeInOut 3s ease;
+    `;
+    toast.textContent = '研究完成！';
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  }
+
+  /**
+   * 初始化旧版文献系统（向后兼容）
+   */
+  private async initLegacyPaperSystem(papersData: PapersData): Promise<void> {
+    console.log('[App] 初始化旧版文献系统:', papersData.chapters.length, '个章节');
+    
+    this.papersData = papersData;
+
+    // 创建PaperManager
+    this.paperManager = new PaperManager({
+      eventBus,
+      chapters: this.papersData.chapters
+    });
+
+    // 创建PaperPanel并集成到NotePanel
+    const paperPanel = new PaperPanel(
+      this.papersData.chapters,
+      (paperId, chapterId) => {
+        console.log('[App] 选择文献:', paperId, chapterId);
+        this.paperManager?.selectPaper(paperId, chapterId);
+      },
+      eventBus
+    );
+
+    // 将PaperPanel设置到NotePanel
+    if (this.noteManager) {
+      const notePanel = this.noteManager.getNotePanel();
+      if (notePanel && notePanel.setPaperPanel) {
+        notePanel.setPaperPanel(paperPanel);
+      }
+    }
+
+    // 保存PaperPanel引用
+    (this.paperManager as any).paperPanel = paperPanel;
   }
 
 }

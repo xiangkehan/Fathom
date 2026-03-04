@@ -7,6 +7,7 @@
 export { NoteManager } from './NoteManager.js';
 export { NotePullHandle } from './NotePullHandle.js';
 export { NotePanel } from './NotePanel.js';
+export { ResearchPaperPanel } from './ResearchPaperPanel.js';
 export { CloseHint, DEFAULT_CLOSE_HINT_CONFIG } from './CloseHint.js';
 
 export {
