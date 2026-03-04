@@ -350,9 +350,11 @@ export class SketchTool {
     this.state = SketchState.COMPLETED;
     
     // 发送完成事件
-    this.eventBus.emit('tool:sketch:completed', {
-      blankId: this.blankId
-    });
+    if (this.blankId) {
+      this.eventBus.emit('tool:sketch:completed', {
+        blankId: this.blankId
+      });
+    }
 
     // 显示完成动画
     this.showCompleteAnimation();

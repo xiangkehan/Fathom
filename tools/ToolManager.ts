@@ -486,7 +486,37 @@ export class ToolManager {
     }
   }
 
-/**
+  /**
+   * 使用数据激活工具（供研究笔记系统调用）
+   */
+  activateToolWithData(toolType: ToolType, taskData: any): void {
+    this.activeTool = toolType;
+    this.setState(ToolState.TOOL_ACTIVE);
+
+    // 记录工具激活时间（用于防抖）
+    this.toolActivateTime = Date.now();
+
+    // 关闭轮盘
+    this.closeWheel();
+
+    // 激活具体工具
+    const tool = this.tools.get(toolType);
+    if (tool) {
+      this.currentTool = tool;
+      tool.activate();
+
+      // 营造尺工具：设置吸附点和正确答案
+      if (toolType === ToolType.RULER) {
+        (tool as RulerTool).setSnapPoints(taskData.snapPoints);
+        (tool as RulerTool).setCorrectValue(taskData.correctValue);
+        console.log('[ToolManager] 营造尺任务数据已设置（通过数据激活）');
+      }
+
+      console.log(`[ToolManager] 工具通过数据激活: ${toolType}`);
+    }
+  }
+
+  /**
    * 关闭工具
    */
   private deactivateTool(): void {

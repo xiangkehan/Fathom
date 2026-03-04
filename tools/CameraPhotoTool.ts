@@ -462,10 +462,12 @@ export class CameraPhotoTool {
     this.state = PhotoState.COMPLETED;
     
     // 发送完成事件
-    this.eventBus.emit('tool:camera:completed', {
-      blankId: this.blankId,
-      selectedIndex
-    });
+    if (this.blankId) {
+      this.eventBus.emit('tool:camera:completed', {
+        blankId: this.blankId,
+        selectedIndex
+      });
+    }
 
     // 延迟后关闭工具
     setTimeout(() => {

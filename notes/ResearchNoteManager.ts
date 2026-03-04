@@ -6,7 +6,8 @@
  */
 
 import type { ResearchPaper, BlankSegment, RulerBlankConfig, SketchBlankConfig, CameraBlankConfig } from '../paper/types.js';
-import { ToolType, BlankState } from '../paper/types.js';
+import { BlankState, ToolType } from '../paper/types.js';
+import { ToolType as ToolManagerToolType } from '../tools/types.js';
 import { ResearchPaperPanel } from './ResearchPaperPanel.js';
 import type { ToolManager } from '../tools/ToolManager.js';
 import type { Emitter } from 'mitt';
@@ -144,7 +145,7 @@ export class ResearchNoteManager {
     };
 
     // 呼出营造尺工具
-    this.toolManager.activateToolWithData('ruler', taskData);
+    this.toolManager.activateToolWithData(ToolManagerToolType.RULER, taskData);
   }
 
   /**

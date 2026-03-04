@@ -5,9 +5,8 @@
  */
 
 // 类型导出
-export {
-  ToolType,
-  ToolState,
+export { ToolType, ToolState } from './types.js';
+export type {
   Tool,
   ToolConfig,
   ToolWheelConfig,

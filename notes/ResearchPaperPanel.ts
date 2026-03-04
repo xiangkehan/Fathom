@@ -5,8 +5,8 @@
  * 显示在研究笔记面板的右侧1/3区域
  */
 
-import type { ResearchPaper, ResearchChapter, Paragraph, BlankSegment, SegmentType } from '../paper/types.js';
-import { BlankState, ToolType } from '../paper/types.js';
+import type { ResearchPaper, ResearchChapter, Paragraph, BlankSegment } from '../paper/types.js';
+import { SegmentType, BlankState, ToolType } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 
@@ -427,7 +427,7 @@ export class ResearchPaperPanel {
     const element = this.blankElements.get(blankId);
     if (element) {
       // 红色荧光笔高亮
-      element.style.background = 'rgba(254, 202, 202, 0.6)'';
+      element.style.background = 'rgba(254, 202, 202, 0.6)';
       element.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.3)';
     }
 

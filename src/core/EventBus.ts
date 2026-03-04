@@ -130,6 +130,47 @@ type GestureEndData = {
   timestamp: number;
 };
 
+type PinchData = {
+  x: number;
+  y: number;
+  handIndex?: number;
+  isLeft?: boolean;
+};
+
+type ResearchAnswerData = {
+  blankId: string;
+  answer: number | boolean;
+};
+
+type SketchActivateData = {
+  blankId: string;
+  targetImage: string;
+  keyPoints: { x: number; y: number }[];
+};
+
+type CameraActivateData = {
+  blankId: string;
+  candidates: string[];
+  correctIndex: number;
+};
+
+type OverlayImageData = {
+  image: string;
+  keyPoints?: { x: number; y: number }[];
+};
+
+type OverlayCandidatesData = {
+  candidates: string[];
+};
+
+type ResearchCompleteData = {
+  paperId: string;
+};
+
+type BlankSelectData = {
+  blankId: string;
+};
+
 type Events = {
   'hand:landmarks': HandData;
   'hand:start': void;
@@ -149,10 +190,15 @@ type Events = {
   'gesture:indexup:start': GestureStartData;
   'gesture:indexup:end': GestureEndData;
   'gesture:double-pinch': DoublePinchData;
+  // 手部捏合事件
+  'hand:pinch:start': PinchData;
+  'hand:pinch:end': PinchData;
+  'hand:pinch:move': PinchData;
   // 工具测量事件
   'measure:complete': MeasurementData;
   'measure:compass': MeasurementData;
   'measure:photo': MeasurementData;
+  'tool:ruler:measurement:complete': MeasurementData;
   // Paper 文献系统事件
   'paper:select': PaperSelectData;
   'paper:open': PaperOpenData;
@@ -162,13 +208,40 @@ type Events = {
   'paper:complete': PaperCompleteData;
   'paper:marker:snap': PaperMarkerSnapData;
   'paper:chapter:unlocked': PaperChapterUnlockedData;
+  // 研究笔记系统事件
+  'tool:sketch:activate': SketchActivateData;
+  'tool:sketch:completed': { blankId: string };
+  'tool:camera:activate': CameraActivateData;
+  'tool:camera:completed': { blankId: string; selectedIndex: number };
+  'overlay:show:image': OverlayImageData;
+  'overlay:show:candidates': OverlayCandidatesData;
+  'research:blank:selected': BlankSelectData;
+  'research:answer:submitted': ResearchAnswerData;
+  'research:all:completed': ResearchCompleteData;
 };
 
 // 创建并导出事件总线实例
 export const eventBus = mitt<Events>();
 
 // 重新导出类型
-export type { HandLandmarks, HandData, GestureData, FistHoldData, IndexUpData, DoublePinchData, GestureStartData, GestureEndData, Events };
+export type { 
+  HandLandmarks, 
+  HandData, 
+  GestureData, 
+  FistHoldData, 
+  IndexUpData, 
+  DoublePinchData, 
+  GestureStartData, 
+  GestureEndData, 
+  PinchData,
+  ResearchAnswerData,
+  SketchActivateData,
+  CameraActivateData,
+  OverlayImageData,
+  OverlayCandidatesData,
+  ResearchCompleteData,
+  Events 
+};
 
 // 文献系统事件类型导出
 export type {
