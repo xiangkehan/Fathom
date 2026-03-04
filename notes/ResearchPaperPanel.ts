@@ -580,6 +580,13 @@ export class ResearchPaperPanel {
   }
 
   /**
+   * 获取填空元素
+   */
+  getBlankElement(blankId: string): HTMLElement | null {
+    return this.blankElements.get(blankId) || null;
+  }
+
+  /**
    * 获取所有填空状态
    */
   getAllBlankStates(): Map<string, BlankState> {
