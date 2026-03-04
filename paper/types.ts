@@ -177,12 +177,16 @@ export interface BlankSegment extends BaseSegment {
  */
 export interface ImageSegment extends BaseSegment {
   type: SegmentType.IMAGE;
-  /** 图片路径 */
+  /** 彩色图片路径 */
   src: string;
+  /** 黑白图片路径 */
+  grayscaleSrc?: string;
   /** 图片说明 */
   caption?: string;
   /** 宽度（可选，默认自适应） */
   width?: number;
+  /** 关联的填空ID列表（完成这些填空后图片恢复彩色） */
+  relatedBlanks?: string[];
 }
 
 /**

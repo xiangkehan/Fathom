@@ -38,6 +38,15 @@ export class ResearchPaperPanel {
   
   // 填空DOM元素映射 (blankId -> HTMLElement)
   private blankElements: Map<string, HTMLElement> = new Map();
+  
+  // 图片DOM元素映射 (图片容器 -> { img, grayscaleSrc, colorSrc, relatedBlanks })
+  private imageElements: Map<HTMLElement, {
+    img: HTMLImageElement;
+    grayscaleSrc?: string;
+    colorSrc: string;
+    relatedBlanks?: string[];
+    isRepaired: boolean;
+  }> = new Map();
 
   /**
    * 构造函数
@@ -462,6 +471,7 @@ export class ResearchPaperPanel {
 
   /**
    * 创建图片片段
+   * 支持黑白->彩色修复机制
    */
   private createImageSegment(segment: any): HTMLElement {
     const container = document.createElement('figure');
@@ -469,18 +479,74 @@ export class ResearchPaperPanel {
     container.style.cssText = `
       margin: 16px 0;
       text-align: center;
+      position: relative;
     `;
 
-    const img = document.createElement('img');
-    img.src = segment.src;
-    img.style.cssText = `
+    // 创建图片容器（用于叠层效果）
+    const imgContainer = document.createElement('div');
+    imgContainer.style.cssText = `
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    `;
+
+    // 创建彩色图片（底层）
+    const colorImg = document.createElement('img');
+    colorImg.src = segment.src;
+    colorImg.style.cssText = `
       max-width: 100%;
       height: auto;
       border-radius: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: block;
     `;
 
-    container.appendChild(img);
+    // 创建黑白图片（顶层，初始显示）
+    const grayscaleImg = document.createElement('img');
+    grayscaleImg.src = segment.grayscaleSrc || segment.src;
+    grayscaleImg.style.cssText = `
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: absolute;
+      top: 0;
+      left: 0;
+      filter: grayscale(100%) contrast(0.9);
+      transition: opacity 0.8s ease, filter 0.8s ease;
+      display: block;
+    `;
+
+    imgContainer.appendChild(colorImg);
+    imgContainer.appendChild(grayscaleImg);
+    container.appendChild(imgContainer);
+
+    // 添加修复完成标记（初始隐藏）
+    const checkmark = document.createElement('div');
+    checkmark.className = 'image-repair-checkmark';
+    checkmark.style.cssText = `
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 2px 8px rgba(34, 197, 94, 0.4);
+      z-index: 10;
+    `;
+    checkmark.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+    imgContainer.appendChild(checkmark);
 
     // 添加说明文字
     if (segment.caption) {
@@ -495,7 +561,81 @@ export class ResearchPaperPanel {
       container.appendChild(caption);
     }
 
+    // 存储图片元素信息
+    const hasGrayscale = !!segment.grayscaleSrc;
+    this.imageElements.set(container, {
+      img: grayscaleImg,
+      grayscaleSrc: segment.grayscaleSrc,
+      colorSrc: segment.src,
+      relatedBlanks: segment.relatedBlanks,
+      isRepaired: !hasGrayscale // 如果没有黑白图，默认为已修复
+    });
+
+    // 检查图片是否应该已修复（关联填空已完成）
+    if (hasGrayscale && segment.relatedBlanks) {
+      const allCompleted = segment.relatedBlanks.every((blankId: string) => {
+        return this.blankStates.get(blankId) === BlankState.COMPLETED;
+      });
+      if (allCompleted) {
+        this.repairImage(container);
+      }
+    }
+
     return container;
+  }
+
+  /**
+   * 修复图片（黑白变彩色）
+   */
+  private repairImage(container: HTMLElement): void {
+    const imageData = this.imageElements.get(container);
+    if (!imageData || imageData.isRepaired) return;
+
+    imageData.isRepaired = true;
+
+    // 淡出黑白图，显示彩色图
+    imageData.img.style.opacity = '0';
+    imageData.img.style.filter = 'grayscale(0%) contrast(1)';
+
+    // 显示绿色勾选标记
+    const checkmark = container.querySelector('.image-repair-checkmark') as HTMLElement;
+    if (checkmark) {
+      setTimeout(() => {
+        checkmark.style.opacity = '1';
+        checkmark.style.transform = 'scale(1)';
+      }, 400);
+    }
+
+    // 更新说明文字
+    const caption = container.querySelector('figcaption');
+    if (caption) {
+      const originalText = caption.textContent || '';
+      if (!originalText.includes('（已修复）')) {
+        caption.textContent = originalText + '（已修复）';
+        caption.style.color = '#16a34a';
+      }
+    }
+
+    console.log('[ResearchPaperPanel] 图片已修复:', imageData.colorSrc);
+  }
+
+  /**
+   * 检查图片是否需要修复
+   */
+  private checkImageRepairs(completedBlankId: string): void {
+    this.imageElements.forEach((imageData, container) => {
+      if (imageData.isRepaired) return;
+      if (!imageData.relatedBlanks || imageData.relatedBlanks.length === 0) return;
+
+      // 检查关联的填空是否全部完成
+      const allCompleted = imageData.relatedBlanks.every(blankId => {
+        return this.blankStates.get(blankId) === BlankState.COMPLETED;
+      });
+
+      if (allCompleted) {
+        this.repairImage(container);
+      }
+    });
   }
 
   /**
@@ -521,6 +661,9 @@ export class ResearchPaperPanel {
 
     // 检查是否需要自动跳转到下一题
     this.checkAutoAdvance(blankId);
+
+    // 检查是否有图片需要修复（关联的填空已完成）
+    this.checkImageRepairs(blankId);
   }
 
   /**
@@ -614,6 +757,7 @@ export class ResearchPaperPanel {
     this.blankElements.clear();
     this.blankStates.clear();
     this.blankAnswers.clear();
+    this.imageElements.clear();
 
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);

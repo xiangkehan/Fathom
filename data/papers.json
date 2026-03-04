@@ -46,7 +46,9 @@
                 {
                   "type": "image",
                   "src": "assets/papers/zhaozhou-bridge/side-color.png",
-                  "caption": "赵州桥侧面全景"
+                  "grayscaleSrc": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
+                  "caption": "赵州桥侧面全景",
+                  "relatedBlanks": ["blank-1-1"]
                 }
               ]
             },
@@ -84,7 +86,9 @@
                 {
                   "type": "image",
                   "src": "assets/papers/zhaozhou-bridge/arch-color.png",
-                  "caption": "安济桥北端两小券"
+                  "grayscaleSrc": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",
+                  "caption": "安济桥北端两小券",
+                  "relatedBlanks": ["blank-1-2"]
                 }
               ]
             },
@@ -170,7 +174,9 @@
                 {
                   "type": "image",
                   "src": "assets/papers/zhaozhou-bridge/gatehouse-color.png",
-                  "caption": "赵州桥门楼"
+                  "grayscaleSrc": "assets/papers/zhaozhou-bridge/gatehouse-bw.jpeg",
+                  "caption": "赵州桥门楼",
+                  "relatedBlanks": ["blank-2-1"]
                 }
               ]
             }
