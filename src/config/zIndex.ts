@@ -47,8 +47,8 @@ export const Z_LAYER_TOOL_SNAP_INDICATOR = 48;
 // 虚拟手部层 (50-59)
 // =====================================================
 
-/** 研究笔记面板 - 位于吸附提示和虚拟手之间 */
-export const Z_LAYER_PANEL_NOTE = 50;
+/** 研究笔记面板 - 位于工具层，在虚拟手下方 */
+export const Z_LAYER_PANEL_NOTE = 40;
 
 /** 捏合指示点（拖尾 + 主指示点）- 位于虚拟手之下 */
 export const Z_LAYER_HAND_PINCH_INDICATOR = 52;
@@ -79,6 +79,9 @@ export const Z_LAYER_PANEL_PHOTO_OPTIONS = 85;
 // =====================================================
 // 控制层 (90-100)
 // =====================================================
+
+/** 提示气泡（数值提示等） */
+export const Z_LAYER_UI_TOOLTIP = 90;
 
 /** 控制按钮 */
 export const Z_LAYER_CONTROL_BUTTONS = 100;
@@ -116,6 +119,7 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_UI_HINTS,
     Z_LAYER_PANEL_CLOSE_ZONE,
     Z_LAYER_PANEL_PHOTO_OPTIONS,
+    Z_LAYER_UI_TOOLTIP,
     Z_LAYER_CONTROL_BUTTONS,
     Z_LAYER_CONTROL_TOOL_UI,
     Z_LAYER_EFFECT_FLASH,
@@ -162,10 +166,11 @@ export function getZIndexDescription(): string {
    ${Z_LAYER_PANEL_CLOSE_ZONE}         - 关闭区
    ${Z_LAYER_PANEL_PHOTO_OPTIONS}         - 拍照选项
    
- 控制层 (90-100)
-   ${Z_LAYER_CONTROL_BUTTONS}        - 控制按钮
-   
- 特效层 (9999)
+  控制层 (90-100)
+    ${Z_LAYER_UI_TOOLTIP}         - 提示气泡
+    ${Z_LAYER_CONTROL_BUTTONS}        - 控制按钮
+    
+  特效层 (9999)
    ${Z_LAYER_EFFECT_FLASH}       - 闪光效果
  ─────────────────────────────
   `;
