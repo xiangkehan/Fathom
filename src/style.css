@@ -20,31 +20,31 @@ html, body {
   height: 100%;
 }
 
-/* 建筑场景层 - z-index: 0 */
+/* 建筑场景层 - 使用CSS变量 --z-base-scene */
 #scene-container {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: var(--z-base-scene, 0);
   overflow: hidden;
   background-color: #1a1a2e;
 }
 
-/* 工具轮盘层 - z-index: 5 */
+/* 工具轮盘层 - 使用CSS变量 --z-tool-wheel */
 #tool-wheel-container {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 5;
+  z-index: var(--z-tool-wheel, 30);
   pointer-events: none; /* 允许点击穿透到下层 */
 }
 
 /* 3D 虚拟手容器 - 全屏显示
- * z-index: Z_LAYER_HAND_VIRTUAL (50) - see src/config/zIndex.ts
+ * 使用CSS变量 --z-hand-virtual
  */
 #virtual-hand-container {
   position: absolute;
@@ -52,7 +52,7 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 50;
+  z-index: var(--z-hand-virtual, 55);
   pointer-events: none;
 }
 
@@ -61,7 +61,7 @@ html, body {
 }
 
 /* 视频预览容器 - 右下角
- * z-index: Z_LAYER_UI_VIDEO_PREVIEW (60) - see src/config/zIndex.ts
+ * 使用CSS变量 --z-ui-video-preview
  */
 #video-preview {
   position: fixed;
@@ -73,7 +73,7 @@ html, body {
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.3);
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 60;
+  z-index: var(--z-ui-video-preview, 60);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -84,13 +84,14 @@ html, body {
   transform: scaleX(-1); /* 镜像显示 */
 }
 
-/* 控制面板 - 左上角 */
+/* 控制面板 - 左上角
+ * 使用CSS变量 --z-control-buttons
+ */
 #controls {
   position: fixed;
   top: 20px;
   left: 20px;
-  /* z-index: Z_LAYER_CONTROL_BUTTONS (100) - see src/config/zIndex.ts */
-  z-index: 100;
+  z-index: var(--z-control-buttons, 100);
   display: flex;
   gap: 10px;
 }
@@ -128,13 +129,13 @@ html, body {
 }
 
 /* 标题
- * z-index: Z_LAYER_UI_HINTS (70) - see src/config/zIndex.ts
+ * 使用CSS变量 --z-ui-hints
  */
 #title {
   position: fixed;
   top: 20px;
   right: 20px;
-  z-index: 70;
+  z-index: var(--z-ui-hints, 70);
   color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
   font-weight: 300;
@@ -142,13 +143,13 @@ html, body {
 }
 
 /* 手势状态面板
- * z-index: Z_LAYER_UI_HINTS (70) - see src/config/zIndex.ts
+ * 使用CSS变量 --z-ui-hints
  */
 #gesture-status {
   position: fixed;
   bottom: 140px; /* 在说明文字上方，增加间距避免重叠 */
   left: 20px;
-  z-index: 70;
+  z-index: var(--z-ui-hints, 70);
   max-width: 300px;
   background-color: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
@@ -208,13 +209,13 @@ html, body {
 }
 
 /* 说明文字
- * z-index: Z_LAYER_UI_HINTS (70) - see src/config/zIndex.ts
+ * 使用CSS变量 --z-ui-hints
  */
 #instructions {
   position: fixed;
   bottom: 20px;
   left: 20px;
-  z-index: 70;
+  z-index: var(--z-ui-hints, 70);
   color: rgba(255, 255, 255, 0.5);
   font-size: 12px;
   max-width: 300px;
