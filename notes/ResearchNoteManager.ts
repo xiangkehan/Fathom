@@ -145,8 +145,7 @@ export class ResearchNoteManager {
         totalFen: config.answer
       });
     } else {
-      // 回退到基础版本
-      this.toolManager.activateTool(ToolManagerToolType.RULER);
+      console.error('[ResearchNoteManager] 营造尺工具不可用');
     }
   }
 

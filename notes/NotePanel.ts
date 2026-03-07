@@ -9,7 +9,6 @@
 
 import type { NotePanelConfig } from './types.js';
 import { DEFAULT_NOTE_PANEL_CONFIG } from './types.js';
-import type { PaperPanel } from '../paper/PaperPanel.js';
 
 export class NotePanel {
   private container: HTMLElement | null = null;
@@ -18,9 +17,6 @@ export class NotePanel {
   
   private config: NotePanelConfig;
   private isVisible = false;
-  
-  // 文献面板引用
-  private paperPanel: PaperPanel | null = null;
 
   constructor(config: Partial<NotePanelConfig> = {}) {
     this.config = { ...DEFAULT_NOTE_PANEL_CONFIG, ...config };
@@ -190,25 +186,12 @@ export class NotePanel {
     return this.isVisible;
   }
 
-  /**
-   * 设置文献面板
-   */
-  setPaperPanel(paperPanel: PaperPanel): void {
-    this.paperPanel = paperPanel;
-    
-    // 将PaperPanel添加到内容区域
-    if (this.contentElement) {
-      this.contentElement.innerHTML = '';
-      this.contentElement.appendChild(paperPanel.getElement());
-    }
-  }
-
-  /**
-   * 获取内容元素（用于外部添加内容）
-   */
-  getContentElement(): HTMLElement | null {
-    return this.contentElement;
-  }
+   /**
+    * 获取内容元素（用于外部添加内容）
+    */
+   getContentElement(): HTMLElement | null {
+     return this.contentElement;
+   }
 
   /**
    * 获取面板元素
@@ -227,6 +210,5 @@ export class NotePanel {
     this.container = null;
     this.panelElement = null;
     this.contentElement = null;
-    this.paperPanel = null;
   }
 }

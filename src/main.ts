@@ -7,9 +7,7 @@ import { SceneManager } from './components/SceneManager.js';
 import { ToolManager, SketchTool, CameraPhotoTool } from '../tools/index.js';
 import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
-import { PaperManager } from '../paper/PaperManager.js';
-import { PaperPanel } from '../paper/PaperPanel.js';
-import type { PapersData, Chapter, ResearchPaper } from '../paper/types.js';
+import type { ResearchPaper } from '../paper/types.js';
 // z-index 配置
 import {
   Z_LAYER_BASE_SCENE,
@@ -89,11 +87,9 @@ class App {
   private sceneManager: SceneManager | null = null;
   private toolManager: ToolManager | null = null;
   private noteManager: NoteManager | null = null;
-  private paperManager: PaperManager | null = null;
   private stream: MediaStream | null = null;
-  private papersData: PapersData | null = null;
   
-  // 新研究笔记系统
+  // 研究笔记系统
   private researchNoteManager: ResearchNoteManager | null = null;
   private sketchTool: SketchTool | null = null;
   private cameraPhotoTool: CameraPhotoTool | null = null;
@@ -233,13 +229,9 @@ class App {
       
       const data = await response.json();
       
-      // 检查是否有新的研究笔记格式
+      // 初始化研究笔记系统
       if (data.researchPapers && data.researchPapers.length > 0) {
-        // 使用新的研究笔记系统
         await this.initResearchNoteSystem(data.researchPapers[0]);
-      } else {
-        // 使用旧的文献系统（向后兼容）
-        await this.initLegacyPaperSystem(data as PapersData);
       }
 
       console.log('[App] 文献系统初始化完成');
@@ -310,42 +302,6 @@ class App {
     setTimeout(() => {
       toast.remove();
     }, 3000);
-  }
-
-  /**
-   * 初始化旧版文献系统（向后兼容）
-   */
-  private async initLegacyPaperSystem(papersData: PapersData): Promise<void> {
-    console.log('[App] 初始化旧版文献系统:', papersData.chapters.length, '个章节');
-    
-    this.papersData = papersData;
-
-    // 创建PaperManager
-    this.paperManager = new PaperManager({
-      eventBus,
-      chapters: this.papersData.chapters
-    });
-
-    // 创建PaperPanel并集成到NotePanel
-    const paperPanel = new PaperPanel(
-      this.papersData.chapters,
-      (paperId, chapterId) => {
-        console.log('[App] 选择文献:', paperId, chapterId);
-        this.paperManager?.selectPaper(paperId, chapterId);
-      },
-      eventBus
-    );
-
-    // 将PaperPanel设置到NotePanel
-    if (this.noteManager) {
-      const notePanel = this.noteManager.getNotePanel();
-      if (notePanel && notePanel.setPaperPanel) {
-        notePanel.setPaperPanel(paperPanel);
-      }
-    }
-
-    // 保存PaperPanel引用
-    (this.paperManager as any).paperPanel = paperPanel;
   }
 
 }

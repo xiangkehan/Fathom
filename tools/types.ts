@@ -208,13 +208,11 @@ export enum EndpointState {
 }
 
 /**
- * 吸附点（来自任务数据）
+ * 吸附点
  */
 export interface SnapPoint {
-  /** 任务ID */
-  taskId: string;
-  /** 标记点ID ('A' 或 'B') */
-  markerId: 'A' | 'B';
+  /** 标记点ID */
+  markerId: string;
   /** 位置坐标（像素） */
   position: { x: number; y: number };
 }
