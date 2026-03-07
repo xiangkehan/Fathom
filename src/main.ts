@@ -299,7 +299,7 @@ class App {
       border-radius: 12px;
       font-size: 18px;
       font-weight: 600;
-      z-index: 9999;
+      z-index: ${Z_LAYER_EFFECT_FLASH};
       box-shadow: 0 8px 32px rgba(34, 197, 94, 0.4);
       animation: fadeInOut 3s ease;
     `;

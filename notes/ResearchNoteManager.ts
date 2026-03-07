@@ -13,6 +13,7 @@ import type { ToolManager } from '../tools/ToolManager.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
+import { Z_LAYER_UI_TOOLTIP, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
 
 /**
  * 研究笔记管理器类
@@ -241,7 +242,7 @@ export class ResearchNoteManager {
       color: #92400e;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
       pointer-events: none;
-      z-index: 1000;
+      z-index: ${Z_LAYER_UI_TOOLTIP};
       transform: translate(-50%, -50%);
       transition: transform 0.1s ease;
     `;
@@ -419,7 +420,7 @@ export class ResearchNoteManager {
       padding: 12px 24px;
       border-radius: 8px;
       font-size: 14px;
-      z-index: 9999;
+      z-index: ${Z_LAYER_EFFECT_FLASH};
       animation: fadeInOut 2s ease;
     `;
     toast.textContent = message;

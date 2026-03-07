@@ -9,6 +9,7 @@ import type { ResearchPaper, ResearchChapter, Paragraph, BlankSegment } from '..
 import { SegmentType, BlankState, ToolType } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
+import { Z_LAYER_CONTENT_PAPER_OVERLAY } from '../src/config/index.js';
 
 /**
  * 填空选中回调
@@ -539,7 +540,7 @@ export class ResearchPaperPanel {
       transform: scale(0);
       transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       box-shadow: 0 2px 8px rgba(34, 197, 94, 0.4);
-      z-index: 10;
+      z-index: ${Z_LAYER_CONTENT_PAPER_OVERLAY};
     `;
     checkmark.innerHTML = `
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">

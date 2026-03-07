@@ -8,6 +8,7 @@
 import type { Point } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
+import { Z_LAYER_CONTROL_TOOL_UI } from '../src/config/index.js';
 
 /**
  * 素描工具状态
@@ -66,7 +67,7 @@ export class SketchTool {
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 100;
+      z-index: ${Z_LAYER_CONTROL_TOOL_UI};
       display: none;
     `;
 
