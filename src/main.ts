@@ -10,6 +10,71 @@ import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 import { PaperManager } from '../paper/PaperManager.js';
 import { PaperPanel } from '../paper/PaperPanel.js';
 import type { PapersData, Chapter, ResearchPaper } from '../paper/types.js';
+// z-index 配置
+import {
+  Z_LAYER_BASE_SCENE,
+  Z_LAYER_CONTENT_PAPER_OVERLAY,
+  Z_LAYER_CONTENT_PAPER_PANEL,
+  Z_LAYER_TOOL_WHEEL,
+  Z_LAYER_TOOL_PULL_HANDLE,
+  Z_LAYER_TOOL_MEASUREMENT,
+  Z_LAYER_TOOL_LOADING,
+  Z_LAYER_TOOL_SNAP_INDICATOR,
+  Z_LAYER_HAND_VIRTUAL,
+  Z_LAYER_UI_VIDEO_PREVIEW,
+  Z_LAYER_UI_HINTS,
+  Z_LAYER_UI_TOOLTIP,
+  Z_LAYER_PANEL_CLOSE_ZONE,
+  Z_LAYER_PANEL_NOTE,
+  Z_LAYER_PANEL_PHOTO_OPTIONS,
+  Z_LAYER_CONTROL_BUTTONS,
+  Z_LAYER_CONTROL_TOOL_UI,
+  Z_LAYER_EFFECT_FLASH,
+} from './config/index.js';
+
+/**
+ * 注入CSS变量 - 将z-index配置同步到CSS
+ * 确保TypeScript配置和CSS样式保持同步
+ */
+function injectZIndexVariables(): void {
+  const root = document.documentElement;
+
+  // 基础层
+  root.style.setProperty('--z-base-scene', String(Z_LAYER_BASE_SCENE));
+
+  // 内容层
+  root.style.setProperty('--z-content-paper-overlay', String(Z_LAYER_CONTENT_PAPER_OVERLAY));
+  root.style.setProperty('--z-content-paper-panel', String(Z_LAYER_CONTENT_PAPER_PANEL));
+
+  // 工具层
+  root.style.setProperty('--z-tool-wheel', String(Z_LAYER_TOOL_WHEEL));
+  root.style.setProperty('--z-tool-pull-handle', String(Z_LAYER_TOOL_PULL_HANDLE));
+  root.style.setProperty('--z-tool-measurement', String(Z_LAYER_TOOL_MEASUREMENT));
+  root.style.setProperty('--z-tool-loading', String(Z_LAYER_TOOL_LOADING));
+  root.style.setProperty('--z-tool-snap-indicator', String(Z_LAYER_TOOL_SNAP_INDICATOR));
+
+  // 面板层
+  root.style.setProperty('--z-panel-note', String(Z_LAYER_PANEL_NOTE));
+  root.style.setProperty('--z-panel-close-zone', String(Z_LAYER_PANEL_CLOSE_ZONE));
+  root.style.setProperty('--z-panel-photo-options', String(Z_LAYER_PANEL_PHOTO_OPTIONS));
+
+  // 手层
+  root.style.setProperty('--z-hand-virtual', String(Z_LAYER_HAND_VIRTUAL));
+
+  // UI层
+  root.style.setProperty('--z-ui-video-preview', String(Z_LAYER_UI_VIDEO_PREVIEW));
+  root.style.setProperty('--z-ui-hints', String(Z_LAYER_UI_HINTS));
+  root.style.setProperty('--z-ui-tooltip', String(Z_LAYER_UI_TOOLTIP));
+
+  // 控制层
+  root.style.setProperty('--z-control-buttons', String(Z_LAYER_CONTROL_BUTTONS));
+  root.style.setProperty('--z-control-tool-ui', String(Z_LAYER_CONTROL_TOOL_UI));
+
+  // 特效层
+  root.style.setProperty('--z-effect-flash', String(Z_LAYER_EFFECT_FLASH));
+
+  console.log('[App] CSS变量注入完成');
+}
 
 /**
  * 主程序入口
@@ -36,6 +101,9 @@ class App {
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
+
+    // 注入CSS变量，确保z-index配置同步到CSS
+    injectZIndexVariables();
 
     // 获取 DOM 元素
     const videoElement = document.getElementById('input-video') as HTMLVideoElement;
