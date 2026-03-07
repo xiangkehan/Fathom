@@ -131,22 +131,23 @@ export class ResearchNoteManager {
 
   /**
    * 激活营造尺工具
+   * 使用带图像的版本，自动显示目标建筑图像和测量标记点
    */
   private activateRulerTool(blankId: string, config: RulerBlankConfig): void {
-    // 准备任务数据
-    const taskData = {
-      type: 'measurement',
-      tool: 'ruler',
-      snapPoints: config.points.map((point, index) => ({
-        markerId: `marker-${index}`,
-        x: point.x,
-        y: point.y
-      })),
-      correctValue: config.answer
-    };
-
-    // 呼出营造尺工具
-    this.toolManager.activateToolWithData(ToolManagerToolType.RULER, taskData);
+    // 获取营造尺工具实例并激活带图像的版本
+    const rulerTool = this.toolManager.getTool(ToolManagerToolType.RULER);
+    if (rulerTool && 'activateWithImage' in rulerTool) {
+      rulerTool.activateWithImage(config.targetImage, config.points);
+      rulerTool.setCorrectValue({
+        chi: Math.floor(config.answer / 100),
+        cun: Math.floor((config.answer % 100) / 10),
+        fen: config.answer % 10,
+        totalFen: config.answer
+      });
+    } else {
+      // 回退到基础版本
+      this.toolManager.activateTool(ToolManagerToolType.RULER);
+    }
   }
 
   /**

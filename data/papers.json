@@ -31,7 +31,9 @@
                       {"x": 0.15, "y": 0.5},
                       {"x": 0.85, "y": 0.5}
                     ],
-                    "tolerance": 1.0
+                    "tolerance": 1.0,
+                    "targetImage": "assets/papers/zhaozhou-bridge/side-full.jpeg",
+                    "description": "赵州桥侧面全景图"
                   }
                 },
                 {
@@ -71,7 +73,9 @@
                       {"x": 0.25, "y": 0.4},
                       {"x": 0.75, "y": 0.4}
                     ],
-                    "tolerance": 0.5
+                    "tolerance": 0.5,
+                    "targetImage": "assets/papers/zhaozhou-bridge/arch-full.jpeg",
+                    "description": "安济桥北端小券特写图"
                   }
                 },
                 {

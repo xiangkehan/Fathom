@@ -596,11 +596,18 @@ export class ToolManager {
     }, STATE_DEBOUNCE_MS);
   }
 
-/**
-  * 获取当前激活的工具
-  */
+  /**
+   * 获取当前激活的工具
+   */
   getActiveTool(): ToolType {
     return this.activeTool;
+  }
+
+  /**
+   * 获取指定类型的工具实例
+   */
+  getTool(type: ToolType): RulerTool | CameraTool | CompassTool | undefined {
+    return this.tools.get(type);
   }
 
   /**

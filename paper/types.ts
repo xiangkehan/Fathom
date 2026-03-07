@@ -119,6 +119,10 @@ export interface RulerBlankConfig {
   points: [Point, Point];
   /** 误差容忍度（分） */
   tolerance?: number;
+  /** 目标建筑图像路径 */
+  targetImage: string;
+  /** 图片描述（可选） */
+  description?: string;
 }
 
 /**
