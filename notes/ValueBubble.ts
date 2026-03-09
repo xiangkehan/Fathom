@@ -1,0 +1,596 @@
+/**
+ * ValueBubble - 数值气泡组件
+ * 
+ * 带有状态机的可拖动数值气泡，用于测量题的答案提交
+ * 支持视觉反馈、磁性吸附、弹性动画
+ */
+
+import { Z_LAYER_UI_TOOLTIP } from '../src/config/index.js';
+
+/** 坐标点 */
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** 矩形区域 */
+interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** 气泡状态 */
+export enum BubbleState {
+  HIDDEN = 'hidden',             // 隐藏
+  APPEARING = 'appearing',       // 出现动画中
+  IDLE = 'idle',                 // 静止等待
+  HOVER = 'hover',               // 手指接近
+  DRAGGING = 'dragging',         // 拖动中
+  NEAR_TARGET = 'near_target',   // 接近填空
+  SUBMITTING = 'submitting',     // 提交动画中
+  RETURNING = 'returning',       // 弹回动画中
+  DISAPPEARING = 'disappearing'  // 消失动画中
+}
+
+/** 气泡配置 */
+export interface ValueBubbleConfig {
+  value: number;
+  unit: string;
+  position: Point;
+  blankId: string;
+  magneticThreshold?: number;     // 磁性吸附阈值（像素）
+  hoverThreshold?: number;        // 悬停检测阈值（像素）
+}
+
+/** 事件回调 */
+export interface ValueBubbleCallbacks {
+  onSubmit?: (blankId: string, value: number) => void;
+  onCancel?: () => void;
+  onStateChange?: (from: BubbleState, to: BubbleState) => void;
+}
+
+/**
+ * 数值气泡类
+ * 
+ * 状态机驱动的可拖动数值气泡
+ */
+export class ValueBubble {
+  // DOM 元素
+  private element: HTMLElement | null = null;
+  private valueElement: HTMLElement | null = null;
+  private unitElement: HTMLElement | null = null;
+  
+  // 状态
+  private state: BubbleState = BubbleState.HIDDEN;
+  private previousState: BubbleState = BubbleState.HIDDEN;
+  
+  // 数据
+  private value: number = 0;
+  private unit: string = '';
+  private blankId: string = '';
+  
+  // 位置
+  private position: Point = { x: 0, y: 0 };
+  private homePosition: Point = { x: 0, y: 0 };      // 初始位置（回弹目标）
+  private dragOffset: Point = { x: 0, y: 0 };        // 拖动偏移量
+  private targetRect: Rect | null = null;            // 目标填空区域
+  
+  // 配置
+  private config = {
+    magneticThreshold: 80,      // 磁性吸附阈值
+    hoverThreshold: 60,         // 悬停检测阈值
+    snapStrength: 0.3,          // 吸附力度 (0-1)
+    animationDuration: 300      // 动画持续时间(ms)
+  };
+  
+  // 回调
+  private callbacks: ValueBubbleCallbacks = {};
+  
+  // 动画定时器
+  private animationTimer: number | null = null;
+  
+  /**
+   * 创建数值气泡
+   */
+  constructor(callbacks?: ValueBubbleCallbacks) {
+    this.callbacks = callbacks || {};
+    this.createElement();
+  }
+  
+  /**
+   * 创建 DOM 元素
+   */
+  private createElement(): void {
+    this.element = document.createElement('div');
+    this.element.className = 'value-bubble';
+    this.element.style.cssText = `
+      position: fixed;
+      z-index: ${Z_LAYER_UI_TOOLTIP};
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -50%) scale(0.8);
+      transition: none;
+    `;
+    
+    // 创建内部结构
+    const content = document.createElement('div');
+    content.className = 'value-bubble-content';
+    
+    this.valueElement = document.createElement('span');
+    this.valueElement.className = 'value-bubble-value';
+    
+    this.unitElement = document.createElement('span');
+    this.unitElement.className = 'value-bubble-unit';
+    
+    content.appendChild(this.valueElement);
+    content.appendChild(this.unitElement);
+    this.element.appendChild(content);
+    
+    document.body.appendChild(this.element);
+  }
+  
+  /**
+   * 显示气泡
+   */
+  show(config: ValueBubbleConfig): void {
+    if (this.state !== BubbleState.HIDDEN) {
+      this.hide();
+    }
+    
+    this.value = config.value;
+    this.unit = config.unit;
+    this.blankId = config.blankId;
+    this.position = { ...config.position };
+    this.homePosition = { ...config.position };
+    
+    if (config.magneticThreshold !== undefined) {
+      this.config.magneticThreshold = config.magneticThreshold;
+    }
+    if (config.hoverThreshold !== undefined) {
+      this.config.hoverThreshold = config.hoverThreshold;
+    }
+    
+    // 更新显示内容
+    this.updateContent();
+    this.updatePosition();
+    
+    // 进入出现状态
+    this.transitionTo(BubbleState.APPEARING);
+  }
+  
+  /**
+   * 隐藏气泡
+   */
+  hide(): void {
+    if (this.state === BubbleState.HIDDEN) return;
+    
+    this.transitionTo(BubbleState.DISAPPEARING);
+  }
+  
+  /**
+   * 立即销毁
+   */
+  destroy(): void {
+    this.clearAnimationTimer();
+    
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
+    
+    this.element = null;
+    this.valueElement = null;
+    this.unitElement = null;
+    this.state = BubbleState.HIDDEN;
+  }
+  
+  /**
+   * 捏合开始 - 检查是否命中气泡
+   * @returns 是否命中并进入拖动状态
+   */
+  onPinchStart(pinchPosition: Point): boolean {
+    if (this.state !== BubbleState.IDLE && this.state !== BubbleState.HOVER) {
+      return false;
+    }
+    
+    const distance = this.getDistance(pinchPosition, this.position);
+    
+    if (distance < this.config.hoverThreshold) {
+      // 计算拖动偏移量
+      this.dragOffset = {
+        x: this.position.x - pinchPosition.x,
+        y: this.position.y - pinchPosition.y
+      };
+      
+      this.transitionTo(BubbleState.DRAGGING);
+      return true;
+    }
+    
+    return false;
+  }
+  
+  /**
+   * 捏合移动
+   */
+  onPinchMove(pinchPosition: Point): void {
+    if (this.state !== BubbleState.DRAGGING && this.state !== BubbleState.NEAR_TARGET) {
+      return;
+    }
+    
+    // 计算新位置（应用偏移量）
+    let newPosition: Point = {
+      x: pinchPosition.x + this.dragOffset.x,
+      y: pinchPosition.y + this.dragOffset.y
+    };
+    
+    // 检查是否接近目标
+    const nearTarget = this.checkNearTarget(newPosition);
+    
+    if (nearTarget && this.state !== BubbleState.NEAR_TARGET) {
+      this.transitionTo(BubbleState.NEAR_TARGET);
+    } else if (!nearTarget && this.state === BubbleState.NEAR_TARGET) {
+      this.transitionTo(BubbleState.DRAGGING);
+    }
+    
+    // 如果在接近目标状态，应用磁性吸附
+    if (this.state === BubbleState.NEAR_TARGET && this.targetRect) {
+      const targetCenter = {
+        x: (this.targetRect.left + this.targetRect.right) / 2,
+        y: (this.targetRect.top + this.targetRect.bottom) / 2
+      };
+      
+      newPosition = this.applyMagneticPull(newPosition, targetCenter);
+    }
+    
+    this.position = newPosition;
+    this.updatePosition();
+  }
+  
+  /**
+   * 捏合结束
+   */
+  onPinchEnd(): void {
+    if (this.state !== BubbleState.DRAGGING && this.state !== BubbleState.NEAR_TARGET) {
+      return;
+    }
+    
+    // 检查是否在目标区域内
+    if (this.isOverTarget()) {
+      this.transitionTo(BubbleState.SUBMITTING);
+    } else {
+      this.transitionTo(BubbleState.RETURNING);
+    }
+  }
+  
+  /**
+   * 设置目标填空区域
+   */
+  setTargetRect(rect: Rect | null): void {
+    this.targetRect = rect;
+  }
+  
+  /**
+   * 更新悬停状态（手指接近但未捏合）
+   */
+  updateHover(handPosition: Point): void {
+    if (this.state !== BubbleState.IDLE && this.state !== BubbleState.HOVER) {
+      return;
+    }
+    
+    const distance = this.getDistance(handPosition, this.position);
+    const isHovering = distance < this.config.hoverThreshold;
+    
+    if (isHovering && this.state !== BubbleState.HOVER) {
+      this.transitionTo(BubbleState.HOVER);
+    } else if (!isHovering && this.state !== BubbleState.IDLE) {
+      this.transitionTo(BubbleState.IDLE);
+    }
+  }
+  
+  /**
+   * 状态转换
+   */
+  private transitionTo(newState: BubbleState): void {
+    if (this.state === newState) return;
+    
+    this.previousState = this.state;
+    
+    // 退出当前状态
+    this.exitState(this.state);
+    
+    // 进入新状态
+    this.state = newState;
+    this.enterState(newState);
+    
+    // 触发回调
+    this.callbacks.onStateChange?.(this.previousState, newState);
+  }
+  
+  /**
+   * 进入状态
+   */
+  private enterState(state: BubbleState): void {
+    if (!this.element) return;
+    
+    // 更新 CSS 类
+    this.element.className = `value-bubble state-${state}`;
+    
+    switch (state) {
+      case BubbleState.APPEARING:
+        this.enterAppearingState();
+        break;
+      case BubbleState.IDLE:
+        this.enterIdleState();
+        break;
+      case BubbleState.HOVER:
+        this.enterHoverState();
+        break;
+      case BubbleState.DRAGGING:
+        this.enterDraggingState();
+        break;
+      case BubbleState.NEAR_TARGET:
+        this.enterNearTargetState();
+        break;
+      case BubbleState.SUBMITTING:
+        this.enterSubmittingState();
+        break;
+      case BubbleState.RETURNING:
+        this.enterReturningState();
+        break;
+      case BubbleState.DISAPPEARING:
+        this.enterDisappearingState();
+        break;
+    }
+  }
+  
+  /**
+   * 退出状态
+   */
+  private exitState(state: BubbleState): void {
+    this.clearAnimationTimer();
+  }
+  
+  /**
+   * 进入出现状态
+   */
+  private enterAppearingState(): void {
+    if (!this.element) return;
+    
+    this.element.style.opacity = '1';
+    this.element.style.visibility = 'visible';
+    this.element.style.transform = 'translate(-50%, -50%) scale(1)';
+    
+    // 动画完成后进入 IDLE
+    this.animationTimer = window.setTimeout(() => {
+      this.transitionTo(BubbleState.IDLE);
+    }, this.config.animationDuration);
+  }
+  
+  /**
+   * 进入静止状态
+   */
+  private enterIdleState(): void {
+    if (!this.element) return;
+    
+    this.element.style.transform = 'translate(-50%, -50%) scale(1)';
+    this.element.style.boxShadow = '0 4px 12px rgba(245, 158, 11, 0.3)';
+  }
+  
+  /**
+   * 进入悬停状态
+   */
+  private enterHoverState(): void {
+    if (!this.element) return;
+    
+    this.element.style.transform = 'translate(-50%, -50%) scale(1.1)';
+    this.element.style.boxShadow = '0 6px 20px rgba(245, 158, 11, 0.5)';
+  }
+  
+  /**
+   * 进入拖动状态
+   */
+  private enterDraggingState(): void {
+    if (!this.element) return;
+    
+    this.element.style.transform = 'translate(-50%, -50%) scale(1.15)';
+    this.element.style.boxShadow = '0 8px 24px rgba(245, 158, 11, 0.6)';
+    this.element.style.transition = 'none';
+  }
+  
+  /**
+   * 进入接近目标状态
+   */
+  private enterNearTargetState(): void {
+    if (!this.element) return;
+    
+    this.element.style.transform = 'translate(-50%, -50%) scale(1.2)';
+    this.element.style.boxShadow = '0 8px 24px rgba(34, 197, 94, 0.6)';
+    
+    // 触发目标高亮（通过事件）
+    this.emitTargetHighlight(true);
+  }
+  
+  /**
+   * 进入提交状态
+   */
+  private enterSubmittingState(): void {
+    if (!this.element || !this.targetRect) return;
+    
+    // 飞向目标中心
+    const targetCenter = {
+      x: (this.targetRect.left + this.targetRect.right) / 2,
+      y: (this.targetRect.top + this.targetRect.bottom) / 2
+    };
+    
+    this.element.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+    this.element.style.transform = 'translate(-50%, -50%) scale(0.5)';
+    this.element.style.opacity = '0';
+    
+    this.position = targetCenter;
+    this.updatePosition();
+    
+    // 触发提交回调
+    this.animationTimer = window.setTimeout(() => {
+      this.callbacks.onSubmit?.(this.blankId, this.value);
+      this.transitionTo(BubbleState.HIDDEN);
+    }, 300);
+  }
+  
+  /**
+   * 进入回弹状态
+   */
+  private enterReturningState(): void {
+    if (!this.element) return;
+    
+    // 弹回初始位置
+    this.position = { ...this.homePosition };
+    this.updatePosition();
+    
+    this.element.style.transition = 'all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+    this.element.style.transform = 'translate(-50%, -50%) scale(1)';
+    
+    // 恢复默认阴影
+    this.element.style.boxShadow = '0 4px 12px rgba(245, 158, 11, 0.3)';
+    
+    this.animationTimer = window.setTimeout(() => {
+      this.transitionTo(BubbleState.IDLE);
+    }, 400);
+  }
+  
+  /**
+   * 进入消失状态
+   */
+  private enterDisappearingState(): void {
+    if (!this.element) return;
+    
+    this.element.style.transition = 'all 0.2s ease';
+    this.element.style.opacity = '0';
+    this.element.style.transform = 'translate(-50%, -50%) scale(0.8)';
+    
+    this.animationTimer = window.setTimeout(() => {
+      this.element!.style.visibility = 'hidden';
+      this.callbacks.onCancel?.();
+    }, 200);
+  }
+  
+  /**
+   * 更新显示内容
+   */
+  private updateContent(): void {
+    if (this.valueElement) {
+      this.valueElement.textContent = String(this.value);
+    }
+    if (this.unitElement) {
+      this.unitElement.textContent = this.unit;
+    }
+  }
+  
+  /**
+   * 更新位置
+   */
+  private updatePosition(): void {
+    if (!this.element) return;
+    
+    this.element.style.left = `${this.position.x}px`;
+    this.element.style.top = `${this.position.y}px`;
+  }
+  
+  /**
+   * 计算两点距离
+   */
+  private getDistance(a: Point, b: Point): number {
+    return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+  }
+  
+  /**
+   * 检查是否接近目标
+   */
+  private checkNearTarget(position: Point): boolean {
+    if (!this.targetRect) return false;
+    
+    const targetCenter = {
+      x: (this.targetRect.left + this.targetRect.right) / 2,
+      y: (this.targetRect.top + this.targetRect.bottom) / 2
+    };
+    
+    const distance = this.getDistance(position, targetCenter);
+    return distance < this.config.magneticThreshold;
+  }
+  
+  /**
+   * 检查是否在目标区域内
+   */
+  private isOverTarget(): boolean {
+    if (!this.targetRect) return false;
+    
+    return (
+      this.position.x >= this.targetRect.left &&
+      this.position.x <= this.targetRect.right &&
+      this.position.y >= this.targetRect.top &&
+      this.position.y <= this.targetRect.bottom
+    );
+  }
+  
+  /**
+   * 应用磁性吸附
+   */
+  private applyMagneticPull(position: Point, target: Point): Point {
+    const strength = this.config.snapStrength;
+    
+    return {
+      x: position.x + (target.x - position.x) * strength,
+      y: position.y + (target.y - position.y) * strength
+    };
+  }
+  
+  /**
+   * 触发目标高亮
+   */
+  private emitTargetHighlight(highlight: boolean): void {
+    // 创建自定义事件
+    const event = new CustomEvent('valuebubble:target:highlight', {
+      detail: { blankId: this.blankId, highlight }
+    });
+    document.dispatchEvent(event);
+  }
+  
+  /**
+   * 清除动画定时器
+   */
+  private clearAnimationTimer(): void {
+    if (this.animationTimer !== null) {
+      clearTimeout(this.animationTimer);
+      this.animationTimer = null;
+    }
+  }
+  
+  /**
+   * 获取当前状态
+   */
+  getState(): BubbleState {
+    return this.state;
+  }
+  
+  /**
+   * 获取当前位置
+   */
+  getPosition(): Point {
+    return { ...this.position };
+  }
+  
+  /**
+   * 是否在拖动中
+   */
+  isDragging(): boolean {
+    return this.state === BubbleState.DRAGGING || this.state === BubbleState.NEAR_TARGET;
+  }
+  
+  /**
+   * 是否可见
+   */
+  isVisible(): boolean {
+    return this.state !== BubbleState.HIDDEN && this.state !== BubbleState.DISAPPEARING;
+  }
+}
