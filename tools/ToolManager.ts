@@ -603,7 +603,6 @@ export class ToolManager {
         const taskData = this.getRulerTaskData();
         if (taskData) {
           (tool as RulerTool).setSnapPoints(taskData.snapPoints);
-          (tool as RulerTool).setCorrectValue(taskData.correctValue);
           console.log('[ToolManager] 营造尺任务数据已设置');
         }
       }
@@ -634,7 +633,6 @@ export class ToolManager {
       // 营造尺工具：设置吸附点和正确答案
       if (toolType === ToolType.RULER) {
         (tool as RulerTool).setSnapPoints(taskData.snapPoints);
-        (tool as RulerTool).setCorrectValue(taskData.correctValue);
         console.log('[ToolManager] 营造尺任务数据已设置（通过数据激活）');
       }
 
@@ -667,12 +665,11 @@ export class ToolManager {
     if (rulerTool && rulerTool instanceof RulerTool) {
       this.currentTool = rulerTool;
 
-      // 设置吸附点和正确答案
+      // 设置吸附点
       rulerTool.setSnapPoints(data.snapPoints.map((p, i) => ({
         markerId: `marker-${i}`,
         position: p
       })));
-      rulerTool.setCorrectValue(data.correctValue);
 
       // 激活尺子（使用基础 activate，图像已由 ResearchNoteManager 显示）
       rulerTool.activate();

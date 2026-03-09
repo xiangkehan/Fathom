@@ -38,8 +38,6 @@ const CONFIG = {
   LOADING_DURATION: 1000,
   /** 初始长度比例 (屏幕宽度的百分比) */
   INITIAL_LENGTH_RATIO: 0.2,
-  /** 刻度文字偏移 (像素) */
-  SCALE_OFFSET: 30,
   /** 端点选择距离阈值 */
   ENDPOINT_SELECT_DISTANCE: 50
 };
@@ -83,10 +81,7 @@ export class RulerTool {
   
   // 吸附点（从 PaperManager 获取）
   private snapPoints: SnapPoint[] = [];
-  
-  // 正确答案（从任务获取）
-  private correctValue: YingzaoValue | null = null;
-  
+
   // DOM 元素
   private container: HTMLElement | null = null;
   private canvas: HTMLCanvasElement | null = null;
@@ -127,19 +122,10 @@ export class RulerTool {
   }
   
   /**
-   * 设置正确答案
-   */
-  setCorrectValue(value: YingzaoValue): void {
-    this.correctValue = value;
-    console.log('[RulerTool] 正确答案已设置:', value);
-  }
-  
-  /**
    * 清除吸附点
    */
   clearSnapPoints(): void {
     this.snapPoints = [];
-    this.correctValue = null;
   }
   
   /**
@@ -580,10 +566,6 @@ export class RulerTool {
       this.drawLoadingRing(ctx, this.endpointB);
     }
     
-    // 5. 两端固定后显示刻度
-    if (this.state === RulerToolState.READY && this.correctValue) {
-      this.drawScale(ctx);
-    }
   }
 
   /**
@@ -684,53 +666,6 @@ export class RulerTool {
     }
   }
   
-  /**
-   * 绘制刻度
-   */
-  private drawScale(ctx: CanvasRenderingContext2D): void {
-    if (!this.correctValue) return;
-    
-    // 计算中点
-    const midX = (this.endpointA.position.x + this.endpointB.position.x) / 2;
-    const midY = (this.endpointA.position.y + this.endpointB.position.y) / 2;
-    
-    // 格式化刻度文字
-    const text = this.formatYingzaoValue(this.correctValue);
-    
-    // 绘制背景
-    ctx.font = '14px sans-serif';
-    const metrics = ctx.measureText(text);
-    const padding = 8;
-    const bgWidth = metrics.width + padding * 2;
-    const bgHeight = 24;
-    
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-    ctx.beginPath();
-    ctx.roundRect(midX - bgWidth / 2, midY - CONFIG.SCALE_OFFSET - bgHeight, bgWidth, bgHeight, 4);
-    ctx.fill();
-    
-    // 绘制边框
-    ctx.strokeStyle = '#3498db';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    
-    // 绘制文字
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, midX, midY - CONFIG.SCALE_OFFSET - bgHeight / 2);
-  }
-  
-  /**
-   * 格式化营造尺值
-   */
-  private formatYingzaoValue(value: YingzaoValue): string {
-    const parts: string[] = [];
-    if (value.chi > 0) parts.push(`${value.chi}尺`);
-    if (value.cun > 0) parts.push(`${value.cun}寸`);
-    if (value.fen > 0 || parts.length === 0) parts.push(`${value.fen}分`);
-    return parts.join('');
-  }
   
   /**
    * 获取工具类型
