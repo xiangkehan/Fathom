@@ -68,6 +68,9 @@ export class ToolManager {
   // 捏合状态追踪
   private pinchStartPosition: { x: number; y: number } | null = null;
   private isPinching: boolean = false;
+  
+  // 数值气泡实例（由 ResearchNoteManager 设置）
+  private valueBubble: any | null = null;
 
 /**
    * 构造函数
@@ -268,11 +271,16 @@ export class ToolManager {
    * 处理捏合开始事件
    */
   private onPinchStart(data: any): void {
-    // 只在工具激活状态下处理捏合
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
     const hands = data.hands || [];
     
+    // 数值气泡处理（不受工具状态限制）
+    if (this.valueBubble?.isVisible()) {
+      this.handleValueBubblePinchStart(hands);
+    }
+    
+    // 只在工具激活状态下处理工具捏合
+    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
+
     // 营造尺工具：支持双手独立操作
     if (this.currentTool instanceof RulerTool) {
       this.handleRulerPinchStart(hands);
@@ -306,11 +314,16 @@ export class ToolManager {
    * 处理捏合结束事件
    */
   private onPinchEnd(data: any): void {
-    // 只在工具激活状态下处理
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
     const hands = data.hands || [];
     
+    // 数值气泡处理（不受工具状态限制）
+    if (this.valueBubble?.isVisible()) {
+      this.handleValueBubblePinchEnd(hands);
+    }
+    
+    // 只在工具激活状态下处理工具捏合
+    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
+
     // 营造尺工具
     if (this.currentTool instanceof RulerTool) {
       this.handleRulerPinchEnd(hands);
@@ -327,13 +340,18 @@ export class ToolManager {
   /**
    * 处理捏合移动事件
    * 
-   * 仅用于营造尺工具的移动更新
+   * 用于营造尺工具和数值气泡的移动更新
    */
   private onPinchMove(data: any): void {
-    // 只在工具激活状态下处理
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
     const gestures = data.gestures || [];
+    
+    // 数值气泡处理（不受工具状态限制）
+    if (this.valueBubble?.isVisible() && this.valueBubble?.isDragging()) {
+      this.handleValueBubblePinchMove(gestures);
+    }
+    
+    // 只在工具激活状态下处理工具捏合
+    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
     
     // 只有营造尺工具需要持续移动更新
     if (this.currentTool instanceof RulerTool) {
@@ -392,6 +410,61 @@ export class ToolManager {
       rulerTool.onPinchEnd(handIndex);
       console.log(`[ToolManager] 营造尺捏合结束 (手 ${handIndex})`);
     });
+  }
+
+  /**
+   * 处理数值气泡的捏合开始事件
+   */
+  private handleValueBubblePinchStart(hands: any[]): void {
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      if (this.valueBubble?.onPinchStart(handIndex, position)) {
+        console.log(`[ToolManager] 数值气泡捏合开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
+      }
+    });
+  }
+
+  /**
+   * 处理数值气泡的捏合移动事件
+   */
+  private handleValueBubblePinchMove(gestures: any[]): void {
+    gestures.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      this.valueBubble?.onPinchMove(handIndex, position);
+    });
+  }
+
+  /**
+   * 处理数值气泡的捏合结束事件
+   */
+  private handleValueBubblePinchEnd(hands: any[]): void {
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      
+      this.valueBubble?.onPinchEnd(handIndex);
+      console.log(`[ToolManager] 数值气泡捏合结束 (手 ${handIndex})`);
+    });
+  }
+
+  /**
+   * 设置数值气泡实例
+   */
+  setValueBubble(valueBubble: any): void {
+    this.valueBubble = valueBubble;
   }
 
   /**

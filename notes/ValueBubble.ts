@@ -91,6 +91,9 @@ export class ValueBubble {
   // 动画定时器
   private animationTimer: number | null = null;
   
+  // 拖动状态
+  private draggingHandIndex: number | null = null;
+  
   /**
    * 创建数值气泡
    */
@@ -171,6 +174,25 @@ export class ValueBubble {
   }
   
   /**
+   * 返回到指定位置（弹回动画）
+   */
+  returnTo(position: Point): void {
+    if (!this.element) return;
+    
+    this.element.style.transition = 'all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+    this.element.style.left = `${position.x}px`;
+    this.element.style.top = `${position.y}px`;
+    
+    setTimeout(() => {
+      if (this.element) {
+        this.element.style.transition = 'transform 0.1s ease';
+      }
+    }, 300);
+    
+    this.position = { ...position };
+  }
+  
+  /**
    * 立即销毁
    */
   destroy(): void {
@@ -188,20 +210,30 @@ export class ValueBubble {
   
   /**
    * 捏合开始 - 检查是否命中气泡
+   * @param handIndex - 手索引
+   * @param position - 捏合位置（屏幕坐标）
    * @returns 是否命中并进入拖动状态
    */
-  onPinchStart(pinchPosition: Point): boolean {
+  onPinchStart(handIndex: number, position: Point): boolean {
+    // 如果已有手在拖动，忽略其他手
+    if (this.draggingHandIndex !== null && this.draggingHandIndex !== handIndex) {
+      return false;
+    }
+    
     if (this.state !== BubbleState.IDLE && this.state !== BubbleState.HOVER) {
       return false;
     }
     
-    const distance = this.getDistance(pinchPosition, this.position);
+    const distance = this.getDistance(position, this.position);
     
     if (distance < this.config.hoverThreshold) {
+      // 记录拖动的手
+      this.draggingHandIndex = handIndex;
+      
       // 计算拖动偏移量
       this.dragOffset = {
-        x: this.position.x - pinchPosition.x,
-        y: this.position.y - pinchPosition.y
+        x: this.position.x - position.x,
+        y: this.position.y - position.y
       };
       
       this.transitionTo(BubbleState.DRAGGING);
@@ -213,16 +245,21 @@ export class ValueBubble {
   
   /**
    * 捏合移动
+   * @param handIndex - 手索引
+   * @param position - 捏合位置（屏幕坐标）
    */
-  onPinchMove(pinchPosition: Point): void {
+  onPinchMove(handIndex: number, position: Point): void {
+    // 只响应当前拖动的手
+    if (handIndex !== this.draggingHandIndex) return;
+    
     if (this.state !== BubbleState.DRAGGING && this.state !== BubbleState.NEAR_TARGET) {
       return;
     }
     
     // 计算新位置（应用偏移量）
     let newPosition: Point = {
-      x: pinchPosition.x + this.dragOffset.x,
-      y: pinchPosition.y + this.dragOffset.y
+      x: position.x + this.dragOffset.x,
+      y: position.y + this.dragOffset.y
     };
     
     // 检查是否接近目标
@@ -250,11 +287,18 @@ export class ValueBubble {
   
   /**
    * 捏合结束
+   * @param handIndex - 手索引
    */
-  onPinchEnd(): void {
+  onPinchEnd(handIndex: number): void {
+    // 只响应当前拖动的手
+    if (handIndex !== this.draggingHandIndex) return;
+    
     if (this.state !== BubbleState.DRAGGING && this.state !== BubbleState.NEAR_TARGET) {
       return;
     }
+    
+    // 清除拖动状态
+    this.draggingHandIndex = null;
     
     // 检查是否在目标区域内
     if (this.isOverTarget()) {

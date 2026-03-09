@@ -77,6 +77,9 @@ export class ResearchNoteManager {
       const { blankId, highlight } = customEvent.detail;
       this.highlightBlank(blankId, highlight);
     });
+
+    // 将数值气泡实例注册到 ToolManager（用于统一手势处理）
+    this.toolManager.setValueBubble(this.valueBubble);
   }
 
   /**
@@ -101,19 +104,9 @@ export class ResearchNoteManager {
     this.eventBus.on('tool:ruler:measurement:complete', (data: any) => {
       this.onRulerMeasurementComplete(data);
     });
-
-    // 监听捏合事件（用于数值气泡拖动）
-    this.eventBus.on('gesture:pinch:start', (data: any) => {
-      this.onPinchStart(data);
-    });
-
-    this.eventBus.on('gesture:pinch:end', (data: any) => {
-      this.onPinchEnd(data);
-    });
-
-    this.eventBus.on('gesture:pinch', (data: any) => {
-      this.onPinchMove(data);
-    });
+    
+    // 注意：数值气泡手势由 ToolManager 统一处理
+    // ResearchNoteManager 不再监听 gesture:pinch 事件
   }
 
   /**
@@ -343,154 +336,23 @@ export class ResearchNoteManager {
   }
 
   /**
-   * 捏合开始（数值气泡拖动）
-   */
-  private onPinchStart(data: { hands: any[]; timestamp: number }): void {
-    if (!this.valueBubble?.isVisible()) return;
-
-    // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
-    const hand = data.hands[0];
-    if (!hand || !hand.pinch || !hand.pinch.isPinched) return;
-
-    const pinchPosition = {
-      x: hand.pinch.center.x * window.innerWidth,
-      y: hand.pinch.center.y * window.innerHeight
-    };
-    
-    // 委托给 ValueBubble 处理
-    this.valueBubble.onPinchStart(pinchPosition);
-  }
-
-  /**
-   * 捏合移动（数值气泡拖动）
-   */
-  private onPinchMove(data: { gestures: any[]; timestamp: number }): void {
-    if (!this.valueBubble?.isDragging()) return;
-
-    // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
-    const gesture = data.gestures[0];
-    if (!gesture || !gesture.pinch || !gesture.pinch.isPinched) return;
-
-    const pinchPosition = {
-      x: gesture.pinch.center.x * window.innerWidth,
-      y: gesture.pinch.center.y * window.innerHeight
-    };
-    
-    // 委托给 ValueBubble 处理
-    this.valueBubble.onPinchMove(pinchPosition);
-  }
-
-  /**
-   * 捏合结束（数值气泡释放）
-   */
-  private onPinchEnd(data: { hands: any[]; timestamp: number }): void {
-    if (!this.valueBubble?.isDragging()) return;
-
-    // 委托给 ValueBubble 处理（会触发 onSubmit 或 onCancel）
-    this.valueBubble.onPinchEnd();
-  }
-
-  /**
    * 隐藏数值气泡
    */
   private hideValueBubble(): void {
     this.valueBubble?.hide();
-  }
-  }
-
-  /**
-   * 捏合移动（数值气泡拖动）
-   */
-  private onPinchMove(data: { gestures: any[]; timestamp: number }): void {
-    if (!this.valueBubble.isDragging || !this.valueBubble.element) return;
-
-    // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
-    const gesture = data.gestures[0];
-    if (!gesture || !gesture.pinch || !gesture.pinch.isPinched) return;
-
-    const screenX = gesture.pinch.center.x * window.innerWidth;
-    const screenY = gesture.pinch.center.y * window.innerHeight;
-    
-    // 应用偏移量，使气泡跟随手指平滑移动
-    const finalX = screenX + this.valueBubble.dragOffset.x;
-    const finalY = screenY + this.valueBubble.dragOffset.y;
-    
-    this.valueBubble.position = { x: finalX, y: finalY };
-    this.valueBubble.element.style.left = `${finalX}px`;
-    this.valueBubble.element.style.top = `${finalY}px`;
-  }
-
-  /**
-   * 捏合结束（数值气泡释放）
-   */
-  private onPinchEnd(data: { hands: any[]; timestamp: number }): void {
-    if (!this.valueBubble.isDragging) return;
-
-    this.valueBubble.isDragging = false;
-    // 重置拖动偏移量
-    this.valueBubble.dragOffset = { x: 0, y: 0 };
-    
-    if (this.valueBubble.element) {
-      this.valueBubble.element.style.cursor = 'default';
-    }
-
-    // 检查是否释放到填空区域
-    const blankElement = this.researchPanel?.getBlankElement(this.selectedBlankId!);
-    if (blankElement) {
-      const blankRect = blankElement.getBoundingClientRect();
-      const { x, y } = this.valueBubble.position;
-
-      if (
-        x >= blankRect.left &&
-        x <= blankRect.right &&
-        y >= blankRect.top &&
-        y <= blankRect.bottom
-      ) {
-        // 释放到填空区域，提交答案
-        this.submitAnswer(this.selectedBlankId!, this.valueBubble.value);
-        this.hideValueBubble();
-      } else {
-        // 未释放到填空区域，气泡弹回
-        this.animateBubbleReturn();
-      }
-    }
   }
 
   /**
    * 数值气泡弹回动画
    */
   private animateBubbleReturn(): void {
-    if (!this.valueBubble.element) return;
-
+    // 通过 ValueBubble 提供的方法获取返回位置
     const rulerCenter = this.getRulerCenterPosition();
-    const bubble = this.valueBubble.element;
     
-    bubble.style.transition = 'all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
-    bubble.style.left = `${rulerCenter.x}px`;
-    bubble.style.top = `${rulerCenter.y - 50}px`;
-
-    setTimeout(() => {
-      bubble.style.transition = 'transform 0.1s ease';
-    }, 300);
-  }
-
-  /**
-   * 隐藏数值气泡
-   */
-  private hideValueBubble(): void {
-    if (this.valueBubble.element) {
-      this.valueBubble.element.remove();
-    }
-    
-    this.valueBubble = {
-      visible: false,
-      value: 0,
-      unit: '',
-      position: { x: 0, y: 0 },
-      element: null,
-      isDragging: false,
-      blankId: null
-    };
+    this.valueBubble?.returnTo({
+      x: rulerCenter.x,
+      y: rulerCenter.y - 50
+    });
   }
 
   /**
