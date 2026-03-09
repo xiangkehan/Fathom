@@ -6,7 +6,7 @@
  */
 
 import type { Emitter } from 'mitt';
-import type { Events } from '../src/core/EventBus.js';
+import type { Events, RulerActivateData } from '../src/core/EventBus.js';
 import {
   ToolType,
   ToolState,
@@ -178,6 +178,11 @@ export class ToolManager {
       this.onHandMove(data);
     };
     this.eventBus.on('hand:landmarks', this.handlers.handMove);
+
+    // 监听尺子激活事件（来自研究笔记系统）
+    this.eventBus.on('tool:ruler:activate', (data: RulerActivateData) => {
+      this.activateRulerFromMeasurement(data);
+    });
   }
 
   /**
@@ -513,6 +518,45 @@ export class ToolManager {
       }
 
       console.log(`[ToolManager] 工具通过数据激活: ${toolType}`);
+    }
+  }
+
+  /**
+   * 从测量题激活营造尺工具
+   * 由 ResearchNoteManager 发射的 tool:ruler:activate 事件触发
+   */
+  private activateRulerFromMeasurement(data: RulerActivateData): void {
+    console.log(`[ToolManager] 从测量题激活营造尺: ${data.blankId}`);
+
+    // 如果当前已有工具激活，先关闭
+    if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+      this.deactivateTool();
+    }
+
+    // 设置状态
+    this.activeTool = ToolType.RULER;
+    this.setState(ToolState.TOOL_ACTIVE);
+    this.toolActivateTime = Date.now();
+
+    // 关闭轮盘（如果打开）
+    this.closeWheel();
+
+    // 激活营造尺工具
+    const rulerTool = this.tools.get(ToolType.RULER);
+    if (rulerTool && rulerTool instanceof RulerTool) {
+      this.currentTool = rulerTool;
+
+      // 设置吸附点和正确答案
+      rulerTool.setSnapPoints(data.snapPoints.map((p, i) => ({
+        markerId: `marker-${i}`,
+        position: p
+      })));
+      rulerTool.setCorrectValue(data.correctValue);
+
+      // 激活尺子（使用基础 activate，图像已由 ResearchNoteManager 显示）
+      rulerTool.activate();
+
+      console.log('[ToolManager] 营造尺已从测量题激活并设置数据');
     }
   }
 

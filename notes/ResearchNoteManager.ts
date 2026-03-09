@@ -7,7 +7,7 @@
 
 import type { ResearchPaper, BlankSegment, RulerBlankConfig, SketchBlankConfig, CameraBlankConfig } from '../paper/types.js';
 import { BlankState, ToolType } from '../paper/types.js';
-import { ToolType as ToolManagerToolType } from '../tools/types.js';
+import type { Point } from '../paper/types.js';
 import { ResearchPaperPanel } from './ResearchPaperPanel.js';
 import type { ToolManager } from '../tools/ToolManager.js';
 import type { Emitter } from 'mitt';
@@ -131,22 +131,60 @@ export class ResearchNoteManager {
 
   /**
    * 激活营造尺工具
-   * 使用带图像的版本，自动显示目标建筑图像和测量标记点
+   * 显示目标建筑图像并通过事件通知 ToolManager 激活尺子
    */
   private activateRulerTool(blankId: string, config: RulerBlankConfig): void {
-    // 获取营造尺工具实例并激活带图像的版本
-    const rulerTool = this.toolManager.getTool(ToolManagerToolType.RULER);
-    if (rulerTool && 'activateWithImage' in rulerTool) {
-      rulerTool.activateWithImage(config.targetImage, config.points);
-      rulerTool.setCorrectValue({
+    // 1. 显示建筑图片覆盖层（ResearchNoteManager 的职责）
+    this.showTargetImage(config.targetImage);
+
+    // 2. 将相对坐标(0-1)转换为屏幕坐标
+    const screenPoints = this.convertPointsToScreen(config.points);
+
+    // 3. 发射事件通知 ToolManager 激活尺子
+    this.eventBus.emit('tool:ruler:activate', {
+      blankId,
+      snapPoints: screenPoints,
+      correctValue: {
         chi: Math.floor(config.answer / 100),
         cun: Math.floor((config.answer % 100) / 10),
         fen: config.answer % 10,
         totalFen: config.answer
-      });
-    } else {
-      console.error('[ResearchNoteManager] 营造尺工具不可用');
-    }
+      }
+    });
+
+    console.log('[ResearchNoteManager] 尺子激活事件已发送:', blankId);
+  }
+
+  /**
+   * 显示目标建筑图像
+   */
+  private showTargetImage(imageUrl: string): void {
+    this.eventBus.emit('overlay:show:image', {
+      image: imageUrl
+    });
+    console.log('[ResearchNoteManager] 建筑图像已显示:', imageUrl);
+  }
+
+  /**
+   * 将相对坐标(0-1)转换为屏幕坐标
+   */
+  private convertPointsToScreen(points: [Point, Point]): { x: number; y: number }[] {
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
+
+    // 图像占据屏幕宽度的 60%，最大 600px（与 RulerTool 之前的逻辑一致）
+    const maxWidth = Math.min(screenWidth * 0.6, 600);
+    const imgWidth = maxWidth;
+    // 假设图像是正方形或需要保持比例，这里简化处理
+    const imgHeight = imgWidth;
+
+    const imgX = (screenWidth - imgWidth) / 2;
+    const imgY = (screenHeight - imgHeight) / 2;
+
+    return points.map(point => ({
+      x: imgX + point.x * imgWidth,
+      y: imgY + point.y * imgHeight
+    }));
   }
 
   /**

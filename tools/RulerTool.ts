@@ -5,12 +5,13 @@
  * - 双手独立操作两个端点
  * - 引导吸附机制
  * - 端点固定后显示刻度
- * - 支持显示目标建筑图像和测量标记点
+ * - 支持吸附点标记显示
+ * 
+ * 注意：目标建筑图像由 ResearchNoteManager 负责显示
  */
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import type { Point } from '../paper/types.js';
 import { Z_LAYER_TOOL_MEASUREMENT, Z_LAYER_TOOL_LOADING } from '../src/config/index.js';
 import {
   ToolType,
@@ -52,6 +53,14 @@ interface RulerToolConfig {
 }
 
 /**
+ * 激活配置选项
+ */
+interface RulerActivateOptions {
+  /** 端点初始位置 */
+  initialPositions?: [{ x: number; y: number }, { x: number; y: number }];
+}
+
+/**
  * 营造尺工具类
  */
 export class RulerTool {
@@ -84,11 +93,6 @@ export class RulerTool {
   
   // 加载动画
   private loadingAnimationId: number | null = null;
-  
-  // 图像模块
-  private targetImage: HTMLImageElement | null = null;
-  private imageLoaded: boolean = false;
-  private imageRect: { x: number; y: number; width: number; height: number } | null = null;
   
   constructor(config: RulerToolConfig) {
     this.config = config;
@@ -138,124 +142,27 @@ export class RulerTool {
   }
   
   /**
-   * 激活工具（基础版本）
+   * 激活工具
+   * @param options 可选的激活配置
    */
-  activate(): void {
+  activate(options?: RulerActivateOptions): void {
     this.state = RulerToolState.POSITIONING;
-    this.resetEndpoints();
+    
+    if (options?.initialPositions) {
+      // 使用指定的初始位置
+      this.endpointA.position = { ...options.initialPositions[0] };
+      this.endpointB.position = { ...options.initialPositions[1] };
+    } else {
+      // 默认：屏幕中心对称分布
+      this.resetEndpoints();
+    }
+    
     this.resetHandStates();
     this.showUI();
     this.render();
     console.log('[RulerTool] 工具激活');
   }
 
-  /**
-   * 激活工具（带目标图像）
-   * 用于测量题场景
-   */
-  activateWithImage(imageUrl: string, points: Point[]): void {
-    this.state = RulerToolState.IDLE;
-    this.imageLoaded = false;
-    
-    // 加载目标图像
-    this.targetImage = new Image();
-    this.targetImage.onload = () => {
-      this.imageLoaded = true;
-      
-      // 计算图像在屏幕上的位置和尺寸
-      this.calculateImageRect();
-      
-      // 将测量点转换为屏幕坐标作为吸附点
-      this.convertPointsToSnapPoints(points);
-      
-      // 重置端点位置（在图像上方居中）
-      this.resetEndpointsOnImage();
-      this.resetHandStates();
-      
-      // 激活工具
-      this.state = RulerToolState.POSITIONING;
-      this.showUI();
-      this.render();
-      
-      console.log('[RulerTool] 工具激活（带图像）');
-    };
-    
-    this.targetImage.onerror = () => {
-      console.error('[RulerTool] 图像加载失败:', imageUrl);
-      // 回退到基础激活
-      this.activate();
-    };
-    
-    this.targetImage.src = imageUrl;
-  }
-
-  /**
-   * 计算图像在屏幕上的位置和尺寸
-   */
-  private calculateImageRect(): void {
-    if (!this.targetImage) return;
-    
-    const screenWidth = window.innerWidth;
-    const screenHeight = window.innerHeight;
-    
-    // 图像占据屏幕宽度的 60%，最大 600px
-    const maxWidth = Math.min(screenWidth * 0.6, 600);
-    const imgWidth = maxWidth;
-    const imgHeight = (imgWidth / this.targetImage.width) * this.targetImage.height;
-    
-    // 居中显示
-    const x = (screenWidth - imgWidth) / 2;
-    const y = (screenHeight - imgHeight) / 2;
-    
-    this.imageRect = { x, y, width: imgWidth, height: imgHeight };
-  }
-
-  /**
-   * 将相对坐标（0-1）转换为屏幕坐标
-   */
-  private convertPointsToSnapPoints(points: Point[]): void {
-    if (!this.imageRect) return;
-    
-    this.snapPoints = points.map((point, index) => ({
-      markerId: `marker-${index}`,
-      position: {
-        x: this.imageRect!.x + point.x * this.imageRect!.width,
-        y: this.imageRect!.y + point.y * this.imageRect!.height
-      }
-    }));
-    
-    console.log('[RulerTool] 吸附点已设置:', this.snapPoints.length, '个点');
-  }
-
-  /**
-   * 在图像上方重置端点位置
-   */
-  private resetEndpointsOnImage(): void {
-    if (!this.imageRect) {
-      this.resetEndpoints();
-      return;
-    }
-    
-    // 端点初始位置在图像上方水平分布
-    const y = this.imageRect.y - 50; // 图像上方 50px
-    const leftX = this.imageRect.x + this.imageRect.width * 0.25;
-    const rightX = this.imageRect.x + this.imageRect.width * 0.75;
-    
-    this.endpointA = {
-      id: 'A',
-      position: { x: leftX, y },
-      state: EndpointState.FREE,
-      loadingProgress: 0
-    };
-    
-    this.endpointB = {
-      id: 'B',
-      position: { x: rightX, y },
-      state: EndpointState.FREE,
-      loadingProgress: 0
-    };
-  }
-  
   /**
    * 停用工具
    */
@@ -343,13 +250,6 @@ export class RulerTool {
     
     if (this.ctx) {
       this.ctx.scale(dpr, dpr);
-    }
-    
-    // 重新计算图像位置和吸附点
-    if (this.imageLoaded && this.targetImage) {
-      this.calculateImageRect();
-      // 注意：窗口大小变化时，吸附点位置需要重新设置
-      // 但这里我们不改变 snapPoints，因为它们是基于点的
     }
     
     this.render();
@@ -594,13 +494,10 @@ export class RulerTool {
     // 清空画布
     ctx.clearRect(0, 0, width, height);
     
-    if (this.state === RulerToolState.IDLE && !this.imageLoaded) return;
+    if (this.state === RulerToolState.IDLE) return;
     
-    // 1. 绘制目标图像（半透明背景）
-    if (this.imageLoaded && this.targetImage && this.imageRect) {
-      this.drawTargetImage(ctx);
-      this.drawSnapMarkers(ctx);
-    }
+    // 1. 绘制吸附点标记（红色脉冲）
+    this.drawSnapMarkers(ctx);
     
     // 2. 绘制连接线
     this.drawLine(ctx);
@@ -621,24 +518,6 @@ export class RulerTool {
     if (this.state === RulerToolState.READY && this.correctValue) {
       this.drawScale(ctx);
     }
-  }
-
-  /**
-   * 绘制目标图像（半透明背景）
-   */
-  private drawTargetImage(ctx: CanvasRenderingContext2D): void {
-    if (!this.targetImage || !this.imageRect) return;
-    
-    ctx.save();
-    ctx.globalAlpha = 0.5; // 半透明，让用户更关注工具
-    ctx.drawImage(
-      this.targetImage,
-      this.imageRect.x,
-      this.imageRect.y,
-      this.imageRect.width,
-      this.imageRect.height
-    );
-    ctx.restore();
   }
 
   /**
@@ -808,11 +687,6 @@ export class RulerTool {
     this.deactivate();
     
     window.removeEventListener('resize', () => this.resizeCanvas());
-    
-    // 清理图像
-    this.targetImage = null;
-    this.imageLoaded = false;
-    this.imageRect = null;
     
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);

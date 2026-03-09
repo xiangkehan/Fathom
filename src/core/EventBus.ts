@@ -154,6 +154,17 @@ type CameraActivateData = {
   correctIndex: number;
 };
 
+type RulerActivateData = {
+  blankId: string;
+  snapPoints: { x: number; y: number }[];
+  correctValue: {
+    chi: number;
+    cun: number;
+    fen: number;
+    totalFen: number;
+  };
+};
+
 type OverlayImageData = {
   image: string;
   keyPoints?: { x: number; y: number }[];
@@ -213,6 +224,7 @@ type Events = {
   'tool:sketch:completed': { blankId: string };
   'tool:camera:activate': CameraActivateData;
   'tool:camera:completed': { blankId: string; selectedIndex: number };
+  'tool:ruler:activate': RulerActivateData;
   'overlay:show:image': OverlayImageData;
   'overlay:show:candidates': OverlayCandidatesData;
   'research:blank:selected': BlankSelectData;
@@ -237,6 +249,7 @@ export type {
   ResearchAnswerData,
   SketchActivateData,
   CameraActivateData,
+  RulerActivateData,
   OverlayImageData,
   OverlayCandidatesData,
   ResearchCompleteData,
