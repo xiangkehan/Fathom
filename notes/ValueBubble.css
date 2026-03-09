@@ -1,0 +1,293 @@
+/**
+ * ValueBubble CSS 样式
+ * 
+ * 数值气泡的视觉效果，包含所有状态样式
+ */
+
+/* 基础样式 */
+.value-bubble {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  height: 44px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid #f59e0b;
+  border-radius: 22px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  will-change: transform, opacity, box-shadow;
+}
+
+/* 内部内容 */
+.value-bubble-content {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 16px;
+}
+
+/* 数值 */
+.value-bubble-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #92400e;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 单位 */
+.value-bubble-unit {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+/* ============================================
+   状态样式
+   ============================================ */
+
+/* APPEARING - 出现中 */
+.value-bubble.state-appearing {
+  opacity: 1;
+  visibility: visible;
+  animation: bubbleAppear 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+@keyframes bubbleAppear {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+/* IDLE - 静止 */
+.value-bubble.state-idle {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* HOVER - 手指接近 */
+.value-bubble.state-hover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 
+    0 6px 20px rgba(245, 158, 11, 0.5),
+    0 0 30px rgba(245, 158, 11, 0.3);
+  border-color: #fbbf24;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* DRAGGING - 拖动中 */
+.value-bubble.state-dragging {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 
+    0 8px 24px rgba(245, 158, 11, 0.6),
+    0 0 40px rgba(245, 158, 11, 0.4);
+  border-color: #f59e0b;
+  transition: none; /* 拖动时无过渡，保证流畅 */
+}
+
+/* NEAR_TARGET - 接近填空 */
+.value-bubble.state-near-target {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1.2);
+  box-shadow: 
+    0 8px 24px rgba(34, 197, 94, 0.6),
+    0 0 40px rgba(34, 197, 94, 0.4);
+  border-color: #22c55e;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  animation: bubbleNearTarget 0.6s ease-in-out infinite;
+}
+
+@keyframes bubbleNearTarget {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+.value-bubble.state-near-target .value-bubble-value {
+  color: #166534;
+}
+
+.value-bubble.state-near-target .value-bubble-unit {
+  color: #15803d;
+}
+
+/* SUBMITTING - 提交中 */
+.value-bubble.state-submitting {
+  opacity: 1;
+  visibility: visible;
+  animation: bubbleSubmit 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes bubbleSubmit {
+  0% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* RETURNING - 回弹中 */
+.value-bubble.state-returning {
+  opacity: 1;
+  visibility: visible;
+  animation: bubbleReturn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+@keyframes bubbleReturn {
+  0% {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* DISAPPEARING - 消失中 */
+.value-bubble.state-disappearing {
+  animation: bubbleDisappear 0.2s ease forwards;
+}
+
+@keyframes bubbleDisappear {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* HIDDEN - 隐藏 */
+.value-bubble.state-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+/* ============================================
+   特殊效果
+   ============================================ */
+
+/* 选中高亮光环 */
+.value-bubble::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border-radius: 26px;
+  border: 2px solid transparent;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.value-bubble.state-hover::before,
+.value-bubble.state-dragging::before {
+  border-color: rgba(245, 158, 11, 0.4);
+  opacity: 1;
+}
+
+.value-bubble.state-near-target::before {
+  border-color: rgba(34, 197, 94, 0.5);
+  opacity: 1;
+}
+
+/* ============================================
+   目标高亮（填空区域）
+   ============================================ */
+
+/* 填空区域高亮样式 - 由外部应用 */
+.blank-segment.value-bubble-target-highlight {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+  animation: targetHighlightPulse 0.6s ease-in-out infinite;
+}
+
+@keyframes targetHighlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.15);
+  }
+}
+
+/* ============================================
+   响应式调整
+   ============================================ */
+
+@media (max-width: 768px) {
+  .value-bubble {
+    min-width: 70px;
+    height: 40px;
+  }
+  
+  .value-bubble-value {
+    font-size: 18px;
+  }
+  
+  .value-bubble-unit {
+    font-size: 12px;
+  }
+  
+  .value-bubble-content {
+    padding: 0 12px;
+  }
+}
+
+/* ============================================
+   无障碍支持
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .value-bubble,
+  .value-bubble::before,
+  .value-bubble-content {
+    animation: none !important;
+    transition: opacity 0.1s ease !important;
+  }
+}
