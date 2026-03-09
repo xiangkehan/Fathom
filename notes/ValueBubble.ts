@@ -5,7 +5,7 @@
  * 支持视觉反馈、磁性吸附、弹性动画
  */
 
-import { Z_LAYER_UI_TOOLTIP } from '../src/config/index.js';
+import { Z_LAYER_TOOL_VALUE_BUBBLE } from '../src/config/index.js';
 
 /** 坐标点 */
 interface Point {
@@ -110,7 +110,7 @@ export class ValueBubble {
     this.element.className = 'value-bubble';
     this.element.style.cssText = `
       position: fixed;
-      z-index: ${Z_LAYER_UI_TOOLTIP};
+      z-index: ${Z_LAYER_TOOL_VALUE_BUBBLE};
       pointer-events: none;
       opacity: 0;
       visibility: hidden;

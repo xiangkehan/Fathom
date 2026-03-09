@@ -46,6 +46,9 @@ export const Z_LAYER_TOOL_LOADING = 46;
 /** 吸附提示点 */
 export const Z_LAYER_TOOL_SNAP_INDICATOR = 48;
 
+/** 数值气泡（测量结果）- 位于虚拟手之下，研究笔记之上 */
+export const Z_LAYER_TOOL_VALUE_BUBBLE = 52;
+
 // =====================================================
 // 虚拟手部层 (50-59)
 // =====================================================
