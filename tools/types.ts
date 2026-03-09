@@ -167,7 +167,7 @@ export interface ToolManagerDeps {
   /** Three.js 相机 */
   camera?: any;
   /** 获取营造尺任务数据的回调 */
-  getRulerTaskData?: () => { snapPoints: SnapPoint[]; correctValue: YingzaoValue } | null;
+  getRulerTaskData?: () => { snapPoints: SnapPoint[] } | null;
 }
 
 /**

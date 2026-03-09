@@ -157,12 +157,6 @@ type CameraActivateData = {
 type RulerActivateData = {
   blankId: string;
   snapPoints: { x: number; y: number }[];
-  correctValue: {
-    chi: number;
-    cun: number;
-    fen: number;
-    totalFen: number;
-  };
 };
 
 type OverlayImageData = {

@@ -163,13 +163,7 @@ export class ResearchNoteManager {
     // 3. 发射事件通知 ToolManager 激活尺子
     this.eventBus.emit('tool:ruler:activate', {
       blankId,
-      snapPoints: screenPoints,
-      correctValue: {
-        chi: Math.floor(config.answer / 100),
-        cun: Math.floor((config.answer % 100) / 10),
-        fen: config.answer % 10,
-        totalFen: config.answer
-      }
+      snapPoints: screenPoints
     });
 
     console.log('[ResearchNoteManager] 尺子激活事件已发送:', blankId);
