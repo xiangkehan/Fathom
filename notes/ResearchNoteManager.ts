@@ -275,16 +275,11 @@ export class ResearchNoteManager {
     const measuredValue = data.value;
     const tolerance = rulerConfig.tolerance || 0;
 
-    // 检查答案是否正确
+    // 检查答案是否正确（仅用于记录，不限制气泡显示）
     const isCorrect = Math.abs(measuredValue - rulerConfig.answer) <= tolerance;
 
-    if (isCorrect) {
-      // 显示数值气泡
-      this.showValueBubble(measuredValue, rulerConfig.unit);
-    } else {
-      // 答案错误，提示重试
-      this.showErrorFeedback('测量结果不准确，请重试');
-    }
+    // 无论答案是否正确，都显示数值气泡
+    this.showValueBubble(measuredValue, rulerConfig.unit);
   }
 
   /**
