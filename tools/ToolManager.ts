@@ -273,9 +273,17 @@ export class ToolManager {
   private onPinchStart(data: any): void {
     const hands = data.hands || [];
     
+    console.log(`[ToolManager] 收到捏合开始事件，手数量: ${hands.length}`);
+    
     // 数值气泡处理（不受工具状态限制）
-    if (this.valueBubble?.isVisible()) {
-      this.handleValueBubblePinchStart(hands);
+    if (this.valueBubble) {
+      const isVisible = this.valueBubble.isVisible();
+      console.log(`[ToolManager] 数值气泡状态 - visible: ${isVisible}`);
+      if (isVisible) {
+        this.handleValueBubblePinchStart(hands);
+      }
+    } else {
+      console.log('[ToolManager] 数值气泡实例不存在');
     }
     
     // 只在工具激活状态下处理工具捏合
@@ -316,9 +324,14 @@ export class ToolManager {
   private onPinchEnd(data: any): void {
     const hands = data.hands || [];
     
+    console.log(`[ToolManager] 收到捏合结束事件，手数量: ${hands.length}`);
+    
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble?.isVisible()) {
+      console.log('[ToolManager] 数值气泡可见，处理捏合结束');
       this.handleValueBubblePinchEnd(hands);
+    } else {
+      console.log('[ToolManager] 数值气泡不可见，跳过');
     }
     
     // 只在工具激活状态下处理工具捏合
@@ -345,9 +358,15 @@ export class ToolManager {
   private onPinchMove(data: any): void {
     const gestures = data.gestures || [];
     
+    console.log(`[ToolManager] 收到捏合移动事件，gestures数量: ${gestures.length}`);
+    
     // 数值气泡处理（不受工具状态限制）
-    if (this.valueBubble?.isVisible() && this.valueBubble?.isDragging()) {
-      this.handleValueBubblePinchMove(gestures);
+    if (this.valueBubble?.isVisible()) {
+      const isDragging = this.valueBubble.isDragging();
+      console.log(`[ToolManager] 数值气泡 visible: true, dragging: ${isDragging}`);
+      if (isDragging) {
+        this.handleValueBubblePinchMove(gestures);
+      }
     }
     
     // 只在工具激活状态下处理工具捏合
@@ -416,17 +435,33 @@ export class ToolManager {
    * 处理数值气泡的捏合开始事件
    */
   private handleValueBubblePinchStart(hands: any[]): void {
+    console.log(`[ToolManager] 处理数值气泡捏合开始，处理 ${hands.length} 只手`);
+    
     hands.forEach((gesture: any) => {
       const handIndex = gesture.handIndex;
       const pinch = gesture.pinch;
-      if (!pinch) return;
+      
+      console.log(`[ToolManager] 处理手 ${handIndex}，pinch状态: ${pinch ? '有' : '无'}`);
+      
+      if (!pinch) {
+        console.log(`[ToolManager] 手 ${handIndex} 没有 pinch 数据，跳过`);
+        return;
+      }
 
       const screenX = pinch.center.x * window.innerWidth;
       const screenY = pinch.center.y * window.innerHeight;
       const position = { x: screenX, y: screenY };
 
-      if (this.valueBubble?.onPinchStart(handIndex, position)) {
-        console.log(`[ToolManager] 数值气泡捏合开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
+      console.log(`[ToolManager] 手 ${handIndex} 捏合位置: (${screenX.toFixed(1)}, ${screenY.toFixed(1)})`);
+      console.log(`[ToolManager] 调用 valueBubble.onPinchStart(${handIndex}, {${screenX.toFixed(1)}, ${screenY.toFixed(1)}})`);
+
+      const hit = this.valueBubble?.onPinchStart(handIndex, position);
+      console.log(`[ToolManager] 数值气泡 onPinchStart 返回值: ${hit}`);
+      
+      if (hit) {
+        console.log(`[ToolManager] ✓ 数值气泡被命中 (手 ${handIndex}) at (${screenX.toFixed(1)}, ${screenY.toFixed(1)})`);
+      } else {
+        console.log(`[ToolManager] ✗ 数值气泡未命中 (手 ${handIndex})`);
       }
     });
   }
@@ -435,6 +470,11 @@ export class ToolManager {
    * 处理数值气泡的捏合移动事件
    */
   private handleValueBubblePinchMove(gestures: any[]): void {
+    const isDragging = this.valueBubble?.isDragging();
+    if (!isDragging) {
+      return;
+    }
+
     gestures.forEach((gesture: any) => {
       const handIndex = gesture.handIndex;
       const pinch = gesture.pinch;
@@ -444,6 +484,7 @@ export class ToolManager {
       const screenY = pinch.center.y * window.innerHeight;
       const position = { x: screenX, y: screenY };
 
+      console.log(`[ToolManager] 数值气泡移动 (手 ${handIndex}): (${screenX.toFixed(1)}, ${screenY.toFixed(1)})`);
       this.valueBubble?.onPinchMove(handIndex, position);
     });
   }
@@ -452,11 +493,13 @@ export class ToolManager {
    * 处理数值气泡的捏合结束事件
    */
   private handleValueBubblePinchEnd(hands: any[]): void {
+    console.log(`[ToolManager] 处理数值气泡捏合结束，处理 ${hands.length} 只手`);
+    
     hands.forEach((gesture: any) => {
       const handIndex = gesture.handIndex;
       
+      console.log(`[ToolManager] 调用 valueBubble.onPinchEnd(${handIndex})`);
       this.valueBubble?.onPinchEnd(handIndex);
-      console.log(`[ToolManager] 数值气泡捏合结束 (手 ${handIndex})`);
     });
   }
 
@@ -464,7 +507,12 @@ export class ToolManager {
    * 设置数值气泡实例
    */
   setValueBubble(valueBubble: any): void {
+    console.log(`[ToolManager] setValueBubble called - valueBubble 是否存在: ${!!valueBubble}`);
+    if (valueBubble) {
+      console.log(`[ToolManager] 数值气泡初始状态 - visible: ${valueBubble.isVisible?.()}`);
+    }
     this.valueBubble = valueBubble;
+    console.log(`[ToolManager] 数值气泡实例已设置`);
   }
 
   /**

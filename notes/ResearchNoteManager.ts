@@ -291,10 +291,17 @@ export class ResearchNoteManager {
    * 显示数值气泡
    */
   private showValueBubble(value: number, unit: string): void {
-    if (!this.valueBubble) return;
+    console.log(`[ResearchNoteManager] showValueBubble called - value: ${value}, unit: ${unit}`);
+    console.log(`[ResearchNoteManager] valueBubble 是否存在: ${!!this.valueBubble}`);
+    
+    if (!this.valueBubble) {
+      console.log('[ResearchNoteManager] valueBubble 不存在，无法显示');
+      return;
+    }
     
     // 获取营造尺刻度显示位置
     const rulerCenter = this.getRulerCenterPosition();
+    console.log(`[ResearchNoteManager] 气泡初始位置: (${rulerCenter.x.toFixed(1)}, ${(rulerCenter.y - 50).toFixed(1)})`);
     
     // 设置目标填空区域
     const blankElement = this.selectedBlankId 
@@ -321,6 +328,8 @@ export class ResearchNoteManager {
       },
       blankId: this.selectedBlankId || ''
     });
+    
+    console.log(`[ResearchNoteManager] 气泡已显示，visible: ${this.valueBubble.isVisible()}`);
   }
 
   /**

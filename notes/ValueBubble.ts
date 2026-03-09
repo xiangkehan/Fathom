@@ -139,7 +139,11 @@ export class ValueBubble {
    * 显示气泡
    */
   show(config: ValueBubbleConfig): void {
+    console.log(`[ValueBubble] show called - value: ${config.value}, unit: ${config.unit}, position: (${config.position.x.toFixed(1)}, ${config.position.y.toFixed(1)})`);
+    console.log(`[ValueBubble] 当前状态: ${this.state}`);
+    
     if (this.state !== BubbleState.HIDDEN) {
+      console.log(`[ValueBubble] 状态不是 HIDDEN，先调用 hide()`);
       this.hide();
     }
     
@@ -148,6 +152,8 @@ export class ValueBubble {
     this.blankId = config.blankId;
     this.position = { ...config.position };
     this.homePosition = { ...config.position };
+    
+    console.log(`[ValueBubble] 设置位置: (${this.position.x.toFixed(1)}, ${this.position.y.toFixed(1)}), hoverThreshold: ${this.config.hoverThreshold}px`);
     
     if (config.magneticThreshold !== undefined) {
       this.config.magneticThreshold = config.magneticThreshold;
@@ -215,16 +221,24 @@ export class ValueBubble {
    * @returns 是否命中并进入拖动状态
    */
   onPinchStart(handIndex: number, position: Point): boolean {
+    console.log(`[ValueBubble] onPinchStart called - handIndex: ${handIndex}, position: (${position.x.toFixed(1)}, ${position.y.toFixed(1)})`);
+    console.log(`[ValueBubble] 当前状态: ${this.state}, 当前拖动手: ${this.draggingHandIndex}`);
+    console.log(`[ValueBubble] 气泡位置: (${this.position.x.toFixed(1)}, ${this.position.y.toFixed(1)})`);
+    
     // 如果已有手在拖动，忽略其他手
     if (this.draggingHandIndex !== null && this.draggingHandIndex !== handIndex) {
+      console.log(`[ValueBubble] 已有手 ${this.draggingHandIndex} 在拖动，忽略手 ${handIndex}`);
       return false;
     }
     
     if (this.state !== BubbleState.IDLE && this.state !== BubbleState.HOVER) {
+      console.log(`[ValueBubble] 状态检查失败 - 当前状态: ${this.state}，需要 IDLE 或 HOVER`);
       return false;
     }
     
     const distance = this.getDistance(position, this.position);
+    console.log(`[ValueBubble] 计算距离 - 捏合位置到气泡中心: ${distance.toFixed(1)}px`);
+    console.log(`[ValueBubble] 命中阈值: ${this.config.hoverThreshold}px`);
     
     if (distance < this.config.hoverThreshold) {
       // 记录拖动的手
@@ -236,10 +250,15 @@ export class ValueBubble {
         y: this.position.y - position.y
       };
       
+      console.log(`[ValueBubble] ✓ 命中！距离 ${distance.toFixed(1)}px < ${this.config.hoverThreshold}px`);
+      console.log(`[ValueBubble] 记录拖动手: ${handIndex}, 偏移量: (${this.dragOffset.x.toFixed(1)}, ${this.dragOffset.y.toFixed(1)})`);
+      
       this.transitionTo(BubbleState.DRAGGING);
+      console.log(`[ValueBubble] 状态已变为 DRAGGING`);
       return true;
     }
     
+    console.log(`[ValueBubble] ✗ 未命中 - 距离 ${distance.toFixed(1)}px >= ${this.config.hoverThreshold}px`);
     return false;
   }
   
@@ -250,9 +269,13 @@ export class ValueBubble {
    */
   onPinchMove(handIndex: number, position: Point): void {
     // 只响应当前拖动的手
-    if (handIndex !== this.draggingHandIndex) return;
+    if (handIndex !== this.draggingHandIndex) {
+      console.log(`[ValueBubble] onPinchMove 忽略 - 手 ${handIndex} 不是当前拖动手 ${this.draggingHandIndex}`);
+      return;
+    }
     
     if (this.state !== BubbleState.DRAGGING && this.state !== BubbleState.NEAR_TARGET) {
+      console.log(`[ValueBubble] onPinchMove 跳过 - 状态 ${this.state} 不符合`);
       return;
     }
     
@@ -261,6 +284,8 @@ export class ValueBubble {
       x: position.x + this.dragOffset.x,
       y: position.y + this.dragOffset.y
     };
+    
+    console.log(`[ValueBubble] onPinchMove - 手 ${handIndex} 移动到 (${newPosition.x.toFixed(1)}, ${newPosition.y.toFixed(1)})`);
     
     // 检查是否接近目标
     const nearTarget = this.checkNearTarget(newPosition);
@@ -290,20 +315,32 @@ export class ValueBubble {
    * @param handIndex - 手索引
    */
   onPinchEnd(handIndex: number): void {
+    console.log(`[ValueBubble] onPinchEnd called - handIndex: ${handIndex}, 当前拖动手: ${this.draggingHandIndex}, 状态: ${this.state}`);
+    
     // 只响应当前拖动的手
-    if (handIndex !== this.draggingHandIndex) return;
+    if (handIndex !== this.draggingHandIndex) {
+      console.log(`[ValueBubble] onPinchEnd 忽略 - 手 ${handIndex} 不是当前拖动手`);
+      return;
+    }
     
     if (this.state !== BubbleState.DRAGGING && this.state !== BubbleState.NEAR_TARGET) {
+      console.log(`[ValueBubble] onPinchEnd 跳过 - 状态 ${this.state} 不符合`);
       return;
     }
     
     // 清除拖动状态
     this.draggingHandIndex = null;
+    console.log(`[ValueBubble] 已清除拖动状态`);
     
     // 检查是否在目标区域内
-    if (this.isOverTarget()) {
+    const isOverTarget = this.isOverTarget();
+    console.log(`[ValueBubble] 检查是否在目标区域: ${isOverTarget}`);
+    
+    if (isOverTarget) {
+      console.log(`[ValueBubble] 在目标区域内，进入 SUBMITTING 状态`);
       this.transitionTo(BubbleState.SUBMITTING);
     } else {
+      console.log(`[ValueBubble] 不在目标区域，进入 RETURNING 状态`);
       this.transitionTo(BubbleState.RETURNING);
     }
   }
@@ -628,13 +665,20 @@ export class ValueBubble {
    * 是否在拖动中
    */
   isDragging(): boolean {
-    return this.state === BubbleState.DRAGGING || this.state === BubbleState.NEAR_TARGET;
+    const dragging = this.state === BubbleState.DRAGGING || this.state === BubbleState.NEAR_TARGET;
+    console.log(`[ValueBubble] isDragging called - 状态: ${this.state}, 返回值: ${dragging}`);
+    return dragging;
   }
   
   /**
    * 是否可见
    */
   isVisible(): boolean {
-    return this.state !== BubbleState.HIDDEN && this.state !== BubbleState.DISAPPEARING;
+    const visible = this.state !== BubbleState.HIDDEN && this.state !== BubbleState.DISAPPEARING;
+    // 只在状态变化时打印，避免刷屏
+    if (Math.random() < 0.1) {
+      console.log(`[ValueBubble] isVisible called - 状态: ${this.state}, 返回值: ${visible}`);
+    }
+    return visible;
   }
 }

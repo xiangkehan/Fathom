@@ -21,7 +21,8 @@ import {
   type SnapPoint,
   type HandToolState,
   type RulerMeasurement,
-  type YingzaoValue
+  type YingzaoValue,
+  type MeasurementPoint
 } from './types.js';
 import { YINGZAO_UNITS } from './config.js';
 
@@ -468,8 +469,73 @@ export class RulerTool {
       // 重置引导吸附机会（验证成功后）
       this.resetHandStates();
       
+      // 计算测量值并触发事件
+      const measurement = this.calculateMeasurement();
+      console.log('[RulerTool] 测量完成:', measurement);
+      
+      // 触发测量完成事件
+      this.config.eventBus.emit('tool:ruler:measurement:complete', {
+        tool: 'ruler',
+        value: measurement.yingzaoDistance.totalFen,
+        measurement: measurement
+      });
+      console.log('[RulerTool] 已触发 tool:ruler:measurement:complete 事件');
+      
       this.render();
     }
+  }
+  
+  /**
+   * 计算测量结果
+   */
+  private calculateMeasurement(): RulerMeasurement {
+    const start: MeasurementPoint = {
+      index: 0,
+      screen: { ...this.endpointA.position },
+      world: { x: this.endpointA.position.x, y: this.endpointA.position.y, z: 0 },
+      timestamp: Date.now()
+    };
+    
+    const end: MeasurementPoint = {
+      index: 1,
+      screen: { ...this.endpointB.position },
+      world: { x: this.endpointB.position.x, y: this.endpointB.position.y, z: 0 },
+      timestamp: Date.now()
+    };
+    
+    // 计算像素距离
+    const pixelDistance = this.getDistance(
+      this.endpointA.position,
+      this.endpointB.position
+    );
+    
+    // 转换为营造尺数值
+    const yingzaoDistance = this.pixelToYingzao(pixelDistance);
+    
+    return {
+      start,
+      end,
+      pixelDistance,
+      yingzaoDistance
+    };
+  }
+  
+  /**
+   * 像素距离转换为营造尺数值
+   */
+  private pixelToYingzao(pixelDistance: number): YingzaoValue {
+    const totalFen = pixelDistance / this.config.pixelToChi;
+    const chi = Math.floor(totalFen / 10);
+    const remainingFen = totalFen % 10;
+    const cun = Math.floor(remainingFen);
+    const fen = Math.round((remainingFen - cun) * 10);
+    
+    return {
+      chi,
+      cun,
+      fen,
+      totalFen: Math.round(totalFen)
+    };
   }
   
   /**
