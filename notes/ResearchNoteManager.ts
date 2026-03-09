@@ -172,7 +172,6 @@ export class ResearchNoteManager {
         transform: translate(-50%, -50%);
         max-width: 60%;
         max-height: 60%;
-        opacity: 0.5;
         pointer-events: none;
         z-index: ${Z_LAYER_UI_TOOLTIP - 10};
         object-fit: contain;
