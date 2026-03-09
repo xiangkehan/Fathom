@@ -38,6 +38,7 @@ export class ResearchNoteManager {
     element: HTMLElement | null;
     isDragging: boolean;
     blankId: string | null;
+    dragOffset: { x: number; y: number };
   } = {
     visible: false,
     value: 0,
@@ -45,7 +46,8 @@ export class ResearchNoteManager {
     position: { x: 0, y: 0 },
     element: null,
     isDragging: false,
-    blankId: null
+    blankId: null,
+    dragOffset: { x: 0, y: 0 }
   };
 
   // 目标建筑图像元素（测量题用）
@@ -338,20 +340,27 @@ export class ResearchNoteManager {
 
     // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
     const hand = data.hands[0];
-    if (!hand || !hand.pinch || !hand.pinch.isPinching) return;
+    if (!hand || !hand.pinch || !hand.pinch.isPinched) return;
 
     const screenX = hand.pinch.center.x * window.innerWidth;
     const screenY = hand.pinch.center.y * window.innerHeight;
     
     // 检查是否捏合在数值气泡上
     const bubbleRect = this.valueBubble.element.getBoundingClientRect();
+    const bubbleCenterX = bubbleRect.left + bubbleRect.width / 2;
+    const bubbleCenterY = bubbleRect.top + bubbleRect.height / 2;
     const distance = Math.sqrt(
-      Math.pow(screenX - bubbleRect.left - bubbleRect.width / 2, 2) +
-      Math.pow(screenY - bubbleRect.top - bubbleRect.height / 2, 2)
+      Math.pow(screenX - bubbleCenterX, 2) +
+      Math.pow(screenY - bubbleCenterY, 2)
     );
 
     if (distance < 50) {
       this.valueBubble.isDragging = true;
+      // 计算手指与气泡中心的偏移量，避免拖动时跳变
+      this.valueBubble.dragOffset = {
+        x: bubbleCenterX - screenX,
+        y: bubbleCenterY - screenY
+      };
       this.valueBubble.element.style.cursor = 'grabbing';
     }
   }
@@ -364,14 +373,18 @@ export class ResearchNoteManager {
 
     // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
     const gesture = data.gestures[0];
-    if (!gesture || !gesture.pinch || !gesture.pinch.isPinching) return;
+    if (!gesture || !gesture.pinch || !gesture.pinch.isPinched) return;
 
     const screenX = gesture.pinch.center.x * window.innerWidth;
     const screenY = gesture.pinch.center.y * window.innerHeight;
     
-    this.valueBubble.position = { x: screenX, y: screenY };
-    this.valueBubble.element.style.left = `${screenX}px`;
-    this.valueBubble.element.style.top = `${screenY}px`;
+    // 应用偏移量，使气泡跟随手指平滑移动
+    const finalX = screenX + this.valueBubble.dragOffset.x;
+    const finalY = screenY + this.valueBubble.dragOffset.y;
+    
+    this.valueBubble.position = { x: finalX, y: finalY };
+    this.valueBubble.element.style.left = `${finalX}px`;
+    this.valueBubble.element.style.top = `${finalY}px`;
   }
 
   /**
@@ -381,6 +394,8 @@ export class ResearchNoteManager {
     if (!this.valueBubble.isDragging) return;
 
     this.valueBubble.isDragging = false;
+    // 重置拖动偏移量
+    this.valueBubble.dragOffset = { x: 0, y: 0 };
     
     if (this.valueBubble.element) {
       this.valueBubble.element.style.cursor = 'default';
