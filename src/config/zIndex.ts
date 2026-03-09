@@ -24,6 +24,9 @@ export const Z_LAYER_CONTENT_PAPER_OVERLAY = 10;
 /** 文献面板 (笔记中的标签页) */
 export const Z_LAYER_CONTENT_PAPER_PANEL = 20;
 
+/** 目标建筑图像 (测量题、素描题显示的图片) */
+export const Z_LAYER_CONTENT_TARGET_IMAGE = 35;
+
 // =====================================================
 // 交互工具层 (30-49)
 // =====================================================

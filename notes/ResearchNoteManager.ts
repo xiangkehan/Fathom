@@ -13,7 +13,7 @@ import type { ToolManager } from '../tools/ToolManager.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
-import { Z_LAYER_UI_TOOLTIP, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
+import { Z_LAYER_UI_TOOLTIP, Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 
 /**
  * 研究笔记管理器类
@@ -173,7 +173,7 @@ export class ResearchNoteManager {
         max-width: 60%;
         max-height: 60%;
         pointer-events: none;
-        z-index: ${Z_LAYER_UI_TOOLTIP - 10};
+        z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE};
         object-fit: contain;
       `;
       document.body.appendChild(this.targetImageElement);
