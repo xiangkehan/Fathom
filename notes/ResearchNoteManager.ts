@@ -13,7 +13,8 @@ import type { ToolManager } from '../tools/ToolManager.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
-import { Z_LAYER_UI_TOOLTIP, Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
+import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
+import { ValueBubble, BubbleState } from './ValueBubble.js';
 
 /**
  * 研究笔记管理器类
@@ -29,26 +30,8 @@ export class ResearchNoteManager {
   // 当前选中的填空
   private selectedBlankId: string | null = null;
   
-  // 数值气泡状态（测量题专用）
-  private valueBubble: {
-    visible: boolean;
-    value: number;
-    unit: string;
-    position: { x: number; y: number };
-    element: HTMLElement | null;
-    isDragging: boolean;
-    blankId: string | null;
-    dragOffset: { x: number; y: number };
-  } = {
-    visible: false,
-    value: 0,
-    unit: '',
-    position: { x: 0, y: 0 },
-    element: null,
-    isDragging: false,
-    blankId: null,
-    dragOffset: { x: 0, y: 0 }
-  };
+  // 数值气泡实例（测量题专用）
+  private valueBubble: ValueBubble | null = null;
 
   // 目标建筑图像元素（测量题用）
   private targetImageElement: HTMLImageElement | null = null;
@@ -69,6 +52,45 @@ export class ResearchNoteManager {
     
     this.setupEventListeners();
     this.createResearchPanel();
+    this.initValueBubble();
+  }
+
+  /**
+   * 初始化数值气泡
+   */
+  private initValueBubble(): void {
+    this.valueBubble = new ValueBubble({
+      onSubmit: (blankId: string, value: number) => {
+        this.submitAnswer(blankId, value);
+      },
+      onCancel: () => {
+        console.log('[ResearchNoteManager] 数值气泡取消');
+      },
+      onStateChange: (from: BubbleState, to: BubbleState) => {
+        console.log(`[ResearchNoteManager] 气泡状态: ${from} -> ${to}`);
+      }
+    });
+
+    // 监听目标高亮事件
+    document.addEventListener('valuebubble:target:highlight', (event: Event) => {
+      const customEvent = event as CustomEvent;
+      const { blankId, highlight } = customEvent.detail;
+      this.highlightBlank(blankId, highlight);
+    });
+  }
+
+  /**
+   * 高亮/取消高亮填空区域
+   */
+  private highlightBlank(blankId: string, highlight: boolean): void {
+    const blankElement = this.researchPanel?.getBlankElement(blankId);
+    if (blankElement) {
+      if (highlight) {
+        blankElement.classList.add('value-bubble-target-highlight');
+      } else {
+        blankElement.classList.remove('value-bubble-target-highlight');
+      }
+    }
   }
 
   /**
@@ -276,48 +298,36 @@ export class ResearchNoteManager {
    * 显示数值气泡
    */
   private showValueBubble(value: number, unit: string): void {
+    if (!this.valueBubble) return;
+    
     // 获取营造尺刻度显示位置
     const rulerCenter = this.getRulerCenterPosition();
     
-    this.valueBubble = {
-      visible: true,
+    // 设置目标填空区域
+    const blankElement = this.selectedBlankId 
+      ? this.researchPanel?.getBlankElement(this.selectedBlankId)
+      : null;
+      
+    if (blankElement && this.selectedBlankId) {
+      const rect = blankElement.getBoundingClientRect();
+      this.valueBubble.setTargetRect({
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom
+      });
+    }
+    
+    // 显示气泡
+    this.valueBubble.show({
       value,
       unit,
       position: {
         x: rulerCenter.x,
         y: rulerCenter.y - 50 // 在营造尺上方
       },
-      element: this.createValueBubbleElement(value, unit),
-      isDragging: false,
-      blankId: this.selectedBlankId
-    };
-  }
-
-  /**
-   * 创建数值气泡元素
-   */
-  private createValueBubbleElement(value: number, unit: string): HTMLElement {
-    const bubble = document.createElement('div');
-    bubble.className = 'value-bubble';
-    bubble.style.cssText = `
-      position: fixed;
-      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-      border: 2px solid #f59e0b;
-      border-radius: 20px;
-      padding: 8px 16px;
-      font-size: 18px;
-      font-weight: 600;
-      color: #92400e;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-      pointer-events: none;
-      z-index: ${Z_LAYER_UI_TOOLTIP};
-      transform: translate(-50%, -50%);
-      transition: transform 0.1s ease;
-    `;
-    bubble.textContent = `${value}${unit}`;
-    
-    document.body.appendChild(bubble);
-    return bubble;
+      blankId: this.selectedBlankId || ''
+    });
   }
 
   /**
@@ -336,33 +346,56 @@ export class ResearchNoteManager {
    * 捏合开始（数值气泡拖动）
    */
   private onPinchStart(data: { hands: any[]; timestamp: number }): void {
-    if (!this.valueBubble.visible || !this.valueBubble.element) return;
+    if (!this.valueBubble?.isVisible()) return;
 
     // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
     const hand = data.hands[0];
     if (!hand || !hand.pinch || !hand.pinch.isPinched) return;
 
-    const screenX = hand.pinch.center.x * window.innerWidth;
-    const screenY = hand.pinch.center.y * window.innerHeight;
+    const pinchPosition = {
+      x: hand.pinch.center.x * window.innerWidth,
+      y: hand.pinch.center.y * window.innerHeight
+    };
     
-    // 检查是否捏合在数值气泡上
-    const bubbleRect = this.valueBubble.element.getBoundingClientRect();
-    const bubbleCenterX = bubbleRect.left + bubbleRect.width / 2;
-    const bubbleCenterY = bubbleRect.top + bubbleRect.height / 2;
-    const distance = Math.sqrt(
-      Math.pow(screenX - bubbleCenterX, 2) +
-      Math.pow(screenY - bubbleCenterY, 2)
-    );
+    // 委托给 ValueBubble 处理
+    this.valueBubble.onPinchStart(pinchPosition);
+  }
 
-    if (distance < 50) {
-      this.valueBubble.isDragging = true;
-      // 计算手指与气泡中心的偏移量，避免拖动时跳变
-      this.valueBubble.dragOffset = {
-        x: bubbleCenterX - screenX,
-        y: bubbleCenterY - screenY
-      };
-      this.valueBubble.element.style.cursor = 'grabbing';
-    }
+  /**
+   * 捏合移动（数值气泡拖动）
+   */
+  private onPinchMove(data: { gestures: any[]; timestamp: number }): void {
+    if (!this.valueBubble?.isDragging()) return;
+
+    // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
+    const gesture = data.gestures[0];
+    if (!gesture || !gesture.pinch || !gesture.pinch.isPinched) return;
+
+    const pinchPosition = {
+      x: gesture.pinch.center.x * window.innerWidth,
+      y: gesture.pinch.center.y * window.innerHeight
+    };
+    
+    // 委托给 ValueBubble 处理
+    this.valueBubble.onPinchMove(pinchPosition);
+  }
+
+  /**
+   * 捏合结束（数值气泡释放）
+   */
+  private onPinchEnd(data: { hands: any[]; timestamp: number }): void {
+    if (!this.valueBubble?.isDragging()) return;
+
+    // 委托给 ValueBubble 处理（会触发 onSubmit 或 onCancel）
+    this.valueBubble.onPinchEnd();
+  }
+
+  /**
+   * 隐藏数值气泡
+   */
+  private hideValueBubble(): void {
+    this.valueBubble?.hide();
+  }
   }
 
   /**
@@ -550,7 +583,10 @@ export class ResearchNoteManager {
    * 销毁管理器
    */
   destroy(): void {
-    this.hideValueBubble();
+    // 销毁数值气泡
+    this.valueBubble?.destroy();
+    this.valueBubble = null;
+    
     this.hideTargetImage();
     
     // 清理图像元素
