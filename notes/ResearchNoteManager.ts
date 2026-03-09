@@ -48,6 +48,9 @@ export class ResearchNoteManager {
     blankId: null
   };
 
+  // 目标建筑图像元素（测量题用）
+  private targetImageElement: HTMLImageElement | null = null;
+
   /**
    * 构造函数
    */
@@ -76,15 +79,15 @@ export class ResearchNoteManager {
     });
 
     // 监听捏合事件（用于数值气泡拖动）
-    this.eventBus.on('hand:pinch:start', (data: any) => {
+    this.eventBus.on('gesture:pinch:start', (data: any) => {
       this.onPinchStart(data);
     });
 
-    this.eventBus.on('hand:pinch:end', (data: any) => {
+    this.eventBus.on('gesture:pinch:end', (data: any) => {
       this.onPinchEnd(data);
     });
 
-    this.eventBus.on('hand:pinch:move', (data: any) => {
+    this.eventBus.on('gesture:pinch', (data: any) => {
       this.onPinchMove(data);
     });
   }
@@ -159,10 +162,36 @@ export class ResearchNoteManager {
    * 显示目标建筑图像
    */
   private showTargetImage(imageUrl: string): void {
-    this.eventBus.emit('overlay:show:image', {
-      image: imageUrl
-    });
+    // 直接创建和管理图像 DOM
+    if (!this.targetImageElement) {
+      this.targetImageElement = document.createElement('img');
+      this.targetImageElement.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        max-width: 60%;
+        max-height: 60%;
+        opacity: 0.5;
+        pointer-events: none;
+        z-index: ${Z_LAYER_UI_TOOLTIP - 10};
+        object-fit: contain;
+      `;
+      document.body.appendChild(this.targetImageElement);
+    }
+    
+    this.targetImageElement.src = imageUrl;
+    this.targetImageElement.style.display = 'block';
     console.log('[ResearchNoteManager] 建筑图像已显示:', imageUrl);
+  }
+
+  /**
+   * 隐藏目标建筑图像
+   */
+  private hideTargetImage(): void {
+    if (this.targetImageElement) {
+      this.targetImageElement.style.display = 'none';
+    }
   }
 
   /**
@@ -305,16 +334,21 @@ export class ResearchNoteManager {
   /**
    * 捏合开始（数值气泡拖动）
    */
-  private onPinchStart(data: any): void {
+  private onPinchStart(data: { hands: any[]; timestamp: number }): void {
     if (!this.valueBubble.visible || !this.valueBubble.element) return;
 
-    const { x, y } = data;
+    // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
+    const hand = data.hands[0];
+    if (!hand || !hand.pinch || !hand.pinch.isPinching) return;
+
+    const screenX = hand.pinch.center.x * window.innerWidth;
+    const screenY = hand.pinch.center.y * window.innerHeight;
     
     // 检查是否捏合在数值气泡上
     const bubbleRect = this.valueBubble.element.getBoundingClientRect();
     const distance = Math.sqrt(
-      Math.pow(x - bubbleRect.left - bubbleRect.width / 2, 2) +
-      Math.pow(y - bubbleRect.top - bubbleRect.height / 2, 2)
+      Math.pow(screenX - bubbleRect.left - bubbleRect.width / 2, 2) +
+      Math.pow(screenY - bubbleRect.top - bubbleRect.height / 2, 2)
     );
 
     if (distance < 50) {
@@ -326,20 +360,25 @@ export class ResearchNoteManager {
   /**
    * 捏合移动（数值气泡拖动）
    */
-  private onPinchMove(data: any): void {
+  private onPinchMove(data: { gestures: any[]; timestamp: number }): void {
     if (!this.valueBubble.isDragging || !this.valueBubble.element) return;
 
-    const { x, y } = data;
-    this.valueBubble.position = { x, y };
+    // 获取第一只手的捏合中心（归一化坐标转屏幕坐标）
+    const gesture = data.gestures[0];
+    if (!gesture || !gesture.pinch || !gesture.pinch.isPinching) return;
+
+    const screenX = gesture.pinch.center.x * window.innerWidth;
+    const screenY = gesture.pinch.center.y * window.innerHeight;
     
-    this.valueBubble.element.style.left = `${x}px`;
-    this.valueBubble.element.style.top = `${y}px`;
+    this.valueBubble.position = { x: screenX, y: screenY };
+    this.valueBubble.element.style.left = `${screenX}px`;
+    this.valueBubble.element.style.top = `${screenY}px`;
   }
 
   /**
    * 捏合结束（数值气泡释放）
    */
-  private onPinchEnd(data: any): void {
+  private onPinchEnd(data: { hands: any[]; timestamp: number }): void {
     if (!this.valueBubble.isDragging) return;
 
     this.valueBubble.isDragging = false;
@@ -498,6 +537,14 @@ export class ResearchNoteManager {
    */
   destroy(): void {
     this.hideValueBubble();
+    this.hideTargetImage();
+    
+    // 清理图像元素
+    if (this.targetImageElement && this.targetImageElement.parentNode) {
+      this.targetImageElement.parentNode.removeChild(this.targetImageElement);
+    }
+    this.targetImageElement = null;
+    
     this.researchPanel?.destroy();
     this.researchPanel = null;
   }
