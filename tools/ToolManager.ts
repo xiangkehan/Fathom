@@ -27,7 +27,7 @@ export class ToolManager {
   // 依赖
   private eventBus: Emitter<Events>;
   private wheel: ToolWheel;
-  private getRulerTaskData?: () => { snapPoints: SnapPoint[]; correctValue: any } | null;
+  private getRulerTaskData?: () => { snapPoints: SnapPoint[] } | null;
 
   // 状态
   private state: ToolState = ToolState.IDLE;
