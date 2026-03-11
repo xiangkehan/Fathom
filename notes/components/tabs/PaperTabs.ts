@@ -132,6 +132,13 @@ export class PaperTabs {
   }
 
   /**
+   * 设置标签切换回调
+   */
+  setOnTabChange(callback: (tabId: string, isHome: boolean) => void): void {
+    this.onTabChange = callback;
+  }
+
+  /**
    * 获取标签实例
    */
   getTab(tabId: string): TabButton | undefined {
