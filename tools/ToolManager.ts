@@ -275,6 +275,34 @@ export class ToolManager {
     
     console.log(`[ToolManager] 收到捏合开始事件，手数量: ${hands.length}`);
     
+    // 检查笔记标签页手势（优先级最高）
+    if (this.noteManager?.getNotePanel?.()?.isShowing?.() && hands.length > 0) {
+      const paperTabs = this.noteManager.getPaperTabs?.();
+      if (paperTabs) {
+        let handled = false;
+        hands.forEach((gesture: any) => {
+          const handIndex = gesture.handIndex ?? 0;
+          const pinch = gesture.pinch;
+          if (!pinch) return;
+          
+          const position = {
+            x: pinch.center.x * window.innerWidth,
+            y: pinch.center.y * window.innerHeight
+          };
+          
+          // 转发手势给 PaperTabs，检查是否命中
+          if (paperTabs.onPinchStart(handIndex, position)) {
+            handled = true;
+          }
+        });
+        
+        if (handled) {
+          console.log('[ToolManager] 标签页手势已处理，跳过其他逻辑');
+          return;
+        }
+      }
+    }
+    
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble) {
       const isVisible = this.valueBubble.isVisible();
@@ -326,6 +354,24 @@ export class ToolManager {
     
     console.log(`[ToolManager] 收到捏合结束事件，手数量: ${hands.length}`);
     
+    // 检查笔记标签页手势
+    if (this.noteManager?.getNotePanel?.()?.isShowing?.() && hands.length > 0) {
+      const paperTabs = this.noteManager.getPaperTabs?.();
+      if (paperTabs) {
+        let handled = false;
+        hands.forEach((gesture: any) => {
+          const handIndex = gesture.handIndex ?? 0;
+          paperTabs.onPinchEnd(handIndex);
+          handled = true;
+        });
+        
+        if (handled) {
+          console.log('[ToolManager] 标签页手势已处理');
+          return;
+        }
+      }
+    }
+    
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble?.isVisible()) {
       console.log('[ToolManager] 数值气泡可见，处理捏合结束');
@@ -359,6 +405,33 @@ export class ToolManager {
     const gestures = data.gestures || [];
     
     console.log(`[ToolManager] 收到捏合移动事件，gestures数量: ${gestures.length}`);
+    
+    // 检查笔记标签页手势
+    if (this.noteManager?.getNotePanel?.()?.isShowing?.() && gestures.length > 0) {
+      const paperTabs = this.noteManager.getPaperTabs?.();
+      if (paperTabs) {
+        let handled = false;
+        gestures.forEach((gesture: any) => {
+          const handIndex = gesture.handIndex ?? 0;
+          const pinch = gesture.pinch;
+          if (!pinch) return;
+          
+          const position = {
+            x: pinch.center.x * window.innerWidth,
+            y: pinch.center.y * window.innerHeight
+          };
+          
+          if (paperTabs.onPinchMove(handIndex, position)) {
+            handled = true;
+          }
+        });
+        
+        if (handled) {
+          console.log('[ToolManager] 标签页手势已处理');
+          return;
+        }
+      }
+    }
     
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble?.isVisible()) {

@@ -100,3 +100,31 @@ export const DEFAULT_CLOSE_ZONE_CONFIG: CloseZoneConfig = {
   opacity: 0.15,
   zIndex: Z_LAYER_PANEL_CLOSE_ZONE
 };
+
+/**
+ * 文献标签数据
+ */
+export interface TabData {
+  /** 标签唯一ID */
+  id: string;
+  /** 标签显示文字 */
+  label: string;
+  /** 图标字符 */
+  icon?: string;
+  /** 完成进度 (0-100) */
+  progress: number;
+  /** 是否为首页标签 */
+  isHome?: boolean;
+}
+
+/**
+ * 文献进度数据
+ */
+export interface PaperProgress {
+  /** 已完成的填空ID列表 */
+  completedBlanks: string[];
+  /** 总填空数 */
+  totalBlanks: number;
+  /** 最后访问时间 */
+  lastAccessed: number;
+}

@@ -1,11 +1,11 @@
 /**
- * ResearchPaperPanel - 研究笔记面板组件
+ * ResearchPaperPanel - 研究笔记面板组件（重构版）
  * 
  * 支持段落式内容组织和填空交互
- * 显示在研究笔记面板的右侧1/3区域
+ * 移除了章节标签页，改为连续滚动显示所有章节内容
  */
 
-import type { ResearchPaper, ResearchChapter, Paragraph, BlankSegment } from '../paper/types.js';
+import type { ResearchPaper, Paragraph, BlankSegment } from '../paper/types.js';
 import { SegmentType, BlankState, ToolType } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
@@ -21,15 +21,11 @@ type OnBlankSelect = (blankId: string, toolType: ToolType, config: any) => void;
  */
 export class ResearchPaperPanel {
   private container: HTMLElement | null = null;
-  private chapterTabsElement: HTMLElement | null = null;
   private contentElement: HTMLElement | null = null;
   
   private paper: ResearchPaper;
   private eventBus: Emitter<Events>;
   private onBlankSelect: OnBlankSelect;
-  
-  // 当前激活的章节索引
-  private activeChapterIndex: number = 0;
   
   // 填空状态映射 (blankId -> BlankState)
   private blankStates: Map<string, BlankState> = new Map();
@@ -99,120 +95,63 @@ export class ResearchPaperPanel {
       color: #292524;
     `;
 
-    // 章节标签页
-    this.chapterTabsElement = document.createElement('div');
-    this.chapterTabsElement.className = 'chapter-tabs';
-    this.chapterTabsElement.style.cssText = `
-      display: flex;
-      border-bottom: 1px solid #e7e5e4;
-      background: #f5f5f4;
-    `;
-
-    // 创建章节标签
-    this.paper.chapters.forEach((chapter, index) => {
-      const tab = this.createChapterTab(chapter, index);
-      this.chapterTabsElement!.appendChild(tab);
-    });
-
-    // 内容区域
+    // 内容区域（直接渲染所有章节）
     this.contentElement = document.createElement('div');
     this.contentElement.className = 'research-content';
     this.contentElement.style.cssText = `
       flex: 1;
       overflow-y: auto;
-      padding: 24px;
+      padding: 20px;
     `;
 
-    // 渲染第一个章节
-    this.renderChapter(0);
+    // 渲染所有章节内容
+    this.renderAllChapters();
 
     // 组装
-    this.container.appendChild(this.chapterTabsElement);
     this.container.appendChild(this.contentElement);
   }
 
   /**
-   * 创建章节标签
+   * 渲染所有章节内容
    */
-  private createChapterTab(chapter: ResearchChapter, index: number): HTMLElement {
-    const isActive = index === this.activeChapterIndex;
-
-    const tab = document.createElement('button');
-    tab.className = `chapter-tab ${isActive ? 'active' : ''}`;
-    tab.style.cssText = `
-      flex: 1;
-      padding: 12px 16px;
-      border: none;
-      background: ${isActive ? '#fafaf9' : 'transparent'};
-      border-bottom: ${isActive ? '2px solid #dc2626' : '2px solid transparent'};
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: ${isActive ? '600' : '400'};
-      color: ${isActive ? '#dc2626' : '#78716c'};
-      transition: all 0.2s ease;
-    `;
-    tab.textContent = chapter.title;
-
-    // 点击事件
-    tab.addEventListener('click', () => {
-      this.switchChapter(index);
-    });
-
-    // 悬停效果
-    tab.addEventListener('mouseenter', () => {
-      if (index !== this.activeChapterIndex) {
-        tab.style.background = '#f0f0ef';
-      }
-    });
-
-    tab.addEventListener('mouseleave', () => {
-      if (index !== this.activeChapterIndex) {
-        tab.style.background = 'transparent';
-      }
-    });
-
-    return tab;
-  }
-
-  /**
-   * 切换章节
-   */
-  private switchChapter(index: number): void {
-    if (index === this.activeChapterIndex) return;
-
-    this.activeChapterIndex = index;
-
-    // 更新标签页样式
-    const tabs = this.chapterTabsElement?.querySelectorAll('.chapter-tab');
-    tabs?.forEach((tab, i) => {
-      const isActive = i === index;
-      (tab as HTMLElement).style.background = isActive ? '#fafaf9' : 'transparent';
-      (tab as HTMLElement).style.borderBottom = isActive ? '2px solid #dc2626' : '2px solid transparent';
-      (tab as HTMLElement).style.fontWeight = isActive ? '600' : '400';
-      (tab as HTMLElement).style.color = isActive ? '#dc2626' : '#78716c';
-    });
-
-    // 重新渲染内容
-    this.renderChapter(index);
-  }
-
-  /**
-   * 渲染章节内容
-   */
-  private renderChapter(index: number): void {
+  private renderAllChapters(): void {
     if (!this.contentElement) return;
 
     // 清空内容
     this.contentElement.innerHTML = '';
     this.blankElements.clear();
 
-    const chapter = this.paper.chapters[index];
+    // 按顺序渲染每个章节
+    this.paper.chapters.forEach((chapter, chapterIndex) => {
+      // 创建章节容器
+      const chapterSection = document.createElement('section');
+      chapterSection.className = 'research-chapter';
+      chapterSection.dataset.chapterIndex = chapterIndex.toString();
+      chapterSection.style.cssText = `
+        margin-bottom: 32px;
+      `;
 
-    // 渲染每个段落
-    chapter.paragraphs.forEach(paragraph => {
-      const paragraphElement = this.createParagraph(paragraph);
-      this.contentElement!.appendChild(paragraphElement);
+      // 章节标题
+      const chapterHeader = document.createElement('h2');
+      chapterHeader.className = 'chapter-title';
+      chapterHeader.textContent = chapter.title;
+      chapterHeader.style.cssText = `
+        font-size: 20px;
+        font-weight: 600;
+        color: #1c1917;
+        margin: 0 0 16px 0;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #dc2626;
+      `;
+      chapterSection.appendChild(chapterHeader);
+
+      // 渲染段落
+      chapter.paragraphs.forEach(paragraph => {
+        const paragraphElement = this.createParagraph(paragraph);
+        chapterSection.appendChild(paragraphElement);
+      });
+
+      this.contentElement!.appendChild(chapterSection);
     });
   }
 
@@ -223,7 +162,7 @@ export class ResearchPaperPanel {
     const element = document.createElement('div');
     element.className = 'research-paragraph';
     element.style.cssText = `
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     `;
 
     // 渲染每个片段
@@ -710,13 +649,6 @@ export class ResearchPaperPanel {
   }
 
   /**
-   * 获取当前章节
-   */
-  getActiveChapter(): ResearchChapter {
-    return this.paper.chapters[this.activeChapterIndex];
-  }
-
-  /**
    * 获取填空状态
    */
   getBlankState(blankId: string): BlankState | undefined {
@@ -752,6 +684,33 @@ export class ResearchPaperPanel {
   }
 
   /**
+   * 获取已完成填空数量
+   */
+  getCompletedCount(): number {
+    let count = 0;
+    this.blankStates.forEach(state => {
+      if (state === BlankState.COMPLETED) count++;
+    });
+    return count;
+  }
+
+  /**
+   * 获取总填空数量
+   */
+  getTotalBlankCount(): number {
+    return this.blankStates.size;
+  }
+
+  /**
+   * 计算完成进度（0-100）
+   */
+  getProgress(): number {
+    const total = this.getTotalBlankCount();
+    if (total === 0) return 100;
+    return Math.round((this.getCompletedCount() / total) * 100);
+  }
+
+  /**
    * 销毁面板
    */
   destroy(): void {
@@ -765,7 +724,8 @@ export class ResearchPaperPanel {
     }
     
     this.container = null;
-    this.chapterTabsElement = null;
     this.contentElement = null;
   }
 }
+
+export default ResearchPaperPanel;

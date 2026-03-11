@@ -1,25 +1,37 @@
 /**
- * NotePanel - 研究笔记面板组件
+ * NotePanel - 研究笔记面板组件（重构版）
  * 
- * 显示在屏幕右侧1/3区域
- * 卡片式设计，带阴影和圆角
- * 根据拖拽进度从右侧滑入
- * z-index 15（高于UI层z-index 10）
+ * 左右分栏结构：
+ * - 左侧：标签区（书签式标签页）
+ * - 右侧：内容区（动态内容切换）
+ * 
+ * 支持内容切换动画：旧内容左滑出，新内容右滑入
  */
 
 import type { NotePanelConfig } from './types.js';
 import { DEFAULT_NOTE_PANEL_CONFIG } from './types.js';
+import { PaperTabs } from './components/tabs/PaperTabs.js';
+
+export interface NotePanelOptions {
+  config?: Partial<NotePanelConfig>;
+  onTabChange?: (tabId: string, isHome: boolean) => void;
+}
 
 export class NotePanel {
   private container: HTMLElement | null = null;
   private panelElement: HTMLElement | null = null;
-  private contentElement: HTMLElement | null = null;
+  private tabsArea: HTMLElement | null = null;
+  private contentArea: HTMLElement | null = null;
+  private paperTabs: PaperTabs | null = null;
   
   private config: NotePanelConfig;
+  private onTabChange?: (tabId: string, isHome: boolean) => void;
   private isVisible = false;
+  private isAnimating = false;
 
-  constructor(config: Partial<NotePanelConfig> = {}) {
-    this.config = { ...DEFAULT_NOTE_PANEL_CONFIG, ...config };
+  constructor(options: NotePanelOptions = {}) {
+    this.config = { ...DEFAULT_NOTE_PANEL_CONFIG, ...options.config };
+    this.onTabChange = options.onTabChange;
     this.createElements();
   }
 
@@ -27,7 +39,7 @@ export class NotePanel {
    * 创建DOM元素
    */
   private createElements(): void {
-    // 创建容器（全屏定位，用于遮罩和定位）
+    // 创建容器（全屏定位）
     this.container = document.createElement('div');
     this.container.className = 'note-panel-container';
     this.container.style.cssText = `
@@ -59,21 +71,37 @@ export class NotePanel {
       pointer-events: auto;
       overflow: hidden;
       display: flex;
-      flex-direction: column;
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
                   opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     `;
 
-    // 创建头部
+    // 创建标签区（左侧）
+    this.tabsArea = document.createElement('div');
+    this.tabsArea.className = 'note-panel-tabs';
+    this.tabsArea.style.cssText = `
+      width: 80px;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border-right: 1px solid rgba(0,0,0,0.06);
+      position: relative;
+      flex-shrink: 0;
+    `;
+
+    // 创建头部（放在标签区上方或作为面板header）
     const header = document.createElement('div');
     header.className = 'note-panel-header';
     header.style.cssText = `
-      padding: 20px 24px;
+      position: absolute;
+      top: 0;
+      left: 80px;
+      right: 0;
+      padding: 16px 20px;
       border-bottom: 1px solid rgba(0,0,0,0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      z-index: 10;
     `;
 
     // 标题
@@ -81,7 +109,7 @@ export class NotePanel {
     title.textContent = '研究笔记';
     title.style.cssText = `
       margin: 0;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 600;
       color: #1e293b;
       display: flex;
@@ -92,8 +120,8 @@ export class NotePanel {
     // 添加书籍图标
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     icon.setAttribute('viewBox', '0 0 24 24');
-    icon.setAttribute('width', '20');
-    icon.setAttribute('height', '20');
+    icon.setAttribute('width', '18');
+    icon.setAttribute('height', '18');
     icon.style.cssText = 'fill: #2563eb;';
     icon.innerHTML = `
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
@@ -103,27 +131,137 @@ export class NotePanel {
 
     header.appendChild(title);
 
-    // 创建内容区域
-    this.contentElement = document.createElement('div');
-    this.contentElement.className = 'note-panel-content';
-    this.contentElement.style.cssText = `
+    // 创建内容区（右侧）
+    this.contentArea = document.createElement('div');
+    this.contentArea.className = 'note-panel-content';
+    this.contentArea.style.cssText = `
       flex: 1;
-      padding: 24px;
+      padding: 60px 20px 20px;
       overflow-y: auto;
+      overflow-x: hidden;
       color: #334155;
       line-height: 1.6;
+      position: relative;
     `;
 
-    // 内容区域将由PaperPanel填充
-    // 这里先留空，等待setPaperPanel调用
+    // 初始化标签系统
+    this.paperTabs = new PaperTabs({
+      container: this.tabsArea,
+      onTabChange: (tabId, isHome) => {
+        this.onTabChange?.(tabId, isHome);
+      }
+    });
+
+    // 默认初始化首页标签
+    this.paperTabs.initializeHomeTab();
 
     // 组装
+    this.panelElement.appendChild(this.tabsArea);
     this.panelElement.appendChild(header);
-    this.panelElement.appendChild(this.contentElement);
+    this.panelElement.appendChild(this.contentArea);
     this.container.appendChild(this.panelElement);
 
     // 添加到DOM
     document.body.appendChild(this.container);
+  }
+
+  /**
+   * 获取标签系统实例
+   */
+  getPaperTabs(): PaperTabs | null {
+    return this.paperTabs;
+  }
+
+  /**
+   * 获取内容区域元素
+   */
+  getContentArea(): HTMLElement | null {
+    return this.contentArea;
+  }
+
+  /**
+   * 切换内容（带动画）
+   * @param newContent 新内容元素
+   */
+  switchContent(newContent: HTMLElement): void {
+    if (!this.contentArea || this.isAnimating) return;
+
+    this.isAnimating = true;
+    const oldContent = this.contentArea.firstElementChild as HTMLElement;
+
+    // 准备新内容
+    newContent.style.cssText += `
+      position: absolute;
+      top: 60px;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    `;
+
+    if (oldContent) {
+      // 旧内容左滑出
+      oldContent.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+      oldContent.style.opacity = '0';
+      oldContent.style.transform = 'translateX(-50px)';
+
+      // 动画结束后移除旧内容
+      setTimeout(() => {
+        oldContent.remove();
+        
+        // 添加新内容
+        this.contentArea?.appendChild(newContent);
+        
+        // 强制重绘
+        newContent.offsetHeight;
+        
+        // 新内容滑入
+        requestAnimationFrame(() => {
+          newContent.style.opacity = '1';
+          newContent.style.transform = 'translateX(0)';
+          
+          setTimeout(() => {
+            newContent.style.position = 'static';
+            newContent.style.top = 'auto';
+            newContent.style.left = 'auto';
+            newContent.style.right = 'auto';
+            newContent.style.bottom = 'auto';
+            this.isAnimating = false;
+          }, 300);
+        });
+      }, 300);
+    } else {
+      // 直接添加新内容
+      this.contentArea.appendChild(newContent);
+      
+      // 强制重绘
+      newContent.offsetHeight;
+      
+      // 新内容滑入
+      requestAnimationFrame(() => {
+        newContent.style.opacity = '1';
+        newContent.style.transform = 'translateX(0)';
+        
+        setTimeout(() => {
+          newContent.style.position = 'static';
+          newContent.style.top = 'auto';
+          newContent.style.left = 'auto';
+          newContent.style.right = 'auto';
+          newContent.style.bottom = 'auto';
+          this.isAnimating = false;
+        }, 300);
+      });
+    }
+  }
+
+  /**
+   * 清空内容区域
+   */
+  clearContent(): void {
+    if (!this.contentArea) return;
+    this.contentArea.innerHTML = '';
   }
 
   /**
@@ -135,12 +273,7 @@ export class NotePanel {
 
     const clampedProgress = Math.max(0, Math.min(1, progress));
     
-    // 从右侧滑入：transform translateX
-    // progress 0 -> translateX(0) (隐藏在右侧)
-    // progress 1 -> translateX(-100%) (完全显示)
     const translateX = -clampedProgress * this.config.width;
-    
-    // 同时调整透明度
     const opacity = 0.3 + clampedProgress * 0.7;
 
     this.panelElement.style.transform = `translateX(${translateX}vw)`;
@@ -186,13 +319,6 @@ export class NotePanel {
     return this.isVisible;
   }
 
-   /**
-    * 获取内容元素（用于外部添加内容）
-    */
-   getContentElement(): HTMLElement | null {
-     return this.contentElement;
-   }
-
   /**
    * 获取面板元素
    */
@@ -204,11 +330,17 @@ export class NotePanel {
    * 销毁组件
    */
   destroy(): void {
+    this.paperTabs?.destroy();
+    this.paperTabs = null;
+    
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);
     }
     this.container = null;
     this.panelElement = null;
-    this.contentElement = null;
+    this.tabsArea = null;
+    this.contentArea = null;
   }
 }
+
+export default NotePanel;

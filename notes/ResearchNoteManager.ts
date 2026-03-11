@@ -1,8 +1,8 @@
 /**
- * ResearchNoteManager - 研究笔记管理器
+ * ResearchNoteManager - 研究笔记管理器（重构版）
  * 
- * 集成研究笔记面板和工具交互
- * 处理填空选中、工具呼出、答案提交等逻辑
+ * 支持多篇文献管理和切换
+ * 集成标签页系统、文献选择器、研究面板
  */
 
 import type { ResearchPaper, BlankSegment, RulerBlankConfig, SketchBlankConfig, CameraBlankConfig } from '../paper/types.js';
@@ -13,6 +13,8 @@ import type { ToolManager } from '../tools/ToolManager.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
+import { PaperTabs, TabData } from './components/tabs/PaperTabs.js';
+import { PaperSelector } from './components/paper/PaperSelector.js';
 import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 import { ValueBubble, BubbleState } from './ValueBubble.js';
 
@@ -20,39 +22,235 @@ import { ValueBubble, BubbleState } from './ValueBubble.js';
  * 研究笔记管理器类
  */
 export class ResearchNoteManager {
-  private paper: ResearchPaper;
+  // 依赖
   private eventBus: Emitter<Events>;
   private toolManager: ToolManager;
   private notePanel: NotePanel;
-  
+
+  // 文献数据
+  private papers: Map<string, ResearchPaper> = new Map();
+  private currentPaperId: string | null = null;
+
+  // 子组件
+  private paperTabs: PaperTabs | null = null;
+  private paperSelector: PaperSelector | null = null;
   private researchPanel: ResearchPaperPanel | null = null;
-  
+
   // 当前选中的填空
   private selectedBlankId: string | null = null;
-  
+
   // 数值气泡实例（测量题专用）
   private valueBubble: ValueBubble | null = null;
 
   // 目标建筑图像元素（测量题用）
   private targetImageElement: HTMLImageElement | null = null;
 
+  // 进度存储key前缀
+  private static readonly PROGRESS_KEY_PREFIX = 'fathom_paper_progress_';
+
   /**
    * 构造函数
    */
   constructor(
-    paper: ResearchPaper,
+    papers: ResearchPaper[],
     eventBus: Emitter<Events>,
     toolManager: ToolManager,
     notePanel: NotePanel
   ) {
-    this.paper = paper;
     this.eventBus = eventBus;
     this.toolManager = toolManager;
     this.notePanel = notePanel;
-    
+
+    // 初始化文献数据
+    papers.forEach(paper => this.papers.set(paper.id, paper));
+
+    // 初始化组件
+    this.initializeComponents();
     this.setupEventListeners();
-    this.createResearchPanel();
     this.initValueBubble();
+
+    // 注册到ToolManager（用于手势转发）
+    this.toolManager.setNoteManager(this);
+  }
+
+  /**
+   * 初始化子组件
+   */
+  private initializeComponents(): void {
+    // 获取标签系统
+    this.paperTabs = this.notePanel.getPaperTabs();
+
+    if (this.paperTabs) {
+      // 为每个文献创建标签
+      this.papers.forEach(paper => {
+        const progress = this.getPaperProgress(paper.id);
+        const tabData: TabData = {
+          id: paper.id,
+          label: paper.title,
+          icon: '📄',
+          progress
+        };
+        this.paperTabs!.addTab(tabData);
+      });
+
+      // 监听标签切换
+      this.paperTabs.setOnTabChange?.((tabId, isHome) => {
+        this.onTabChanged(tabId, isHome);
+      });
+    }
+
+    // 初始化文献选择器（首页）
+    const contentArea = this.notePanel.getContentArea();
+    if (contentArea) {
+      this.paperSelector = new PaperSelector({
+        container: contentArea,
+        papers: Array.from(this.papers.values()),
+        onSelect: (paperId) => this.loadPaper(paperId),
+        getPaperProgress: (paperId) => this.getPaperProgress(paperId)
+      });
+    }
+  }
+
+  /**
+   * 标签切换回调
+   */
+  private onTabChanged(tabId: string, isHome: boolean): void {
+    if (isHome) {
+      // 显示文献选择器
+      this.showPaperSelector();
+    } else {
+      // 加载文献
+      this.loadPaper(tabId);
+    }
+  }
+
+  /**
+   * 显示文献选择器
+   */
+  private showPaperSelector(): void {
+    if (!this.paperSelector) return;
+
+    // 销毁当前研究面板
+    if (this.researchPanel) {
+      this.researchPanel.destroy();
+      this.researchPanel = null;
+    }
+
+    this.currentPaperId = null;
+    this.selectedBlankId = null;
+
+    // 更新选择器进度
+    this.papers.forEach((_, paperId) => {
+      const progress = this.getPaperProgress(paperId);
+      this.paperSelector?.updatePaperProgress(paperId, progress);
+    });
+
+    // 切换到选择器
+    this.notePanel.switchContent(this.paperSelector.getElement());
+  }
+
+  /**
+   * 加载文献
+   */
+  loadPaper(paperId: string): void {
+    const paper = this.papers.get(paperId);
+    if (!paper) {
+      console.error(`[ResearchNoteManager] 文献不存在: ${paperId}`);
+      return;
+    }
+
+    // 如果已经在显示该文献，不做任何操作
+    if (this.currentPaperId === paperId && this.researchPanel) {
+      return;
+    }
+
+    console.log(`[ResearchNoteManager] 加载文献: ${paper.title}`);
+
+    // 销毁旧面板
+    if (this.researchPanel) {
+      // 保存进度
+      if (this.currentPaperId) {
+        this.savePaperProgress(this.currentPaperId, this.researchPanel.getProgress());
+      }
+      this.researchPanel.destroy();
+    }
+
+    // 创建新面板
+    this.currentPaperId = paperId;
+    this.researchPanel = new ResearchPaperPanel(
+      paper,
+      this.eventBus,
+      (blankId: string, toolType: ToolType, config: any) => {
+        this.onBlankSelected(blankId, toolType, config);
+      }
+    );
+
+    // 恢复已完成的答案
+    this.restorePaperProgress(paperId);
+
+    // 切换到新面板
+    this.notePanel.switchContent(this.researchPanel.getElement());
+
+    // 更新标签选中状态
+    this.paperTabs?.selectTab(paperId);
+
+    // 发送事件
+    this.eventBus.emit('paper:loaded', { paper });
+  }
+
+  /**
+   * 获取文献进度（从localStorage）
+   */
+  getPaperProgress(paperId: string): number {
+    try {
+      const key = ResearchNoteManager.PROGRESS_KEY_PREFIX + paperId;
+      const data = localStorage.getItem(key);
+      if (data) {
+        const progress = JSON.parse(data);
+        return progress.percentage || 0;
+      }
+    } catch (e) {
+      console.error('[ResearchNoteManager] 读取进度失败:', e);
+    }
+    return 0;
+  }
+
+  /**
+   * 保存文献进度（到localStorage）
+   */
+  savePaperProgress(paperId: string, percentage: number): void {
+    try {
+      const key = ResearchNoteManager.PROGRESS_KEY_PREFIX + paperId;
+      const data = {
+        paperId,
+        percentage,
+        timestamp: Date.now()
+      };
+      localStorage.setItem(key, JSON.stringify(data));
+
+      // 更新标签进度
+      this.paperTabs?.updateTabProgress(paperId, percentage);
+      this.paperSelector?.updatePaperProgress(paperId, percentage);
+    } catch (e) {
+      console.error('[ResearchNoteManager] 保存进度失败:', e);
+    }
+  }
+
+  /**
+   * 恢复文献进度
+   */
+  private restorePaperProgress(paperId: string): void {
+    try {
+      const key = ResearchNoteManager.PROGRESS_KEY_PREFIX + paperId;
+      const data = localStorage.getItem(key);
+      if (data && this.researchPanel) {
+        const progress = JSON.parse(data);
+        // 这里可以根据需要恢复更详细的进度状态
+        console.log(`[ResearchNoteManager] 恢复文献进度: ${progress.percentage}%`);
+      }
+    } catch (e) {
+      console.error('[ResearchNoteManager] 恢复进度失败:', e);
+    }
   }
 
   /**
@@ -78,7 +276,7 @@ export class ResearchNoteManager {
       this.highlightBlank(blankId, highlight);
     });
 
-    // 将数值气泡实例注册到 ToolManager（用于统一手势处理）
+    // 将数值气泡实例注册到 ToolManager
     this.toolManager.setValueBubble(this.valueBubble);
   }
 
@@ -104,29 +302,13 @@ export class ResearchNoteManager {
     this.eventBus.on('tool:ruler:measurement:complete', (data: any) => {
       this.onRulerMeasurementComplete(data);
     });
-    
-    // 注意：数值气泡手势由 ToolManager 统一处理
-    // ResearchNoteManager 不再监听 gesture:pinch 事件
-  }
 
-  /**
-   * 创建研究笔记面板
-   */
-  private createResearchPanel(): void {
-    this.researchPanel = new ResearchPaperPanel(
-      this.paper,
-      this.eventBus,
-      (blankId: string, toolType: ToolType, config: any) => {
-        this.onBlankSelected(blankId, toolType, config);
+    // 监听文献完成事件
+    this.eventBus.on('research:all:completed', (data: any) => {
+      if (this.currentPaperId) {
+        this.savePaperProgress(this.currentPaperId, 100);
       }
-    );
-
-    // 将研究面板添加到笔记面板的内容区域
-    const contentElement = this.notePanel.getContentElement();
-    if (contentElement) {
-      contentElement.innerHTML = '';
-      contentElement.appendChild(this.researchPanel.getElement());
-    }
+    });
   }
 
   /**
@@ -134,7 +316,7 @@ export class ResearchNoteManager {
    */
   private onBlankSelected(blankId: string, toolType: ToolType, config: any): void {
     this.selectedBlankId = blankId;
-    
+
     // 根据工具类型呼出对应工具
     switch (toolType) {
       case ToolType.RULER:
@@ -151,10 +333,9 @@ export class ResearchNoteManager {
 
   /**
    * 激活营造尺工具
-   * 显示目标建筑图像并通过事件通知 ToolManager 激活尺子
    */
   private activateRulerTool(blankId: string, config: RulerBlankConfig): void {
-    // 1. 显示建筑图片覆盖层（ResearchNoteManager 的职责）
+    // 1. 显示建筑图片覆盖层
     this.showTargetImage(config.targetImage);
 
     // 2. 将相对坐标(0-1)转换为屏幕坐标
@@ -173,7 +354,6 @@ export class ResearchNoteManager {
    * 显示目标建筑图像
    */
   private showTargetImage(imageUrl: string): void {
-    // 直接创建和管理图像 DOM
     if (!this.targetImageElement) {
       this.targetImageElement = document.createElement('img');
       this.targetImageElement.style.cssText = `
@@ -189,7 +369,7 @@ export class ResearchNoteManager {
       `;
       document.body.appendChild(this.targetImageElement);
     }
-    
+
     this.targetImageElement.src = imageUrl;
     this.targetImageElement.style.display = 'block';
     console.log('[ResearchNoteManager] 建筑图像已显示:', imageUrl);
@@ -211,10 +391,8 @@ export class ResearchNoteManager {
     const screenWidth = window.innerWidth;
     const screenHeight = window.innerHeight;
 
-    // 图像占据屏幕宽度的 60%，最大 600px（与 RulerTool 之前的逻辑一致）
     const maxWidth = Math.min(screenWidth * 0.6, 600);
     const imgWidth = maxWidth;
-    // 假设图像是正方形或需要保持比例，这里简化处理
     const imgHeight = imgWidth;
 
     const imgX = (screenWidth - imgWidth) / 2;
@@ -230,10 +408,8 @@ export class ResearchNoteManager {
    * 激活素描工具
    */
   private activateSketchTool(blankId: string, config: SketchBlankConfig): void {
-    // 显示目标图像在主屏幕上
     this.showSketchTarget(config);
-    
-    // 发送事件通知工具管理器
+
     this.eventBus.emit('tool:sketch:activate', {
       blankId,
       targetImage: config.targetImage,
@@ -245,10 +421,8 @@ export class ResearchNoteManager {
    * 激活拍照工具
    */
   private activateCameraTool(blankId: string, config: CameraBlankConfig): void {
-    // 显示候选图像在主屏幕上
     this.showCameraCandidates(config);
-    
-    // 发送事件通知工具管理器
+
     this.eventBus.emit('tool:camera:activate', {
       blankId,
       candidates: config.candidates,
@@ -267,10 +441,6 @@ export class ResearchNoteManager {
 
     const rulerConfig = blankConfig.config as RulerBlankConfig;
     const measuredValue = data.value;
-    const tolerance = rulerConfig.tolerance || 0;
-
-    // 检查答案是否正确（仅用于记录，不限制气泡显示）
-    const isCorrect = Math.abs(measuredValue - rulerConfig.answer) <= tolerance;
 
     // 无论答案是否正确，都显示数值气泡
     this.showValueBubble(measuredValue, rulerConfig.unit);
@@ -280,23 +450,17 @@ export class ResearchNoteManager {
    * 显示数值气泡
    */
   private showValueBubble(value: number, unit: string): void {
-    console.log(`[ResearchNoteManager] showValueBubble called - value: ${value}, unit: ${unit}`);
-    console.log(`[ResearchNoteManager] valueBubble 是否存在: ${!!this.valueBubble}`);
-    
-    if (!this.valueBubble) {
-      console.log('[ResearchNoteManager] valueBubble 不存在，无法显示');
-      return;
-    }
-    
-    // 获取营造尺刻度显示位置
+    console.log(`[ResearchNoteManager] showValueBubble: ${value} ${unit}`);
+
+    if (!this.valueBubble) return;
+
     const rulerCenter = this.getRulerCenterPosition();
-    console.log(`[ResearchNoteManager] 气泡初始位置: (${rulerCenter.x.toFixed(1)}, ${(rulerCenter.y - 50).toFixed(1)})`);
-    
+
     // 设置目标填空区域
-    const blankElement = this.selectedBlankId 
+    const blankElement = this.selectedBlankId
       ? this.researchPanel?.getBlankElement(this.selectedBlankId)
       : null;
-      
+
     if (blankElement && this.selectedBlankId) {
       const rect = blankElement.getBoundingClientRect();
       this.valueBubble.setTargetRect({
@@ -306,27 +470,23 @@ export class ResearchNoteManager {
         bottom: rect.bottom
       });
     }
-    
+
     // 显示气泡
     this.valueBubble.show({
       value,
       unit,
       position: {
         x: rulerCenter.x,
-        y: rulerCenter.y - 50 // 在营造尺上方
+        y: rulerCenter.y - 50
       },
       blankId: this.selectedBlankId || ''
     });
-    
-    console.log(`[ResearchNoteManager] 气泡已显示，visible: ${this.valueBubble.isVisible()}`);
   }
 
   /**
    * 获取营造尺中心位置
    */
   private getRulerCenterPosition(): { x: number; y: number } {
-    // 这里应该从RulerTool获取实际位置
-    // 暂时返回屏幕中心
     return {
       x: window.innerWidth / 2,
       y: window.innerHeight / 2
@@ -334,31 +494,17 @@ export class ResearchNoteManager {
   }
 
   /**
-   * 隐藏数值气泡
-   */
-  private hideValueBubble(): void {
-    this.valueBubble?.hide();
-  }
-
-  /**
-   * 数值气泡弹回动画
-   */
-  private animateBubbleReturn(): void {
-    // 通过 ValueBubble 提供的方法获取返回位置
-    const rulerCenter = this.getRulerCenterPosition();
-    
-    this.valueBubble?.returnTo({
-      x: rulerCenter.x,
-      y: rulerCenter.y - 50
-    });
-  }
-
-  /**
    * 提交答案
    */
   private submitAnswer(blankId: string, answer: number | boolean): void {
     this.researchPanel?.updateBlankAnswer(blankId, answer);
-    
+
+    // 保存进度
+    if (this.currentPaperId && this.researchPanel) {
+      const progress = this.researchPanel.getProgress();
+      this.savePaperProgress(this.currentPaperId, progress);
+    }
+
     // 发送答案提交事件
     this.eventBus.emit('research:answer:submitted', {
       blankId,
@@ -370,7 +516,6 @@ export class ResearchNoteManager {
    * 显示素描目标
    */
   private showSketchTarget(config: SketchBlankConfig): void {
-    // 在主屏幕上显示目标图像
     this.eventBus.emit('overlay:show:image', {
       image: config.targetImage,
       keyPoints: config.keyPoints
@@ -381,46 +526,21 @@ export class ResearchNoteManager {
    * 显示拍照候选
    */
   private showCameraCandidates(config: CameraBlankConfig): void {
-    // 在主屏幕上显示候选图像
     this.eventBus.emit('overlay:show:candidates', {
       candidates: config.candidates
     });
   }
 
   /**
-   * 显示错误反馈
-   */
-  private showErrorFeedback(message: string): void {
-    // 创建临时提示
-    const toast = document.createElement('div');
-    toast.className = 'error-toast';
-    toast.style.cssText = `
-      position: fixed;
-      top: 20%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.9);
-      color: white;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 14px;
-      z-index: ${Z_LAYER_EFFECT_FLASH};
-      animation: fadeInOut 2s ease;
-    `;
-    toast.textContent = message;
-    
-    document.body.appendChild(toast);
-    
-    setTimeout(() => {
-      toast.remove();
-    }, 2000);
-  }
-
-  /**
    * 查找填空配置
    */
   private findBlankConfig(blankId: string): BlankSegment | null {
-    for (const chapter of this.paper.chapters) {
+    if (!this.currentPaperId) return null;
+
+    const paper = this.papers.get(this.currentPaperId);
+    if (!paper) return null;
+
+    for (const chapter of paper.chapters) {
       for (const paragraph of chapter.paragraphs) {
         for (const segment of paragraph.segments) {
           if (segment.type === 'blank' && (segment as BlankSegment).id === blankId) {
@@ -430,6 +550,49 @@ export class ResearchNoteManager {
       }
     }
     return null;
+  }
+
+  /**
+   * 手势检测接口（供ToolManager调用）
+   */
+  handlePinchGesture(x: number, y: number): boolean {
+    if (!this.notePanel.isShowing()) return false;
+
+    const tabsRect = this.paperTabs?.getTabsBoundingRect();
+    if (!tabsRect) return false;
+
+    // 检查是否在标签区域内
+    if (
+      x >= tabsRect.left &&
+      x <= tabsRect.right &&
+      y >= tabsRect.top &&
+      y <= tabsRect.bottom
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * 获取当前文献标签系统（供ToolManager调用）
+   */
+  getPaperTabs(): PaperTabs | null {
+    return this.paperTabs;
+  }
+
+  /**
+   * 获取笔记面板（供ToolManager调用）
+   */
+  getNotePanel(): NotePanel {
+    return this.notePanel;
+  }
+
+  /**
+   * 获取当前文献ID
+   */
+  getCurrentPaperId(): string | null {
+    return this.currentPaperId;
   }
 
   /**
@@ -443,19 +606,32 @@ export class ResearchNoteManager {
    * 销毁管理器
    */
   destroy(): void {
-    // 销毁数值气泡
+    // 保存当前文献进度
+    if (this.currentPaperId && this.researchPanel) {
+      this.savePaperProgress(this.currentPaperId, this.researchPanel.getProgress());
+    }
+
+    // 销毁组件
     this.valueBubble?.destroy();
     this.valueBubble = null;
-    
+
+    this.paperSelector?.destroy();
+    this.paperSelector = null;
+
+    this.researchPanel?.destroy();
+    this.researchPanel = null;
+
     this.hideTargetImage();
-    
-    // 清理图像元素
+
     if (this.targetImageElement && this.targetImageElement.parentNode) {
       this.targetImageElement.parentNode.removeChild(this.targetImageElement);
     }
     this.targetImageElement = null;
-    
-    this.researchPanel?.destroy();
-    this.researchPanel = null;
+
+    this.papers.clear();
+    this.currentPaperId = null;
+    this.selectedBlankId = null;
   }
 }
+
+export default ResearchNoteManager;
