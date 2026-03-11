@@ -7,7 +7,7 @@
 
 import type { TabData } from '../../types.js';
 
-export type { TabData };
+
 
 export interface TabButtonOptions {
   data: TabData;

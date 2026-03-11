@@ -30,8 +30,11 @@ export type {
 export type { CloseHintConfig } from './CloseHint.js';
 
 // 导出标签页系统
-export { TabButton, TabData as TabButtonData, TabButtonOptions } from './components/tabs/index.js';
-export { PaperTabs, PaperTabsOptions } from './components/tabs/index.js';
+export { TabButton } from './components/tabs/index.js';
+export type { TabButtonOptions } from './components/tabs/index.js';
+export { PaperTabs } from './components/tabs/index.js';
+export type { PaperTabsOptions } from './components/tabs/index.js';
 
 // 导出文献选择器
-export { PaperSelector, PaperSelectorOptions } from './components/paper/index.js';
+export { PaperSelector } from './components/paper/index.js';
+export type { PaperSelectorOptions } from './components/paper/index.js';
