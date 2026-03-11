@@ -1,0 +1,291 @@
+/**
+ * 文献标签页容器组件
+ * 
+ * 管理多个书签式标签，支持手势交互
+ */
+
+import { TabButton, TabData } from './TabButton.js';
+
+export interface PaperTabsOptions {
+  container: HTMLElement;
+  onTabChange?: (tabId: string, isHome: boolean) => void;
+}
+
+export class PaperTabs {
+  private container: HTMLElement;
+  private onTabChange?: (tabId: string, isHome: boolean) => void;
+  private element: HTMLElement;
+  private tabs: Map<string, TabButton> = new Map();
+  private currentTabId: string | null = null;
+  private homeTabId: string = 'home';
+
+  // 手势追踪
+  private pinchHandMap: Map<number, string> = new Map(); // handIndex -> tabId
+
+  constructor(options: PaperTabsOptions) {
+    this.container = options.container;
+    this.onTabChange = options.onTabChange;
+    
+    this.element = this.createElement();
+    this.container.appendChild(this.element);
+  }
+
+  /**
+   * 创建容器元素
+   */
+  private createElement(): HTMLElement {
+    const tabs = document.createElement('div');
+    tabs.className = 'paper-tabs';
+    return tabs;
+  }
+
+  /**
+   * 初始化首页标签
+   */
+  initializeHomeTab(): void {
+    if (this.tabs.has(this.homeTabId)) return;
+
+    const homeTab = new TabButton({
+      data: {
+        id: this.homeTabId,
+        label: '首页',
+        icon: '🏠',
+        progress: 0,
+        isHome: true
+      },
+      onClick: (tabId) => this.selectTab(tabId)
+    });
+
+    this.tabs.set(this.homeTabId, homeTab);
+    this.element.appendChild(homeTab.getElement());
+
+    // 默认选中首页
+    this.selectTab(this.homeTabId);
+  }
+
+  /**
+   * 添加文献标签
+   */
+  addTab(data: TabData): TabButton {
+    // 如果已存在，返回现有标签
+    if (this.tabs.has(data.id)) {
+      return this.tabs.get(data.id)!;
+    }
+
+    const tab = new TabButton({
+      data,
+      onClick: (tabId) => this.selectTab(tabId)
+    });
+
+    this.tabs.set(data.id, tab);
+    this.element.appendChild(tab.getElement());
+
+    return tab;
+  }
+
+  /**
+   * 移除文献标签
+   */
+  removeTab(tabId: string): void {
+    const tab = this.tabs.get(tabId);
+    if (tab) {
+      tab.destroy();
+      this.tabs.delete(tabId);
+
+      // 如果删除的是当前选中标签，切换到首页
+      if (this.currentTabId === tabId) {
+        this.selectTab(this.homeTabId);
+      }
+    }
+  }
+
+  /**
+   * 选中标签
+   */
+  selectTab(tabId: string): void {
+    if (this.currentTabId === tabId) return;
+
+    // 取消之前选中的标签
+    if (this.currentTabId) {
+      const prevTab = this.tabs.get(this.currentTabId);
+      prevTab?.setSelected(false);
+    }
+
+    // 选中新标签
+    const newTab = this.tabs.get(tabId);
+    if (newTab) {
+      newTab.setSelected(true);
+      this.currentTabId = tabId;
+
+      // 触发回调
+      const isHome = tabId === this.homeTabId;
+      this.onTabChange?.(tabId, isHome);
+    }
+  }
+
+  /**
+   * 获取当前选中标签ID
+   */
+  getCurrentTabId(): string | null {
+    return this.currentTabId;
+  }
+
+  /**
+   * 获取标签实例
+   */
+  getTab(tabId: string): TabButton | undefined {
+    return this.tabs.get(tabId);
+  }
+
+  /**
+   * 获取所有标签
+   */
+  getAllTabs(): TabButton[] {
+    return Array.from(this.tabs.values());
+  }
+
+  /**
+   * 更新标签进度
+   */
+  updateTabProgress(tabId: string, progress: number): void {
+    const tab = this.tabs.get(tabId);
+    tab?.updateProgress(progress);
+  }
+
+  /**
+   * 检查标签是否存在
+   */
+  hasTab(tabId: string): boolean {
+    return this.tabs.has(tabId);
+  }
+
+  /**
+   * 处理捏合手势开始
+   * @returns 是否命中标签
+   */
+  onPinchStart(handIndex: number, position: { x: number; y: number }): boolean {
+    const hitTab = this.detectCollision(position);
+    
+    if (hitTab) {
+      this.pinchHandMap.set(handIndex, hitTab.getId());
+      hitTab.getElement().classList.add('pinch-hover');
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * 处理捏合手势移动
+   */
+  onPinchMove(handIndex: number, position: { x: number; y: number }): boolean {
+    const currentTabId = this.pinchHandMap.get(handIndex);
+    const hitTab = this.detectCollision(position);
+
+    if (hitTab) {
+      if (currentTabId !== hitTab.getId()) {
+        // 离开之前的标签
+        if (currentTabId) {
+          const prevTab = this.tabs.get(currentTabId);
+          prevTab?.getElement().classList.remove('pinch-hover');
+        }
+        
+        // 进入新标签
+        this.pinchHandMap.set(handIndex, hitTab.getId());
+        hitTab.getElement().classList.add('pinch-hover');
+      }
+      return true;
+    } else if (currentTabId) {
+      // 离开标签区域
+      const prevTab = this.tabs.get(currentTabId);
+      prevTab?.getElement().classList.remove('pinch-hover');
+      this.pinchHandMap.delete(handIndex);
+    }
+
+    return false;
+  }
+
+  /**
+   * 处理捏合手势结束
+   */
+  onPinchEnd(handIndex: number): void {
+    const tabId = this.pinchHandMap.get(handIndex);
+    
+    if (tabId) {
+      const tab = this.tabs.get(tabId);
+      tab?.getElement().classList.remove('pinch-hover');
+      
+      // 触发选中
+      this.selectTab(tabId);
+      
+      this.pinchHandMap.delete(handIndex);
+    }
+  }
+
+  /**
+   * 检测碰撞
+   */
+  private detectCollision(position: { x: number; y: number }): TabButton | null {
+    for (const tab of this.tabs.values()) {
+      const rect = tab.getBoundingRect();
+      
+      if (
+        position.x >= rect.left &&
+        position.x <= rect.right &&
+        position.y >= rect.top &&
+        position.y <= rect.bottom
+      ) {
+        return tab;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * 获取标签区域边界（用于手势检测）
+   */
+  getTabsBoundingRect(): DOMRect {
+    return this.element.getBoundingClientRect();
+  }
+
+  /**
+   * 显示
+   */
+  show(): void {
+    this.element.style.display = 'flex';
+  }
+
+  /**
+   * 隐藏
+   */
+  hide(): void {
+    this.element.style.display = 'none';
+  }
+
+  /**
+   * 是否可见
+   */
+  isVisible(): boolean {
+    return this.element.style.display !== 'none';
+  }
+
+  /**
+   * 获取DOM元素
+   */
+  getElement(): HTMLElement {
+    return this.element;
+  }
+
+  /**
+   * 销毁
+   */
+  destroy(): void {
+    this.tabs.forEach(tab => tab.destroy());
+    this.tabs.clear();
+    this.pinchHandMap.clear();
+    this.element.remove();
+  }
+}
+
+export default PaperTabs;
