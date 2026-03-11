@@ -229,9 +229,9 @@ class App {
       
       const data = await response.json();
       
-      // 初始化研究笔记系统
+      // 初始化研究笔记系统（传递所有文献）
       if (data.researchPapers && data.researchPapers.length > 0) {
-        await this.initResearchNoteSystem(data.researchPapers[0]);
+        await this.initResearchNoteSystem(data.researchPapers);
       }
 
       console.log('[App] 文献系统初始化完成');
@@ -244,10 +244,11 @@ class App {
   /**
    * 初始化新的研究笔记系统
    */
-  private async initResearchNoteSystem(researchPaper: ResearchPaper): Promise<void> {
-    console.log('[App] 初始化新的研究笔记系统:', researchPaper.title);
+  private async initResearchNoteSystem(researchPapers: ResearchPaper[]): Promise<void> {
+    console.log('[App] 初始化新的研究笔记系统, 文献数量:', researchPapers.length);
     
-    this.researchPaper = researchPaper;
+    // 保存第一篇文献作为默认
+    this.researchPaper = researchPapers[0];
     
     // 初始化素描工具
     this.sketchTool = new SketchTool(eventBus);
@@ -258,7 +259,7 @@ class App {
     // 初始化研究笔记管理器
     if (this.noteManager && this.toolManager) {
       this.researchNoteManager = new ResearchNoteManager(
-        researchPaper,
+        researchPapers,
         eventBus,
         this.toolManager,
         this.noteManager.getNotePanel()
