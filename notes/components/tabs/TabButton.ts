@@ -5,13 +5,9 @@
  * 支持悬停、选中动画和进度显示
  */
 
-export interface TabData {
-  id: string;
-  label: string;
-  icon?: string;
-  progress: number;
-  isHome?: boolean;
-}
+import type { TabData } from '../../types.js';
+
+export type { TabData };
 
 export interface TabButtonOptions {
   data: TabData;

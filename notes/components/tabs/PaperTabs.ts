@@ -4,7 +4,8 @@
  * 管理多个书签式标签，支持手势交互
  */
 
-import { TabButton, TabData } from './TabButton.js';
+import { TabButton } from './TabButton.js';
+import type { TabData } from '../../types.js';
 
 export interface PaperTabsOptions {
   container: HTMLElement;
