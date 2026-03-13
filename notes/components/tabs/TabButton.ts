@@ -58,20 +58,15 @@ export class TabButton {
     body.appendChild(icon);
     body.appendChild(label);
 
-    // 齿状突出（半圆形）
-    const tooth = document.createElement('div');
-    tooth.className = 'tab-tooth';
-
-    // 进度圆环（嵌入齿状区域）
+    // 进度圆环（放置在标签右侧）
     if (this.data.progress > 0) {
       const progressContainer = document.createElement('div');
       progressContainer.className = 'tab-progress';
       progressContainer.innerHTML = this.createProgressRing(this.data.progress);
-      tooth.appendChild(progressContainer);
+      button.appendChild(progressContainer);
     }
 
     button.appendChild(body);
-    button.appendChild(tooth);
 
     return button;
   }
@@ -159,18 +154,15 @@ export class TabButton {
    */
   updateProgress(progress: number): void {
     this.data.progress = progress;
-    const tooth = this.element.querySelector('.tab-tooth');
+    let progressContainer = this.element.querySelector('.tab-progress');
     
-    if (tooth) {
-      const progressContainer = tooth.querySelector('.tab-progress');
-      if (progressContainer) {
-        progressContainer.innerHTML = this.createProgressRing(progress);
-      } else if (progress > 0) {
-        const newProgressContainer = document.createElement('div');
-        newProgressContainer.className = 'tab-progress';
-        newProgressContainer.innerHTML = this.createProgressRing(progress);
-        tooth.appendChild(newProgressContainer);
-      }
+    if (progressContainer) {
+      progressContainer.innerHTML = this.createProgressRing(progress);
+    } else if (progress > 0) {
+      progressContainer = document.createElement('div');
+      progressContainer.className = 'tab-progress';
+      progressContainer.innerHTML = this.createProgressRing(progress);
+      this.element.appendChild(progressContainer);
     }
   }
 
