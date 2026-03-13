@@ -79,10 +79,8 @@ export class NotePanel {
     this.tabsArea = document.createElement('div');
     this.tabsArea.className = 'note-panel-tabs';
     this.tabsArea.style.cssText = `
-      width: 80px;
+      width: 0;
       height: 100%;
-      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-      border-right: 1px solid rgba(0,0,0,0.06);
       position: relative;
       flex-shrink: 0;
     `;
