@@ -11,6 +11,7 @@
 import type { NotePanelConfig } from './types.js';
 import { DEFAULT_NOTE_PANEL_CONFIG } from './types.js';
 import { PaperTabs } from './components/tabs/PaperTabs.js';
+import { Z_LAYER_PANEL_NOTE } from '../src/config/zIndex.js';
 
 export interface NotePanelOptions {
   config?: Partial<NotePanelConfig>;
@@ -69,20 +70,23 @@ export class NotePanel {
         -4px 0 16px rgba(0,0,0,0.08),
         0 4px 12px rgba(0,0,0,0.04);
       pointer-events: auto;
-      overflow: hidden;
+      overflow: visible;
       display: flex;
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
                   opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     `;
 
-    // 创建标签区（左侧）
+    // 创建标签区 - 右边缘压在研究笔记下方20px，左边缘向左伸出
     this.tabsArea = document.createElement('div');
     this.tabsArea.className = 'note-panel-tabs';
     this.tabsArea.style.cssText = `
-      width: 0;
+      position: absolute;
+      right: calc(100% - 20px);
+      top: 0;
       height: 100%;
-      position: relative;
-      flex-shrink: 0;
+      width: 120px;
+      pointer-events: none;
+      z-index: ${Z_LAYER_PANEL_NOTE - 1};
     `;
 
     // 创建头部（放在标签区上方或作为面板header）
@@ -140,6 +144,8 @@ export class NotePanel {
       color: #334155;
       line-height: 1.6;
       position: relative;
+      z-index: ${Z_LAYER_PANEL_NOTE};
+      background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
     `;
 
     // 初始化标签系统

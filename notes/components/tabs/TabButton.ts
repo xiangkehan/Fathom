@@ -58,7 +58,7 @@ export class TabButton {
     body.appendChild(icon);
     body.appendChild(label);
 
-    // 进度圆环（放置在标签右侧）
+    // 进度圆环（放置在标签左侧）
     if (this.data.progress > 0) {
       const progressContainer = document.createElement('div');
       progressContainer.className = 'tab-progress';

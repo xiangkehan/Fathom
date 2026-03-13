@@ -1,6 +1,6 @@
 /** 标签页样式 - 扁平书签风格 **/
 
-/* 标签容器 - 定位在面板右侧边缘 */
+/* 标签容器 - 垂直居中于面板左侧，标签向左伸出 */
 .paper-tabs {
   position: absolute;
   right: 0;
@@ -11,20 +11,21 @@
   gap: 12px;
   z-index: 42;
   padding: 16px 0;
+  align-items: flex-end;
+  pointer-events: auto;
 }
 
-/* 单个标签按钮 - 从右向左伸出的书签样式 */
+/* 单个标签按钮 - 书签样式，贴合面板左边缘向左伸出 */
 .tab-button {
   position: relative;
   width: 120px;
   height: 48px;
-  margin-right: -60px;
   cursor: pointer;
   user-select: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* 标签主体 - 扁平简约设计 */
+/* 标签主体 - 扁平简约设计，右边缘贴合面板，向左伸出 */
 .tab-body {
   position: absolute;
   right: 0;
@@ -37,14 +38,14 @@
   align-items: center;
   padding: 0 16px;
   gap: 10px;
-  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.12);
   transition: all 0.25s ease;
 }
 
-/* 进度圆环容器 - 放置在标签右侧 */
+/* 进度圆环容器 - 放置在标签左侧（伸出端） */
 .tab-progress {
   position: absolute;
-  right: -8px;
+  left: -8px;
   top: 50%;
   transform: translateY(-50%);
   width: 16px;
@@ -74,24 +75,24 @@
   flex: 1;
 }
 
-/* 悬停效果 - 轻微移出 */
+/* 悬停效果 - 标签向左移出 */
 .tab-button:hover:not([data-selected="true"]) {
-  transform: translateX(4px);
+  transform: translateX(-4px);
 }
 
 .tab-button:hover:not([data-selected="true"]) .tab-body {
   background: #f8fafc;
-  box-shadow: -3px 3px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: -4px 2px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* 选中状态 - 蓝色主题 */
+/* 选中状态 - 蓝色主题，更向左伸出 */
 .tab-button[data-selected="true"] {
-  transform: translateX(8px);
+  transform: translateX(-8px);
 }
 
 .tab-button[data-selected="true"] .tab-body {
   background: #3b82f6;
-  box-shadow: -3px 3px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: -4px 2px 12px rgba(59, 130, 246, 0.4);
 }
 
 .tab-button[data-selected="true"] .tab-label {
@@ -100,12 +101,12 @@
 
 /* 捏合手势悬停 - 更明显的效果 */
 .tab-button.pinch-hover:not([data-selected="true"]) {
-  transform: translateX(6px) scale(1.02);
+  transform: translateX(-6px) scale(1.02);
 }
 
 .tab-button.pinch-hover:not([data-selected="true"]) .tab-body {
   background: #e2e8f0;
-  box-shadow: -3px 3px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: -4px 2px 12px rgba(0, 0, 0, 0.18);
 }
 
 /* 分隔线 - 简化样式 */
