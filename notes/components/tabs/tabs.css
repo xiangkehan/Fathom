@@ -1,9 +1,9 @@
 /** 标签页样式 - 扁平书签风格 **/
 
-/* 标签容器 - 从面板右侧完全伸出 */
+/* 标签容器 - 定位在面板右侧边缘 */
 .paper-tabs {
   position: absolute;
-  right: -60px;
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -13,11 +13,12 @@
   padding: 16px 0;
 }
 
-/* 单个标签按钮 - 完全伸出的书签样式 */
+/* 单个标签按钮 - 从右向左伸出的书签样式 */
 .tab-button {
   position: relative;
   width: 120px;
   height: 48px;
+  margin-right: -60px;
   cursor: pointer;
   user-select: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -75,22 +76,22 @@
 
 /* 悬停效果 - 轻微移出 */
 .tab-button:hover:not([data-selected="true"]) {
-  transform: translateX(-4px);
+  transform: translateX(4px);
 }
 
 .tab-button:hover:not([data-selected="true"]) .tab-body {
   background: #f8fafc;
-  box-shadow: 3px 3px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: -3px 3px 12px rgba(0, 0, 0, 0.12);
 }
 
 /* 选中状态 - 蓝色主题 */
 .tab-button[data-selected="true"] {
-  transform: translateX(-8px);
+  transform: translateX(8px);
 }
 
 .tab-button[data-selected="true"] .tab-body {
   background: #3b82f6;
-  box-shadow: 3px 3px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: -3px 3px 12px rgba(59, 130, 246, 0.3);
 }
 
 .tab-button[data-selected="true"] .tab-label {
@@ -99,12 +100,12 @@
 
 /* 捏合手势悬停 - 更明显的效果 */
 .tab-button.pinch-hover:not([data-selected="true"]) {
-  transform: translateX(-6px) scale(1.02);
+  transform: translateX(6px) scale(1.02);
 }
 
 .tab-button.pinch-hover:not([data-selected="true"]) .tab-body {
   background: #e2e8f0;
-  box-shadow: 3px 3px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: -3px 3px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* 分隔线 - 简化样式 */
