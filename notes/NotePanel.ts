@@ -96,6 +96,8 @@ export class NotePanel {
         -4px 0 16px rgba(0,0,0,0.08),
         0 4px 12px rgba(0,0,0,0.04);
       overflow: hidden;
+      position: relative;
+      z-index: ${Z_LAYER_PANEL_NOTE};
     `;
 
     // 创建头部（作为正常文档流元素）
@@ -160,6 +162,9 @@ export class NotePanel {
 
     // 默认初始化首页标签
     this.paperTabs.initializeHomeTab();
+
+    // 注入CSS变量控制书签层级（使其低于主内容区）
+    this.panelElement.style.setProperty('--z-paper-tabs', `${Z_LAYER_PANEL_NOTE - 2}`);
 
     // 组装
     mainContent.appendChild(header);
