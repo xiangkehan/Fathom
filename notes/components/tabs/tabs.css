@@ -3,7 +3,7 @@
 /* 标签容器 - 垂直居中于面板左侧，标签向左伸出 */
 .paper-tabs {
   position: absolute;
-  left: -100px;  /* 向左伸出面板 */
+  left: -80px;  /* 向左伸出面板80px，20px压在面板下方 */
   top: 50%;
   transform: translateY(-50%);
   display: flex;
