@@ -80,65 +80,46 @@ export class PaperSelector {
    */
   private createCard(data: PaperCardData): HTMLElement {
     const { paper, progress } = data;
-    
+    const isCompleted = progress >= 100;
+
     const card = document.createElement('div');
     card.className = 'paper-card';
     card.dataset.paperId = paper.id;
+    if (isCompleted) {
+      card.classList.add('completed');
+    }
 
     // 封面容器
     const coverContainer = document.createElement('div');
     coverContainer.className = 'card-cover-container';
 
-    // 灰度封面（默认显示）
-    const grayscaleCover = document.createElement('img');
-    grayscaleCover.className = 'card-cover grayscale';
-    grayscaleCover.src = paper.coverGrayscale;
-    grayscaleCover.alt = paper.title;
+    // 封面图片（根据进度显示黑白或彩色）
+    const coverImage = document.createElement('img');
+    coverImage.className = 'card-cover';
+    coverImage.src = isCompleted ? paper.coverColor : paper.coverGrayscale;
+    coverImage.alt = paper.title;
 
-    // 彩色封面（悬停显示）
-    const colorCover = document.createElement('img');
-    colorCover.className = 'card-cover color';
-    colorCover.src = paper.coverColor;
-    colorCover.alt = paper.title;
+    coverContainer.appendChild(coverImage);
 
-    coverContainer.appendChild(grayscaleCover);
-    coverContainer.appendChild(colorCover);
+    // 已完成标记（右上角）
+    if (isCompleted) {
+      const completedBadge = document.createElement('div');
+      completedBadge.className = 'completed-badge';
+      completedBadge.innerHTML = `
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
+          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+      `;
+      coverContainer.appendChild(completedBadge);
+    }
 
-    // 信息区域
-    const info = document.createElement('div');
-    info.className = 'card-info';
-
+    // 标题
     const title = document.createElement('h3');
     title.className = 'card-title';
     title.textContent = paper.title;
 
-    const abstract = document.createElement('p');
-    abstract.className = 'card-abstract';
-    abstract.textContent = paper.abstract || '暂无摘要';
-
-    // 进度条
-    const progressContainer = document.createElement('div');
-    progressContainer.className = 'card-progress';
-    
-    const progressBar = document.createElement('div');
-    progressBar.className = 'progress-bar';
-    progressBar.innerHTML = `
-      <div class="progress-fill" style="width: ${progress}%"></div>
-    `;
-
-    const progressText = document.createElement('span');
-    progressText.className = 'progress-text';
-    progressText.textContent = `${progress}%`;
-
-    progressContainer.appendChild(progressBar);
-    progressContainer.appendChild(progressText);
-
-    info.appendChild(title);
-    info.appendChild(abstract);
-    info.appendChild(progressContainer);
-
     card.appendChild(coverContainer);
-    card.appendChild(info);
+    card.appendChild(title);
 
     // 绑定点击事件
     card.addEventListener('click', () => {
@@ -158,14 +139,37 @@ export class PaperSelector {
     const card = this.cards.get(paperId);
     if (!card) return;
 
-    const progressFill = card.querySelector('.progress-fill') as HTMLElement;
-    const progressText = card.querySelector('.progress-text') as HTMLElement;
+    const isCompleted = progress >= 100;
+    const coverImage = card.querySelector('.card-cover') as HTMLImageElement;
+    const paper = this.papers.find(p => p.id === paperId);
 
-    if (progressFill) {
-      progressFill.style.width = `${progress}%`;
+    // 更新图片（未完成显示黑白，完成显示彩色）
+    if (coverImage && paper) {
+      coverImage.src = isCompleted ? paper.coverColor : paper.coverGrayscale;
     }
-    if (progressText) {
-      progressText.textContent = `${progress}%`;
+
+    // 更新完成状态
+    if (isCompleted) {
+      card.classList.add('completed');
+      // 添加完成标记
+      const coverContainer = card.querySelector('.card-cover-container');
+      if (coverContainer && !coverContainer.querySelector('.completed-badge')) {
+        const completedBadge = document.createElement('div');
+        completedBadge.className = 'completed-badge';
+        completedBadge.innerHTML = `
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+        `;
+        coverContainer.appendChild(completedBadge);
+      }
+    } else {
+      card.classList.remove('completed');
+      // 移除完成标记
+      const badge = card.querySelector('.completed-badge');
+      if (badge) {
+        badge.remove();
+      }
     }
   }
 
