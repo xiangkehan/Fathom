@@ -54,7 +54,7 @@ export class NotePanel {
       display: none;
     `;
 
-    // 创建面板
+    // 创建面板 - 水平flex布局：左侧标签区 + 右侧主内容区
     this.panelElement = document.createElement('div');
     this.panelElement.className = 'note-panel';
     this.panelElement.style.cssText = `
@@ -63,12 +63,6 @@ export class NotePanel {
       right: -${this.config.width}vw;
       width: ${this.config.width}vw;
       height: calc(100% - 40px);
-      background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
-      border-radius: ${this.config.borderRadius}px;
-      box-shadow: 
-        -8px 0 32px rgba(0,0,0,0.12),
-        -4px 0 16px rgba(0,0,0,0.08),
-        0 4px 12px rgba(0,0,0,0.04);
       pointer-events: auto;
       overflow: visible;
       display: flex;
@@ -76,34 +70,45 @@ export class NotePanel {
                   opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     `;
 
-    // 创建标签区 - 右边缘压在研究笔记下方20px，左边缘向左伸出
+    // 创建标签区 - 窄条定位锚点
     this.tabsArea = document.createElement('div');
     this.tabsArea.className = 'note-panel-tabs';
     this.tabsArea.style.cssText = `
-      position: absolute;
-      right: calc(100% - 20px);
-      top: 0;
+      position: relative;
+      width: 20px;
       height: 100%;
-      width: 120px;
       pointer-events: none;
       z-index: ${Z_LAYER_PANEL_NOTE - 1};
     `;
 
-    // 创建头部（放在标签区上方或作为面板header）
+    // 创建主内容区容器（带圆角和裁剪）
+    const mainContent = document.createElement('div');
+    mainContent.className = 'note-panel-main';
+    mainContent.style.cssText = `
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+      border-radius: ${this.config.borderRadius}px;
+      box-shadow: 
+        -8px 0 32px rgba(0,0,0,0.12),
+        -4px 0 16px rgba(0,0,0,0.08),
+        0 4px 12px rgba(0,0,0,0.04);
+      overflow: hidden;
+    `;
+
+    // 创建头部（作为正常文档流元素）
     const header = document.createElement('div');
     header.className = 'note-panel-header';
     header.style.cssText = `
-      position: absolute;
-      top: 0;
-      left: 80px;
-      right: 0;
       padding: 16px 20px;
       border-bottom: 1px solid rgba(0,0,0,0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      z-index: 10;
+      flex-shrink: 0;
     `;
 
     // 标题
@@ -130,22 +135,19 @@ export class NotePanel {
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
     `;
     title.insertBefore(icon, title.firstChild);
-
     header.appendChild(title);
 
-    // 创建内容区（右侧）
+    // 创建内容区
     this.contentArea = document.createElement('div');
     this.contentArea.className = 'note-panel-content';
     this.contentArea.style.cssText = `
       flex: 1;
-      padding: 60px 20px 20px;
+      padding: 20px;
       overflow-y: auto;
       overflow-x: hidden;
       color: #334155;
       line-height: 1.6;
       position: relative;
-      z-index: ${Z_LAYER_PANEL_NOTE};
-      background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
     `;
 
     // 初始化标签系统
@@ -160,9 +162,10 @@ export class NotePanel {
     this.paperTabs.initializeHomeTab();
 
     // 组装
+    mainContent.appendChild(header);
+    mainContent.appendChild(this.contentArea);
     this.panelElement.appendChild(this.tabsArea);
-    this.panelElement.appendChild(header);
-    this.panelElement.appendChild(this.contentArea);
+    this.panelElement.appendChild(mainContent);
     this.container.appendChild(this.panelElement);
 
     // 添加到DOM
