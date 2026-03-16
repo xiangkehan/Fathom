@@ -72,6 +72,9 @@ export class ToolManager {
   // 数值气泡实例（由 ResearchNoteManager 设置）
   private valueBubble: any | null = null;
 
+  // 笔记管理器实例（由 ResearchNoteManager 设置）
+  private noteManager: any | null = null;
+
 /**
    * 构造函数
    */
@@ -586,6 +589,15 @@ export class ToolManager {
     }
     this.valueBubble = valueBubble;
     console.log(`[ToolManager] 数值气泡实例已设置`);
+  }
+
+  /**
+   * 设置笔记管理器实例
+   */
+  setNoteManager(noteManager: any): void {
+    console.log(`[ToolManager] setNoteManager called - noteManager 是否存在: ${!!noteManager}`);
+    this.noteManager = noteManager;
+    console.log(`[ToolManager] 笔记管理器已设置`);
   }
 
   /**
