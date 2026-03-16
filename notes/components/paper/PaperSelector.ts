@@ -1,8 +1,8 @@
 /**
- * 文献选择器组件
+ * 文献选择器组件 - 完全重构版
  * 
- * 2列网格布局的文献卡片列表
- * 支持灰度封面和进度显示
+ * 单列大图布局，图片自适应笔记面板宽度
+ * 悬停交互仅含动画，无额外信息
  */
 
 import type { ResearchPaper } from '../../paper/types.js';
@@ -24,199 +24,184 @@ export class PaperSelector {
   private papers: ResearchPaper[];
   private onSelect?: (paperId: string) => void;
   private getPaperProgress?: (paperId: string) => number;
-  private element: HTMLElement;
-  private cards: Map<string, HTMLElement> = new Map();
+  private rootElement: HTMLElement;
+  private gridElement: HTMLElement;
+  private cardsMap = new Map<string, HTMLElement>();
 
   constructor(options: PaperSelectorOptions) {
     this.container = options.container;
-    this.papers = options.papers;
+    this.papers = [...options.papers];
     this.onSelect = options.onSelect;
     this.getPaperProgress = options.getPaperProgress;
     
-    this.element = this.createElement();
-    this.container.appendChild(this.element);
+    this.rootElement = this.buildRoot();
+    this.gridElement = this.buildGrid();
+    this.rootElement.appendChild(this.gridElement);
+    this.container.appendChild(this.rootElement);
     
-    this.renderCards();
+    this.renderAllCards();
   }
 
-  /**
-   * 创建容器元素
-   */
-  private createElement(): HTMLElement {
-    const selector = document.createElement('div');
-    selector.className = 'paper-selector';
-    return selector;
+  // 构建根容器
+  private buildRoot(): HTMLElement {
+    const root = document.createElement('div');
+    root.className = 'paper-selector-v2';
+    return root;
   }
 
-  /**
-   * 渲染卡片列表
-   */
-  private renderCards(): void {
-    // 标题
-    const header = document.createElement('div');
-    header.className = 'selector-header';
-    header.innerHTML = `
-      <h2>选择研究文献</h2>
-      <p class="selector-subtitle">共 ${this.papers.length} 篇文献可供研究</p>
-    `;
-    this.element.appendChild(header);
-
-    // 网格容器
+  // 构建网格容器
+  private buildGrid(): HTMLElement {
     const grid = document.createElement('div');
-    grid.className = 'selector-grid';
-
-    // 创建卡片
-    this.papers.forEach(paper => {
-      const progress = this.getPaperProgress?.(paper.id) || 0;
-      const card = this.createCard({ paper, progress });
-      grid.appendChild(card);
-    });
-
-    this.element.appendChild(grid);
+    grid.className = 'paper-card-grid';
+    return grid;
   }
 
-  /**
-   * 创建单个文献卡片
-   */
-  private createCard(data: PaperCardData): HTMLElement {
+  // 渲染所有卡片
+  private renderAllCards(): void {
+    this.cardsMap.clear();
+    
+    this.papers.forEach(paper => {
+      const progress = this.getPaperProgress?.(paper.id) ?? 0;
+      const card = this.buildCard({ paper, progress });
+      this.gridElement.appendChild(card);
+      this.cardsMap.set(paper.id, card);
+    });
+  }
+
+  // 构建单个卡片
+  private buildCard(data: PaperCardData): HTMLElement {
     const { paper, progress } = data;
     const isCompleted = progress >= 100;
 
     const card = document.createElement('div');
-    card.className = 'paper-card';
+    card.className = `paper-card-v2${isCompleted ? ' is-completed' : ''}`;
     card.dataset.paperId = paper.id;
-    if (isCompleted) {
-      card.classList.add('completed');
-    }
 
-    // 封面容器
-    const coverContainer = document.createElement('div');
-    coverContainer.className = 'card-cover-container';
+    // 封面区域
+    const coverWrapper = this.buildCoverWrapper(paper, isCompleted);
+    card.appendChild(coverWrapper);
 
-    // 封面图片（根据进度显示黑白或彩色）
-    const coverImage = document.createElement('img');
-    coverImage.className = 'card-cover';
-    coverImage.src = isCompleted ? paper.coverColor : paper.coverGrayscale;
-    coverImage.alt = paper.title;
+    // 标题区域
+    const titleArea = this.buildTitleArea(paper.title);
+    card.appendChild(titleArea);
 
-    coverContainer.appendChild(coverImage);
-
-    // 已完成标记（右上角）
-    if (isCompleted) {
-      const completedBadge = document.createElement('div');
-      completedBadge.className = 'completed-badge';
-      completedBadge.innerHTML = `
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
-          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-        </svg>
-      `;
-      coverContainer.appendChild(completedBadge);
-    }
-
-    // 标题
-    const title = document.createElement('h3');
-    title.className = 'card-title';
-    title.textContent = paper.title;
-
-    card.appendChild(coverContainer);
-    card.appendChild(title);
-
-    // 绑定点击事件
+    // 点击事件
     card.addEventListener('click', () => {
       this.onSelect?.(paper.id);
     });
 
-    // 存储引用
-    this.cards.set(paper.id, card);
-
     return card;
   }
 
-  /**
-   * 更新文献进度
-   */
+  // 构建封面包装器
+  private buildCoverWrapper(paper: ResearchPaper, isCompleted: boolean): HTMLElement {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'paper-cover-wrapper';
+
+    // 图片
+    const img = document.createElement('img');
+    img.className = 'paper-cover-image';
+    img.src = isCompleted ? paper.coverColor : paper.coverGrayscale;
+    img.alt = paper.title;
+    img.loading = 'lazy';
+    wrapper.appendChild(img);
+
+    // 已完成标记（右上角）
+    if (isCompleted) {
+      const badge = this.buildCompletedBadge();
+      wrapper.appendChild(badge);
+    }
+
+    return wrapper;
+  }
+
+  // 构建已完成标记
+  private buildCompletedBadge(): HTMLElement {
+    const badge = document.createElement('div');
+    badge.className = 'paper-completed-badge';
+    badge.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+    return badge;
+  }
+
+  // 构建标题区域
+  private buildTitleArea(title: string): HTMLElement {
+    const area = document.createElement('div');
+    area.className = 'paper-title-area';
+    
+    const heading = document.createElement('h3');
+    heading.className = 'paper-title-text';
+    heading.textContent = title;
+    
+    area.appendChild(heading);
+    return area;
+  }
+
+  // 更新文献进度
   updatePaperProgress(paperId: string, progress: number): void {
-    const card = this.cards.get(paperId);
+    const card = this.cardsMap.get(paperId);
     if (!card) return;
 
     const isCompleted = progress >= 100;
-    const coverImage = card.querySelector('.card-cover') as HTMLImageElement;
     const paper = this.papers.find(p => p.id === paperId);
+    if (!paper) return;
 
-    // 更新图片（未完成显示黑白，完成显示彩色）
-    if (coverImage && paper) {
-      coverImage.src = isCompleted ? paper.coverColor : paper.coverGrayscale;
+    // 更新图片源
+    const img = card.querySelector('.paper-cover-image') as HTMLImageElement;
+    if (img) {
+      img.src = isCompleted ? paper.coverColor : paper.coverGrayscale;
     }
 
     // 更新完成状态
-    if (isCompleted) {
-      card.classList.add('completed');
-      // 添加完成标记
-      const coverContainer = card.querySelector('.card-cover-container');
-      if (coverContainer && !coverContainer.querySelector('.completed-badge')) {
-        const completedBadge = document.createElement('div');
-        completedBadge.className = 'completed-badge';
-        completedBadge.innerHTML = `
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-          </svg>
-        `;
-        coverContainer.appendChild(completedBadge);
-      }
-    } else {
-      card.classList.remove('completed');
-      // 移除完成标记
-      const badge = card.querySelector('.completed-badge');
-      if (badge) {
-        badge.remove();
-      }
+    card.classList.toggle('is-completed', isCompleted);
+
+    // 添加或移除完成标记
+    const wrapper = card.querySelector('.paper-cover-wrapper');
+    const existingBadge = wrapper?.querySelector('.paper-completed-badge');
+    
+    if (isCompleted && !existingBadge) {
+      const badge = this.buildCompletedBadge();
+      wrapper?.appendChild(badge);
+    } else if (!isCompleted && existingBadge) {
+      existingBadge.remove();
     }
   }
 
-  /**
-   * 更新文献列表
-   */
+  // 更新文献列表
   updatePapers(papers: ResearchPaper[]): void {
-    this.papers = papers;
-    this.cards.clear();
-    this.element.innerHTML = '';
-    this.renderCards();
+    this.papers = [...papers];
+    this.gridElement.innerHTML = '';
+    this.cardsMap.clear();
+    this.renderAllCards();
   }
 
-  /**
-   * 显示
-   */
+  // 显示
   show(): void {
-    this.element.style.display = 'block';
+    this.rootElement.style.display = 'block';
   }
 
-  /**
-   * 隐藏
-   */
+  // 隐藏
   hide(): void {
-    this.element.style.display = 'none';
+    this.rootElement.style.display = 'none';
   }
 
-  /**
-   * 是否可见
-   */
+  // 是否可见
   isVisible(): boolean {
-    return this.element.style.display !== 'none';
+    return this.rootElement.style.display !== 'none';
   }
 
-  /**
-   * 获取DOM元素
-   */
+  // 获取DOM元素
   getElement(): HTMLElement {
-    return this.element;
+    return this.rootElement;
   }
 
-  /**
-   * 销毁
-   */
+  // 销毁
   destroy(): void {
-    this.cards.clear();
-    this.element.remove();
+    this.cardsMap.clear();
+    this.rootElement.remove();
   }
 }
 

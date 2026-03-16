@@ -15,6 +15,6 @@
     "declarationMap": true,
     "outDir": "./dist"
   },
-  "include": ["src/**/*", "hand/**/*"],
+  "include": ["src/**/*", "hand/**/*", "notes/**/*", "paper/**/*", "gesture/**/*", "tools/**/*"],
   "exclude": ["node_modules", "dist"]
 }
