@@ -73,10 +73,11 @@
   background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
 }
 
-/* 封面图片 - 按原始比例自适应宽度 */
+/* 封面图片 - 填满卡片宽度，按原始比例自适应 */
 .paper-cover-image {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   
   /* 悬停缩放动画 */
