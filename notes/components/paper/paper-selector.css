@@ -1,15 +1,10 @@
 /**
- * 文献选择器样式 - 完全重构版
- * 
- * 单列大图布局，图片自适应笔记面板宽度
- * 悬停交互仅含动画，无额外信息
+ * 文献选择器样式
+ * 单列大图布局，图片自适应宽度，保留交互动画
  */
 
-/* ============================================
-   根容器
-   ============================================ */
-
-.paper-selector-v2 {
+/* 根容器 */
+.paper-selector {
   width: 100%;
   height: 100%;
   padding: 24px 0;
@@ -17,117 +12,100 @@
   box-sizing: border-box;
 }
 
-/* ============================================
-   卡片网格 - 单列布局
-   ============================================ */
+.paper-selector::-webkit-scrollbar {
+  width: 6px;
+}
 
-.paper-card-grid {
+.paper-selector::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.paper-selector::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+.paper-selector::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* 卡片网格 */
+.paper-grid {
   display: flex;
   flex-direction: column;
   gap: 28px;
   width: 100%;
 }
 
-/* ============================================
-   文献卡片
-   ============================================ */
-
-.paper-card-v2 {
+/* 文献卡片 */
+.paper-card {
   position: relative;
   width: 100%;
   background: #ffffff;
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
-  
-  /* 阴影基础状态 */
   box-shadow: 
     0 2px 8px rgba(0, 0, 0, 0.06),
     0 4px 16px rgba(0, 0, 0, 0.04);
-  
-  /* 平滑过渡 */
   transition: 
     transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.4s ease;
-  
-  /* 防止悬停时的布局抖动 */
   will-change: transform;
 }
 
-/* 悬停状态 - 仅动画效果 */
-.paper-card-v2:hover {
+.paper-card:hover {
   transform: translateY(-8px) scale(1.015);
   box-shadow: 
     0 12px 40px rgba(0, 0, 0, 0.12),
     0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-/* ============================================
-   封面区域 - 图片自适应
-   ============================================ */
-
-.paper-cover-wrapper {
+/* 封面区域 */
+.paper-cover {
   position: relative;
   width: 100%;
   overflow: hidden;
   background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
 }
 
-/* 封面图片 - 填满卡片宽度，按原始比例自适应 */
-.paper-cover-image {
+/* 封面图片 */
+.paper-image {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
-  
-  /* 悬停缩放动画 */
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 悬停时图片缩放 */
-.paper-card-v2:hover .paper-cover-image {
+.paper-card:hover .paper-image {
   transform: scale(1.08);
 }
 
-/* ============================================
-   已完成标记 - 右上角绿色圆形白钩
-   ============================================ */
-
-.paper-completed-badge {
+/* 已完成标记 */
+.paper-badge {
   position: absolute;
   top: 12px;
   right: 12px;
   width: 32px;
   height: 32px;
-  
-  /* 绿色渐变背景 */
   background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
   border-radius: 50%;
-  
-  /* 居中显示 */
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  /* 阴影增强可见性 */
   box-shadow: 
     0 3px 12px rgba(34, 197, 94, 0.5),
     0 2px 4px rgba(0, 0, 0, 0.1);
-  
-  /* 入场动画 */
   animation: badge-enter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  
-  /* 层级 */
   z-index: 10;
 }
 
-/* 徽章内图标 */
-.paper-completed-badge svg {
+.paper-badge svg {
   width: 18px;
   height: 18px;
 }
 
-/* 徽章入场动画 */
 @keyframes badge-enter {
   0% {
     transform: scale(0) rotate(-45deg);
@@ -142,52 +120,26 @@
   }
 }
 
-/* ============================================
-   标题区域
-   ============================================ */
-
-.paper-title-area {
+/* 标题区域 */
+.paper-title {
   padding: 16px 20px;
   background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
   border-top: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-.paper-title-text {
+.paper-title h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
   color: #1e293b;
   line-height: 1.4;
   text-align: center;
-  
-  /* 单行省略 */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 完成状态下的标题颜色变化 */
-.paper-card-v2.is-completed .paper-title-text {
+/* 完成状态 */
+.paper-card.is-completed .paper-title h3 {
   color: #16a34a;
-}
-
-/* ============================================
-   滚动条样式
-   ============================================ */
-
-.paper-selector-v2::-webkit-scrollbar {
-  width: 6px;
-}
-
-.paper-selector-v2::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.paper-selector-v2::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
-}
-
-.paper-selector-v2::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
 }
