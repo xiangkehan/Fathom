@@ -301,9 +301,8 @@ export class ResearchPaperPanel {
       // 拍照题：叠层图片样式（复用 ImageSegment 设计）
       const config = segment.config as any;
       
-      // 获取黑白图片路径，如果不存在则使用彩色图 + CSS filter
-      const grayscaleSrc = config.grayscaleImage || config.candidates[config.correctIndex];
-      const useCssFilter = !config.grayscaleImage;
+      // 强制使用 grayscaleImage，不再兜底
+      const grayscaleSrc = config.grayscaleImage;
       
       // 创建 figure 容器（用于说明文字）
       const figure = document.createElement('figure');
@@ -314,8 +313,9 @@ export class ResearchPaperPanel {
         display: inline-block;
         cursor: ${isCompleted ? 'default' : 'pointer'};
         border-radius: 8px;
-        padding: 8px;
-        transition: background 0.2s ease, box-shadow 0.2s ease;
+        border: 2px dashed ${isCompleted ? '#22c55e' : '#a8a29e'};
+        padding: 12px;
+        transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       `;
       
       // 创建图片容器（用于叠层效果）
@@ -346,10 +346,10 @@ export class ResearchPaperPanel {
         position: absolute;
         top: 0;
         left: 0;
-        transition: opacity 0.8s ease${useCssFilter ? ', filter 0.8s ease' : ''};
+        transition: opacity 0.8s ease;
         display: block;
         opacity: ${isCompleted ? '0' : '1'};
-        ${useCssFilter ? 'filter: grayscale(100%);' : ''}
+        filter: contrast(0.9);
       `;
       
       imgContainer.appendChild(colorImg);
