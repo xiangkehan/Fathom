@@ -710,6 +710,15 @@ export class ResearchPaperPanel {
       
       // 更新容器状态（移除交互）
       element.style.cursor = 'default';
+      
+      // 清除荧光效果并更新为完成状态样式
+      const figure = element.querySelector('figure') as HTMLElement;
+      if (figure) {
+        figure.style.background = 'transparent';
+        figure.style.boxShadow = 'none';
+        figure.style.borderColor = '#22c55e';
+        figure.style.borderStyle = 'solid';
+      }
     } else {
       // 其他题型：重新渲染
       const newElement = this.createBlankSegment(blankConfig);
