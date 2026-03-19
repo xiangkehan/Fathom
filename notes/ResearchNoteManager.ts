@@ -310,6 +310,11 @@ export class ResearchNoteManager {
         this.savePaperProgress(this.currentPaperId, 100);
       }
     });
+
+    // 监听拍照完成事件
+    this.eventBus.on('tool:camera:completed', (data: any) => {
+      this.onPhotoCompleted(data.blankId);
+    });
   }
 
   /**
@@ -423,6 +428,11 @@ export class ResearchNoteManager {
    */
   private activateCameraTool(blankId: string, config: CameraBlankConfig): void {
     this.showCameraCandidates(config);
+
+    // 关闭研究笔记面板
+    if (this.notePanel?.isShowing()) {
+      this.notePanel.hide();
+    }
 
     this.eventBus.emit('tool:activate:photo', {
       blankId,
@@ -601,6 +611,22 @@ export class ResearchNoteManager {
    */
   getResearchPanel(): ResearchPaperPanel | null {
     return this.researchPanel;
+  }
+
+  /**
+   * 拍照完成回调
+   * 等待500ms动画完成后显示研究笔记并更新题目状态
+   */
+  private onPhotoCompleted(blankId: string): void {
+    setTimeout(() => {
+      // 1. 显示研究笔记面板
+      this.notePanel?.show();
+
+      // 2. 更新题目状态为已完成
+      this.researchPanel?.updateBlankAnswer(blankId, true);
+
+      console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
+    }, 500); // 等待反馈动画完成
   }
 
   /**
