@@ -1,6 +1,10 @@
 /**
- * 相机工具
+ * 相机工具 - [DEPRECATED / 已过时]
  * 
+ * ⚠️ 警告: 此文件已弃用，不再维护
+ * 请使用 CameraPhotoTool (tools/CameraPhotoTool.ts) 替代
+ * 
+ * 旧功能说明（保留仅供参考）:
  * 取景框跟随手掌移动
  * 捏合手势拍照
  * 保存照片数据

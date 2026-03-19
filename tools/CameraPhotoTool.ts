@@ -7,7 +7,7 @@
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import { Z_LAYER_CONTROL_TOOL_UI, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
+import { Z_LAYER_CONTENT_TARGET_IMAGE, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
 
 /**
  * 拍照工具状态
@@ -71,7 +71,7 @@ export class CameraPhotoTool {
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: ${Z_LAYER_CONTROL_TOOL_UI};
+      z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE};
       display: none;
       background: rgba(0, 0, 0, 0.8);
     `;
@@ -105,7 +105,7 @@ export class CameraPhotoTool {
         0 0 0 2px rgba(0,0,0,0.5),
         inset 0 0 0 1px rgba(255,255,255,0.3);
       pointer-events: none;
-      z-index: ${Z_LAYER_CONTROL_TOOL_UI + 1};
+      z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE + 1};
       transition: transform 0.1s ease;
     `;
 
