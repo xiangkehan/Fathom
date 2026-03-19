@@ -424,7 +424,7 @@ export class ResearchNoteManager {
   private activateCameraTool(blankId: string, config: CameraBlankConfig): void {
     this.showCameraCandidates(config);
 
-    this.eventBus.emit('tool:camera:activate', {
+    this.eventBus.emit('tool:activate:photo', {
       blankId,
       candidates: config.candidates,
       correctIndex: config.correctIndex
