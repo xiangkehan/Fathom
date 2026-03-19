@@ -45,6 +45,12 @@ export class ResearchPaperPanel {
     isRepaired: boolean;
   }> = new Map();
 
+  // 拍照题图片元素映射 (blankId -> { grayscaleImg, colorImg })
+  private photoBlankImages: Map<string, {
+    grayscaleImg: HTMLImageElement;
+    colorImg: HTMLImageElement;
+  }> = new Map();
+
   /**
    * 构造函数
    */
@@ -251,8 +257,8 @@ export class ResearchPaperPanel {
         // 添加悬停/选中效果
         this.setupBlankInteractions(container, blankId, state);
       }
-    } else {
-      // 素描题和拍照题：虚线矩形框
+    } else if (toolType === ToolType.SKETCH) {
+      // 素描题：虚线矩形框
       const width = segment.width;
       const height = segment.height || 100;
       
@@ -274,9 +280,7 @@ export class ResearchPaperPanel {
       if (isCompleted) {
         // 已完成：显示结果图片
         const img = document.createElement('img');
-        img.src = toolType === ToolType.SKETCH 
-          ? (segment.config as any).resultImage
-          : (segment.config as any).candidates[(segment.config as any).correctIndex];
+        img.src = (segment.config as any).resultImage;
         img.style.cssText = `
           max-width: 100%;
           max-height: 100%;
@@ -295,6 +299,80 @@ export class ResearchPaperPanel {
           padding: 8px;
         `;
         container.appendChild(prompt);
+        
+        // 添加悬停/选中效果
+        this.setupBlankInteractions(container, blankId, state);
+      }
+    } else {
+      // 拍照题：黑白图片叠层样式
+      const config = segment.config as any;
+      
+      if (isCompleted) {
+        // 已完成：显示彩色图片
+        container.style.cssText += `
+          display: inline-block;
+          cursor: default;
+          margin: 8px 0;
+        `;
+        
+        const img = document.createElement('img');
+        img.src = config.candidates[config.correctIndex];
+        img.style.cssText = `
+          max-width: 100%;
+          height: auto;
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        `;
+        container.appendChild(img);
+      } else {
+        // 未完成：黑白图片叠层
+        container.style.cssText += `
+          display: inline-block;
+          cursor: pointer;
+          margin: 8px 0;
+        `;
+        
+        // 创建图片容器
+        const imgContainer = document.createElement('div');
+        imgContainer.style.cssText = `
+          position: relative;
+          display: inline-block;
+          max-width: 100%;
+        `;
+        
+        // 彩色图（底层）
+        const colorImg = document.createElement('img');
+        colorImg.src = config.candidates[config.correctIndex];
+        colorImg.style.cssText = `
+          max-width: 100%;
+          height: auto;
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+          display: block;
+        `;
+        
+        // 黑白图（顶层，初始显示）
+        const grayscaleImg = document.createElement('img');
+        grayscaleImg.src = config.grayscaleImage;
+        grayscaleImg.style.cssText = `
+          max-width: 100%;
+          height: auto;
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+          position: absolute;
+          top: 0;
+          left: 0;
+          filter: grayscale(100%) contrast(0.9);
+          transition: opacity 0.8s ease, filter 0.8s ease;
+          display: block;
+        `;
+        
+        imgContainer.appendChild(colorImg);
+        imgContainer.appendChild(grayscaleImg);
+        container.appendChild(imgContainer);
+        
+        // 保存引用
+        this.photoBlankImages.set(blankId, { grayscaleImg, colorImg });
         
         // 添加悬停/选中效果
         this.setupBlankInteractions(container, blankId, state);
@@ -595,6 +673,14 @@ export class ResearchPaperPanel {
         if (newElement && element.parentNode) {
           element.parentNode.replaceChild(newElement, element);
           this.blankElements.set(blankId, newElement);
+
+          // 如果是拍照题，触发黑白到彩色的过渡动画
+          const imageData = this.photoBlankImages.get(blankId);
+          if (imageData) {
+            setTimeout(() => {
+              imageData.grayscaleImg.style.opacity = '0';
+            }, 100); // 短暂延迟确保DOM已更新
+          }
         }
       }
     }
@@ -718,6 +804,7 @@ export class ResearchPaperPanel {
     this.blankStates.clear();
     this.blankAnswers.clear();
     this.imageElements.clear();
+    this.photoBlankImages.clear();
 
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);
