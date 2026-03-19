@@ -295,8 +295,6 @@ export class ToolManager {
   private onPinchStart(data: any): void {
     const hands = data.hands || [];
     
-    console.log(`[ToolManager] 收到捏合开始事件，手数量: ${hands.length}`);
-    
     // 检查笔记标签页手势（优先级最高）
     if (this.noteManager?.getNotePanel?.()?.isShowing?.() && hands.length > 0) {
       const paperTabs = this.noteManager.getPaperTabs?.();
@@ -319,21 +317,14 @@ export class ToolManager {
         });
         
         if (handled) {
-          console.log('[ToolManager] 标签页手势已处理，跳过其他逻辑');
           return;
         }
       }
     }
     
     // 数值气泡处理（不受工具状态限制）
-    if (this.valueBubble) {
-      const isVisible = this.valueBubble.isVisible();
-      console.log(`[ToolManager] 数值气泡状态 - visible: ${isVisible}`);
-      if (isVisible) {
-        this.handleValueBubblePinchStart(hands);
-      }
-    } else {
-      console.log('[ToolManager] 数值气泡实例不存在');
+    if (this.valueBubble?.isVisible()) {
+      this.handleValueBubblePinchStart(hands);
     }
     
     // 只在工具激活状态下处理工具捏合
@@ -366,8 +357,6 @@ export class ToolManager {
         this.pinchStartPosition = { x: screenX, y: screenY };
         
         this.currentTool.lockAngle();
-        
-        console.log(`[ToolManager] 罗盘捏合开始 at (${screenX}, ${screenY})`);
       }
     }
   }
@@ -377,8 +366,6 @@ export class ToolManager {
    */
   private onPinchEnd(data: any): void {
     const hands = data.hands || [];
-    
-    console.log(`[ToolManager] 收到捏合结束事件，手数量: ${hands.length}`);
     
     // 检查笔记标签页手势
     if (this.noteManager?.getNotePanel?.()?.isShowing?.() && hands.length > 0) {
@@ -392,7 +379,6 @@ export class ToolManager {
         });
         
         if (handled) {
-          console.log('[ToolManager] 标签页手势已处理');
           return;
         }
       }
@@ -400,10 +386,7 @@ export class ToolManager {
     
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble?.isVisible()) {
-      console.log('[ToolManager] 数值气泡可见，处理捏合结束');
       this.handleValueBubblePinchEnd(hands);
-    } else {
-      console.log('[ToolManager] 数值气泡不可见，跳过');
     }
     
     // 只在工具激活状态下处理工具捏合
@@ -424,7 +407,6 @@ export class ToolManager {
     // 罗盘工具
     if (this.isPinching) {
       this.isPinching = false;
-      console.log('[ToolManager] 捏合结束');
     }
   }
 
@@ -571,7 +553,6 @@ export class ToolManager {
       const handIndex = gesture.handIndex;
       
       rulerTool.onPinchEnd(handIndex);
-      console.log(`[ToolManager] 营造尺捏合结束 (手 ${handIndex})`);
     });
   }
 
@@ -591,7 +572,6 @@ export class ToolManager {
       const position = { x: screenX, y: screenY };
 
       photoTool.onPinchStart(handIndex, position);
-      console.log(`[ToolManager] 拍照工具捏合开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
     });
   }
 
@@ -624,7 +604,6 @@ export class ToolManager {
       const handIndex = gesture.handIndex;
 
       photoTool.onPinchEnd(handIndex);
-      console.log(`[ToolManager] 拍照工具捏合结束 (手 ${handIndex})`);
     });
   }
 
@@ -645,7 +624,6 @@ export class ToolManager {
       const position = { x: screenX, y: screenY };
 
       photoTool.onPeaceStart(handIndex, position);
-      console.log(`[ToolManager] 拍照工具比耶开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
     });
   }
 
@@ -659,7 +637,6 @@ export class ToolManager {
       const handIndex = gesture.handIndex;
 
       photoTool.onPeaceEnd(handIndex);
-      console.log(`[ToolManager] 拍照工具比耶结束 (手 ${handIndex})`);
     });
   }
 
