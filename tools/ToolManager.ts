@@ -17,7 +17,7 @@ import {
 import { TOOLS, STATE_DEBOUNCE_MS, WHEEL_CONFIRM_DEBOUNCE, TOOL_CLOSE_DEBOUNCE, YINGZAO_UNITS } from './config.js';
 import { ToolWheel } from './ToolWheel.js';
 import { RulerTool } from './RulerTool.js';
-import { CameraTool } from './CameraTool.js';
+import { CameraPhotoTool } from './CameraPhotoTool.js';
 import { CompassTool } from './CompassTool.js';
 
 /**
@@ -59,11 +59,12 @@ export class ToolManager {
     pinchEnd?: (data: any) => void;
     pinch?: (data: any) => void;
     handMove?: (data: any) => void;
+    photoActivate?: (data: any) => void;
   } = {};
 
   // 工具实例
-  private tools: Map<ToolType, RulerTool | CameraTool | CompassTool> = new Map();
-  private currentTool: RulerTool | CameraTool | CompassTool | null = null;
+  private tools: Map<ToolType, RulerTool | CameraPhotoTool | CompassTool> = new Map();
+  private currentTool: RulerTool | CameraPhotoTool | CompassTool | null = null;
 
   // 捏合状态追踪
   private pinchStartPosition: { x: number; y: number } | null = null;
@@ -74,6 +75,9 @@ export class ToolManager {
 
   // 笔记管理器实例（由 ResearchNoteManager 设置）
   private noteManager: any | null = null;
+
+  // 拍照工具专用激活数据
+  private photoToolConfig: { blankId: string; candidates: string[]; correctIndex: number } | null = null;
 
 /**
    * 构造函数
@@ -112,14 +116,9 @@ export class ToolManager {
     });
     this.tools.set(ToolType.RULER, rulerTool);
 
-    // 相机工具
-    const cameraTool = new CameraTool({
-      eventBus: this.eventBus,
-      onPhotoTaken: (photo) => {
-        console.log('[ToolManager] 照片已拍摄:', photo.id);
-      }
-    });
-    this.tools.set(ToolType.CAMERA, cameraTool);
+    // 拍照工具（新重构版本）
+    const cameraPhotoTool = new CameraPhotoTool(this.eventBus);
+    this.tools.set(ToolType.CAMERA, cameraPhotoTool);
 
     // 罗盘工具
     const compassTool = new CompassTool({
@@ -189,6 +188,12 @@ export class ToolManager {
     this.eventBus.on('tool:ruler:activate', (data: RulerActivateData) => {
       this.activateRulerFromMeasurement(data);
     });
+
+    // 监听拍照工具激活事件（来自研究笔记系统）
+    this.handlers.photoActivate = (data: any) => {
+      this.activatePhotoTool(data);
+    };
+    this.eventBus.on('tool:activate:photo', this.handlers.photoActivate);
   }
 
   /**
@@ -326,26 +331,30 @@ export class ToolManager {
       return;
     }
     
-    // 其他工具：单手操作（取第一只手）
-    if (hands.length > 0 && !this.isPinching) {
-      const gesture = hands[0];
-      const pinch = gesture.pinch;
-      if (!pinch) return;
+    // 拍照工具：转发捏合事件
+    if (this.currentTool instanceof CameraPhotoTool) {
+      this.handlePhotoToolPinchStart(hands);
+      return;
+    }
+    
+    // 罗盘工具：单手操作
+    if (this.currentTool instanceof CompassTool) {
+      if (hands.length > 0 && !this.isPinching) {
+        const gesture = hands[0];
+        const pinch = gesture.pinch;
+        if (!pinch) return;
 
-      // 获取捏合位置（屏幕坐标）
-      const screenX = pinch.center.x * window.innerWidth;
-      const screenY = pinch.center.y * window.innerHeight;
+        // 获取捏合位置（屏幕坐标）
+        const screenX = pinch.center.x * window.innerWidth;
+        const screenY = pinch.center.y * window.innerHeight;
 
-      this.isPinching = true;
-      this.pinchStartPosition = { x: screenX, y: screenY };
-      
-      if (this.currentTool instanceof CameraTool) {
-        this.currentTool.takePhoto();
-      } else if (this.currentTool instanceof CompassTool) {
+        this.isPinching = true;
+        this.pinchStartPosition = { x: screenX, y: screenY };
+        
         this.currentTool.lockAngle();
+        
+        console.log(`[ToolManager] 罗盘捏合开始 at (${screenX}, ${screenY})`);
       }
-      
-      console.log(`[ToolManager] 捏合开始 at (${screenX}, ${screenY})`);
     }
   }
 
@@ -392,7 +401,13 @@ export class ToolManager {
       return;
     }
     
-    // 其他工具
+    // 拍照工具：转发捏合结束事件
+    if (this.currentTool instanceof CameraPhotoTool) {
+      this.handlePhotoToolPinchEnd(hands);
+      return;
+    }
+    
+    // 罗盘工具
     if (this.isPinching) {
       this.isPinching = false;
       console.log('[ToolManager] 捏合结束');
@@ -448,9 +463,15 @@ export class ToolManager {
     // 只在工具激活状态下处理工具捏合
     if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
     
-    // 只有营造尺工具需要持续移动更新
+    // 营造尺工具
     if (this.currentTool instanceof RulerTool) {
       this.handleRulerPinchMove(gestures);
+      return;
+    }
+    
+    // 拍照工具：转发捏合移动事件
+    if (this.currentTool instanceof CameraPhotoTool) {
+      this.handlePhotoToolPinchMove(gestures);
     }
   }
 
@@ -504,6 +525,59 @@ export class ToolManager {
       
       rulerTool.onPinchEnd(handIndex);
       console.log(`[ToolManager] 营造尺捏合结束 (手 ${handIndex})`);
+    });
+  }
+
+  /**
+   * 处理拍照工具的捏合开始事件
+   */
+  private handlePhotoToolPinchStart(hands: any[]): void {
+    const photoTool = this.currentTool as CameraPhotoTool;
+
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      photoTool.onPinchStart(handIndex, position);
+      console.log(`[ToolManager] 拍照工具捏合开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
+    });
+  }
+
+  /**
+   * 处理拍照工具的捏合移动事件
+   */
+  private handlePhotoToolPinchMove(gestures: any[]): void {
+    const photoTool = this.currentTool as CameraPhotoTool;
+
+    gestures.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      photoTool.onPinchMove(handIndex, position);
+    });
+  }
+
+  /**
+   * 处理拍照工具的捏合结束事件
+   */
+  private handlePhotoToolPinchEnd(hands: any[]): void {
+    const photoTool = this.currentTool as CameraPhotoTool;
+
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      
+      photoTool.onPinchEnd(handIndex);
+      console.log(`[ToolManager] 拍照工具捏合结束 (手 ${handIndex})`);
     });
   }
 
@@ -726,6 +800,42 @@ export class ToolManager {
   }
 
   /**
+   * 激活拍照工具（来自研究笔记系统）
+   */
+  private activatePhotoTool(data: { blankId: string; candidates: string[]; correctIndex: number }): void {
+    console.log(`[ToolManager] 激活拍照工具: ${data.blankId}`);
+
+    // 如果当前已有工具激活，先关闭
+    if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+      this.deactivateTool();
+    }
+
+    // 获取拍照工具实例
+    const photoTool = this.tools.get(ToolType.CAMERA);
+    if (photoTool && photoTool instanceof CameraPhotoTool) {
+      this.activeTool = ToolType.CAMERA;
+      this.currentTool = photoTool;
+      this.setState(ToolState.TOOL_ACTIVE);
+      this.toolActivateTime = Date.now();
+
+      // 关闭轮盘（如果打开）
+      this.closeWheel();
+
+      // 设置任务配置
+      photoTool.setTaskConfig({
+        blankId: data.blankId,
+        candidates: data.candidates,
+        correctIndex: data.correctIndex
+      });
+
+      // 激活工具
+      photoTool.activate();
+
+      console.log('[ToolManager] 拍照工具已激活并设置数据');
+    }
+  }
+
+  /**
    * 从测量题激活营造尺工具
    * 由 ResearchNoteManager 发射的 tool:ruler:activate 事件触发
    */
@@ -779,6 +889,7 @@ export class ToolManager {
     this.setState(ToolState.IDLE);
     this.isPinching = false;
     this.pinchStartPosition = null;
+    this.photoToolConfig = null;
   }
 
   /**
@@ -853,7 +964,7 @@ export class ToolManager {
   /**
    * 获取指定类型的工具实例
    */
-  getTool(type: ToolType): RulerTool | CameraTool | CompassTool | undefined {
+  getTool(type: ToolType): RulerTool | CameraPhotoTool | CompassTool | undefined {
     return this.tools.get(type);
   }
 
@@ -889,6 +1000,9 @@ export class ToolManager {
     }
     if (this.handlers.handMove) {
       this.eventBus.off('hand:landmarks', this.handlers.handMove);
+    }
+    if (this.handlers.photoActivate) {
+      this.eventBus.off('tool:activate:photo', this.handlers.photoActivate);
     }
 
     // 销毁工具实例
