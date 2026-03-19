@@ -119,6 +119,8 @@ export interface CameraBlankConfig {
   candidates: string[];
   /** 正确答案索引 */
   correctIndex: number;
+  /** 黑白版图片路径 */
+  grayscaleImage: string;
 }
 
 /**
