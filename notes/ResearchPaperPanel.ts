@@ -334,6 +334,7 @@ export class ResearchPaperPanel {
         height: auto;
         border-radius: 8px;
         display: block;
+        border: none;
       `;
       
       // 创建黑白图片（顶层）
@@ -427,13 +428,17 @@ export class ResearchPaperPanel {
     const currentState = this.blankStates.get(blankId);
     if (currentState === BlankState.COMPLETED) return;
 
+    // 查找figure元素（拍照题的虚线框容器）
+    const figure = element.querySelector('figure') as HTMLElement;
+    const targetElement = figure || element;
+
     if (isHover) {
       // 悬停：黄色荧光笔高亮加深
-      element.style.background = 'rgba(254, 240, 138, 0.6)';
+      targetElement.style.background = 'rgba(254, 240, 138, 0.6)';
       this.blankStates.set(blankId, BlankState.HOVER);
     } else {
       // 离开：恢复原状
-      element.style.background = 'transparent';
+      targetElement.style.background = 'transparent';
       if (currentState === BlankState.HOVER) {
         this.blankStates.set(blankId, BlankState.PENDING);
       }
@@ -450,8 +455,12 @@ export class ResearchPaperPanel {
         this.blankStates.set(id, BlankState.PENDING);
         const element = this.blankElements.get(id);
         if (element) {
-          element.style.background = 'transparent';
-          element.style.boxShadow = 'none';
+          // 查找figure元素（拍照题的虚线框容器）
+          const figure = element.querySelector('figure') as HTMLElement;
+          const targetElement = figure || element;
+          
+          targetElement.style.background = 'transparent';
+          targetElement.style.boxShadow = 'none';
         }
       }
     });
@@ -460,9 +469,13 @@ export class ResearchPaperPanel {
     this.blankStates.set(blankId, BlankState.SELECTED);
     const element = this.blankElements.get(blankId);
     if (element) {
+      // 查找figure元素（拍照题的虚线框容器）
+      const figure = element.querySelector('figure') as HTMLElement;
+      const targetElement = figure || element;
+      
       // 红色荧光笔高亮
-      element.style.background = 'rgba(254, 202, 202, 0.6)';
-      element.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.3)';
+      targetElement.style.background = 'rgba(254, 202, 202, 0.6)';
+      targetElement.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.3)';
     }
 
     // 获取填空配置并触发回调
