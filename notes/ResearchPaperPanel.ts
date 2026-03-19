@@ -44,8 +44,6 @@ export class ResearchPaperPanel {
     relatedBlanks?: string[];
     isRepaired: boolean;
   }> = new Map();
-    colorImg: HTMLImageElement;
-  }> = new Map();
 
   /**
    * 构造函数
@@ -303,6 +301,10 @@ export class ResearchPaperPanel {
       // 拍照题：叠层图片样式（复用 ImageSegment 设计）
       const config = segment.config as any;
       
+      // 获取黑白图片路径，如果不存在则使用彩色图 + CSS filter
+      const grayscaleSrc = config.grayscaleImage || config.candidates[config.correctIndex];
+      const useCssFilter = !config.grayscaleImage;
+      
       // 创建 figure 容器（用于说明文字）
       const figure = document.createElement('figure');
       figure.style.cssText = `
@@ -331,25 +333,23 @@ export class ResearchPaperPanel {
         max-width: 100%;
         height: auto;
         border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         display: block;
       `;
       
       // 创建黑白图片（顶层）
       const grayscaleImg = document.createElement('img');
-      grayscaleImg.src = config.grayscaleImage;
+      grayscaleImg.src = grayscaleSrc;
       grayscaleImg.style.cssText = `
         max-width: 100%;
         height: auto;
         border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         position: absolute;
         top: 0;
         left: 0;
-        filter: grayscale(100%) contrast(0.9);
-        transition: opacity 0.8s ease, filter 0.8s ease;
+        transition: opacity 0.8s ease${useCssFilter ? ', filter 0.8s ease' : ''};
         display: block;
         opacity: ${isCompleted ? '0' : '1'};
+        ${useCssFilter ? 'filter: grayscale(100%);' : ''}
       `;
       
       imgContainer.appendChild(colorImg);
@@ -372,7 +372,7 @@ export class ResearchPaperPanel {
       // 保存引用到统一的 imageElements（使用空白ID作为key）
       this.imageElements.set(figure, {
         img: grayscaleImg,
-        grayscaleSrc: config.grayscaleImage,
+        grayscaleSrc: grayscaleSrc,
         colorSrc: config.candidates[config.correctIndex],
         relatedBlanks: [blankId],
         isRepaired: isCompleted
