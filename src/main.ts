@@ -149,6 +149,10 @@ class App {
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());
     toggleCameraBtn?.addEventListener('click', () => this.toggleCamera());
+    
+    // 绑定"重新开始"按钮事件
+    const resetBtn = document.getElementById('reset-btn');
+    resetBtn?.addEventListener('click', () => this.resetAllProgress());
 
     console.log('[App] 应用初始化完成');
   }
@@ -273,6 +277,62 @@ class App {
       console.log('[App] 研究笔记全部完成');
       this.showResearchCompleteFeedback();
     });
+  }
+
+  /**
+   * 重置所有进度
+   * 清除localStorage中所有文献进度并重新初始化研究笔记系统
+   */
+  private resetAllProgress(): void {
+    console.log('[App] 开始重置所有进度...');
+    
+    // 清除localStorage中所有进度数据
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('fathom_paper_progress_')) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    console.log('[App] 已清除', keysToRemove.length, '个进度数据');
+    
+    // 重新初始化研究笔记系统
+    this.initPaperSystem().then(() => {
+      console.log('[App] 研究笔记系统已重置');
+      this.showResetCompleteFeedback();
+    }).catch(error => {
+      console.error('[App] 重置系统失败:', error);
+    });
+  }
+
+  /**
+   * 显示重置完成反馈
+   */
+  private showResetCompleteFeedback(): void {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      padding: 20px 40px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      z-index: ${Z_LAYER_EFFECT_FLASH};
+      box-shadow: 0 8px 32px rgba(59, 130, 246, 0.4);
+      animation: fadeInOut 2s ease;
+    `;
+    toast.textContent = '已重置，可以重新开始！';
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.remove();
+    }, 2000);
   }
 
   /**
