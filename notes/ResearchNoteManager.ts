@@ -625,6 +625,12 @@ export class ResearchNoteManager {
       // 2. 更新题目状态为已完成
       this.researchPanel?.updateBlankAnswer(blankId, true);
 
+      // 3. 保存进度
+      if (this.currentPaperId && this.researchPanel) {
+        const progress = this.researchPanel.getProgress();
+        this.savePaperProgress(this.currentPaperId, progress);
+      }
+
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
     }, 500); // 等待反馈动画完成
   }
