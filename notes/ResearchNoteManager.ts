@@ -620,7 +620,7 @@ export class ResearchNoteManager {
   private onPhotoCompleted(blankId: string): void {
     setTimeout(() => {
       // 1. 显示研究笔记面板
-      this.notePanel?.show();
+      this.notePanel?.open();
 
       // 2. 更新题目状态为已完成
       this.researchPanel?.updateBlankAnswer(blankId, true);
