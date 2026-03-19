@@ -10,6 +10,14 @@ import type { Events } from '../src/core/EventBus.js';
 import { Z_LAYER_CONTENT_TARGET_IMAGE, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
 
 /**
+ * 坐标点类型
+ */
+interface Point {
+  x: number;
+  y: number;
+}
+
+/**
  * 拍照工具状态
  */
 enum PhotoState {
@@ -54,7 +62,20 @@ export class CameraPhotoTool {
   constructor(eventBus: Emitter<Events>) {
     this.eventBus = eventBus;
     this.createElements();
-    this.setupEventListeners();
+  }
+
+  /**
+   * 设置任务配置（在 activate 前调用）
+   */
+  setTaskConfig(config: {
+    blankId: string;
+    candidates: string[];
+    correctIndex: number;
+  }): void {
+    this.blankId = config.blankId;
+    this.candidates = config.candidates;
+    this.correctIndex = config.correctIndex;
+    console.log('[CameraPhotoTool] 任务配置已设置:', config.blankId);
   }
 
   /**
@@ -131,41 +152,14 @@ export class CameraPhotoTool {
   }
 
   /**
-   * 设置事件监听
-   */
-  private setupEventListeners(): void {
-    // 监听拍照激活事件
-    this.eventBus.on('tool:camera:activate', (data: any) => {
-      this.activate(data.blankId, data.candidates, data.correctIndex);
-    });
-
-    // 监听手势事件
-    this.eventBus.on('hand:pinch:start', (data: any) => {
-      if (this.state === PhotoState.ACTIVE) {
-        this.onPinchStart(data);
-      }
-    });
-
-    this.eventBus.on('hand:pinch:end', (data: any) => {
-      if (this.state === PhotoState.ACTIVE || this.state === PhotoState.CAPTURING) {
-        this.onPinchEnd(data);
-      }
-    });
-
-    this.eventBus.on('hand:pinch:move', (data: any) => {
-      if (this.state === PhotoState.ACTIVE) {
-        this.onPinchMove(data);
-      }
-    });
-  }
-
-  /**
    * 激活拍照工具
    */
-  activate(blankId: string, candidates: string[], correctIndex: number): void {
-    this.blankId = blankId;
-    this.candidates = candidates;
-    this.correctIndex = correctIndex;
+  activate(): void {
+    if (!this.blankId || this.candidates.length === 0) {
+      console.warn('[CameraPhotoTool] 激活失败：未设置任务配置，请先调用 setTaskConfig()');
+      return;
+    }
+    
     this.candidateElements = [];
     
     this.renderCandidates();
@@ -177,6 +171,8 @@ export class CameraPhotoTool {
       window.innerWidth / 2 - this.viewfinderSize.width / 2,
       window.innerHeight / 2 - this.viewfinderSize.height / 2
     );
+    
+    console.log('[CameraPhotoTool] 工具已激活');
   }
 
   /**
@@ -189,6 +185,7 @@ export class CameraPhotoTool {
     this.candidates = [];
     this.candidateElements = [];
     this.pinchState = { leftHand: false, rightHand: false };
+    console.log('[CameraPhotoTool] 工具已停用');
   }
 
   /**
@@ -315,10 +312,10 @@ export class CameraPhotoTool {
   }
 
   /**
-   * 捏合开始
+   * 捏合开始（由 ToolManager 调用）
    */
-  private onPinchStart(data: any): void {
-    const { handIndex } = data;
+  onPinchStart(handIndex: number, position: Point): void {
+    if (this.state !== PhotoState.ACTIVE) return;
     
     if (handIndex === 0) {
       this.pinchState.leftHand = true;
@@ -333,10 +330,10 @@ export class CameraPhotoTool {
   }
 
   /**
-   * 捏合结束
+   * 捏合结束（由 ToolManager 调用）
    */
-  private onPinchEnd(data: any): void {
-    const { handIndex } = data;
+  onPinchEnd(handIndex: number): void {
+    if (this.state !== PhotoState.ACTIVE && this.state !== PhotoState.CAPTURING) return;
     
     if (handIndex === 0) {
       this.pinchState.leftHand = false;
@@ -346,15 +343,15 @@ export class CameraPhotoTool {
   }
 
   /**
-   * 捏合移动
+   * 捏合移动（由 ToolManager 调用）
    */
-  private onPinchMove(data: any): void {
-    const { x, y } = data;
+  onPinchMove(handIndex: number, position: Point): void {
+    if (this.state !== PhotoState.ACTIVE) return;
     
     // 更新取景框位置（取景框中心跟随捏合位置）
     this.updateViewfinderPosition(
-      x - this.viewfinderSize.width / 2,
-      y - this.viewfinderSize.height / 2
+      position.x - this.viewfinderSize.width / 2,
+      position.y - this.viewfinderSize.height / 2
     );
   }
 
