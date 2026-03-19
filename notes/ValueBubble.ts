@@ -674,11 +674,6 @@ export class ValueBubble {
    * 是否可见
    */
   isVisible(): boolean {
-    const visible = this.state !== BubbleState.HIDDEN && this.state !== BubbleState.DISAPPEARING;
-    // 只在状态变化时打印，避免刷屏
-    if (Math.random() < 0.1) {
-      console.log(`[ValueBubble] isVisible called - 状态: ${this.state}, 返回值: ${visible}`);
-    }
-    return visible;
+    return this.state !== BubbleState.HIDDEN && this.state !== BubbleState.DISAPPEARING;
   }
 }

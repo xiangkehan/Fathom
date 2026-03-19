@@ -472,8 +472,6 @@ export class ToolManager {
   private onPinchMove(data: any): void {
     const gestures = data.gestures || [];
     
-    console.log(`[ToolManager] 收到捏合移动事件，gestures数量: ${gestures.length}`);
-    
     // 检查笔记标签页手势
     if (this.noteManager?.getNotePanel?.()?.isShowing?.() && gestures.length > 0) {
       const paperTabs = this.noteManager.getPaperTabs?.();
@@ -504,7 +502,6 @@ export class ToolManager {
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble?.isVisible()) {
       const isDragging = this.valueBubble.isDragging();
-      console.log(`[ToolManager] 数值气泡 visible: true, dragging: ${isDragging}`);
       if (isDragging) {
         this.handleValueBubblePinchMove(gestures);
       }
