@@ -194,6 +194,10 @@ type Events = {
   'gesture:indexup': GestureData;
   'gesture:indexup:start': GestureStartData;
   'gesture:indexup:end': GestureEndData;
+  // 比耶手势事件（三元模型：start/持续/end）
+  'gesture:peace': GestureData;
+  'gesture:peace:start': GestureStartData;
+  'gesture:peace:end': GestureEndData;
   'gesture:double-pinch': DoublePinchData;
   // 手部捏合事件
   'hand:pinch:start': PinchData;

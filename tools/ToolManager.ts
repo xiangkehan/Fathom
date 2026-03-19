@@ -58,6 +58,8 @@ export class ToolManager {
     pinchStart?: (data: any) => void;
     pinchEnd?: (data: any) => void;
     pinch?: (data: any) => void;
+    peaceStart?: (data: any) => void;
+    peaceEnd?: (data: any) => void;
     handMove?: (data: any) => void;
     photoActivate?: (data: any) => void;
   } = {};
@@ -177,6 +179,18 @@ export class ToolManager {
       this.onPinchMove(data);
     };
     this.eventBus.on('gesture:pinch', this.handlers.pinch);
+
+    // 监听比耶手势开始事件
+    this.handlers.peaceStart = (data: any) => {
+      this.onPeaceStart(data);
+    };
+    this.eventBus.on('gesture:peace:start', this.handlers.peaceStart);
+
+    // 监听比耶手势结束事件
+    this.handlers.peaceEnd = (data: any) => {
+      this.onPeaceEnd(data);
+    };
+    this.eventBus.on('gesture:peace:end', this.handlers.peaceEnd);
 
     // 监听手部位置更新（用于轮盘选择）
     this.handlers.handMove = (data: any) => {
@@ -415,8 +429,44 @@ export class ToolManager {
   }
 
   /**
+   * 处理比耶手势开始事件
+   * 用于拍照工具触发拍照
+   */
+  private onPeaceStart(data: any): void {
+    const hands = data.hands || [];
+
+    console.log(`[ToolManager] 收到比耶开始事件，手数量: ${hands.length}`);
+
+    // 只在拍照工具激活状态下处理
+    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
+
+    // 只有拍照工具响应比耶手势
+    if (this.currentTool instanceof CameraPhotoTool) {
+      this.handlePhotoToolPeaceStart(hands);
+    }
+  }
+
+  /**
+   * 处理比耶手势结束事件
+   * 用于拍照工具重置状态
+   */
+  private onPeaceEnd(data: any): void {
+    const hands = data.hands || [];
+
+    console.log(`[ToolManager] 收到比耶结束事件，手数量: ${hands.length}`);
+
+    // 只在拍照工具激活状态下处理
+    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
+
+    // 只有拍照工具响应比耶手势
+    if (this.currentTool instanceof CameraPhotoTool) {
+      this.handlePhotoToolPeaceEnd(hands);
+    }
+  }
+
+  /**
    * 处理捏合移动事件
-   * 
+   *
    * 用于营造尺工具和数值气泡的移动更新
    */
   private onPinchMove(data: any): void {
@@ -575,9 +625,44 @@ export class ToolManager {
 
     hands.forEach((gesture: any) => {
       const handIndex = gesture.handIndex;
-      
+
       photoTool.onPinchEnd(handIndex);
       console.log(`[ToolManager] 拍照工具捏合结束 (手 ${handIndex})`);
+    });
+  }
+
+  /**
+   * 处理拍照工具的比耶开始事件
+   * 任意一只手比耶即可触发拍照
+   */
+  private handlePhotoToolPeaceStart(hands: any[]): void {
+    const photoTool = this.currentTool as CameraPhotoTool;
+
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const peace = gesture.peace;
+      if (!peace) return;
+
+      const screenX = peace.handCenter.x * window.innerWidth;
+      const screenY = peace.handCenter.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      photoTool.onPeaceStart(handIndex, position);
+      console.log(`[ToolManager] 拍照工具比耶开始 (手 ${handIndex}) at (${screenX}, ${screenY})`);
+    });
+  }
+
+  /**
+   * 处理拍照工具的比耶结束事件
+   */
+  private handlePhotoToolPeaceEnd(hands: any[]): void {
+    const photoTool = this.currentTool as CameraPhotoTool;
+
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+
+      photoTool.onPeaceEnd(handIndex);
+      console.log(`[ToolManager] 拍照工具比耶结束 (手 ${handIndex})`);
     });
   }
 
@@ -997,6 +1082,12 @@ export class ToolManager {
     }
     if (this.handlers.pinch) {
       this.eventBus.off('gesture:pinch', this.handlers.pinch);
+    }
+    if (this.handlers.peaceStart) {
+      this.eventBus.off('gesture:peace:start', this.handlers.peaceStart);
+    }
+    if (this.handlers.peaceEnd) {
+      this.eventBus.off('gesture:peace:end', this.handlers.peaceEnd);
     }
     if (this.handlers.handMove) {
       this.eventBus.off('hand:landmarks', this.handlers.handMove);

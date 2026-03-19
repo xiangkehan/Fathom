@@ -236,12 +236,14 @@ export class HandTracker {
     const fistHoldGestures = gestureStates.filter(g => g.fistHold.triggered);
     const indexUpGestures = gestureStates.filter(g => g.indexUp.isIndexUp);
     const doublePinchGestures = gestureStates.filter(g => g.doublePinch.isDoublePinch);
+    const peaceGestures = gestureStates.filter(g => g.peace.isPeace);
 
     // 使用 GestureStateManager 统一管理手势事件
     // 发送三元事件：start（开始）、持续状态、end（结束）
     this.gestureStateManager.processGesture('pinch', pinchGestures);
     this.gestureStateManager.processGesture('fist', fistGestures);
     this.gestureStateManager.processGesture('indexup', indexUpGestures);
+    this.gestureStateManager.processGesture('peace', peaceGestures);
 
     // 握拳持续、双击捏合仍然使用单独的事件处理
     // 因为这些是触发式手势，不适合用 start/end 模式

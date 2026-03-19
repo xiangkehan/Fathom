@@ -82,6 +82,19 @@ export interface DoublePinchState {
 }
 
 /**
+ * 比耶手势状态
+ * 食指和中指伸直，无名指和小指弯曲
+ */
+export interface PeaceState {
+  /** 是否比耶 */
+  isPeace: boolean;
+  /** 手势强度 (固定值 1) */
+  strength: number;
+  /** 手掌中心位置 */
+  handCenter: Landmark;
+}
+
+/**
  * 单只手的完整手势状态
  */
 export interface HandGestureState {
@@ -99,6 +112,8 @@ export interface HandGestureState {
   indexUp: IndexUpState;
   /** 双击捏合状态 */
   doublePinch: DoublePinchState;
+  /** 比耶手势状态 */
+  peace: PeaceState;
 }
 
 /**

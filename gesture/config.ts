@@ -55,6 +55,22 @@ export interface IndexUpConfig {
 }
 
 /**
+ * 比耶手势检测配置
+ */
+export interface PeaceConfig {
+  /** 食指伸直阈值 (0-1)，超过此值视为伸直 */
+  indexExtendThreshold: number;
+  /** 中指伸直阈值 (0-1)，超过此值视为伸直 */
+  middleExtendThreshold: number;
+  /** 无名指弯曲阈值 (0-1)，低于此值视为弯曲 */
+  ringBendThreshold: number;
+  /** 小指弯曲阈值 (0-1)，低于此值视为弯曲 */
+  pinkyBendThreshold: number;
+  /** 防抖帧数 */
+  debounceFrames: number;
+}
+
+/**
  * 手势检测器配置
  */
 export interface GestureConfig {
@@ -62,6 +78,7 @@ export interface GestureConfig {
   fist: FistConfig;
   fistHold: FistHoldConfig;
   indexUp: IndexUpConfig;
+  peace: PeaceConfig;
   /** 是否启用调试日志 */
   debug: boolean;
 }
@@ -120,6 +137,20 @@ export const DEFAULT_INDEX_UP_CONFIG: IndexUpConfig = {
 };
 
 /**
+ * 默认比耶手势检测配置
+ * 
+ * 食指和中指伸直（伸直度 > 0.7），无名指和小指弯曲（弯曲度 > 0.5）
+ * debounceFrames: 2 - 使用2帧防抖（介于捏合1帧和握拳3帧之间）
+ */
+export const DEFAULT_PEACE_CONFIG: PeaceConfig = {
+  indexExtendThreshold: 0.7,
+  middleExtendThreshold: 0.7,
+  ringBendThreshold: 0.5,
+  pinkyBendThreshold: 0.5,
+  debounceFrames: 2
+};
+
+/**
  * 默认手势检测配置
  */
 export const DEFAULT_GESTURE_CONFIG: GestureConfig = {
@@ -127,6 +158,7 @@ export const DEFAULT_GESTURE_CONFIG: GestureConfig = {
   fist: DEFAULT_FIST_CONFIG,
   fistHold: DEFAULT_FIST_HOLD_CONFIG,
   indexUp: DEFAULT_INDEX_UP_CONFIG,
+  peace: DEFAULT_PEACE_CONFIG,
   debug: false
 };
 

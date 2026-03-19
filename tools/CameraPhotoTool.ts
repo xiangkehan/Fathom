@@ -49,12 +49,15 @@ export class CameraPhotoTool {
   
   // 候选图像元素
   private candidateElements: HTMLElement[] = [];
-  
-  // 双手捏合状态
-  private pinchState = {
+
+  // 比耶手势状态（用于触发拍照）
+  private peaceState = {
     leftHand: false,
     rightHand: false
   };
+
+  // 拍照后锁定状态（等待手势结束才能再次拍照）
+  private isPhotoLocked: boolean = false;
 
   /**
    * 构造函数
@@ -184,7 +187,8 @@ export class CameraPhotoTool {
     this.blankId = null;
     this.candidates = [];
     this.candidateElements = [];
-    this.pinchState = { leftHand: false, rightHand: false };
+    this.peaceState = { leftHand: false, rightHand: false };
+    this.isPhotoLocked = false;
     console.log('[CameraPhotoTool] 工具已停用');
   }
 
@@ -313,33 +317,18 @@ export class CameraPhotoTool {
 
   /**
    * 捏合开始（由 ToolManager 调用）
+   * 用于移动取景框，不再用于拍照
    */
   onPinchStart(handIndex: number, position: Point): void {
-    if (this.state !== PhotoState.ACTIVE) return;
-    
-    if (handIndex === 0) {
-      this.pinchState.leftHand = true;
-    } else if (handIndex === 1) {
-      this.pinchState.rightHand = true;
-    }
-
-    // 检查是否双手捏合
-    if (this.pinchState.leftHand && this.pinchState.rightHand) {
-      this.capturePhoto();
-    }
+    // 捏合仅用于取景框移动，不执行拍照
+    // 拍照功能已迁移到比耶手势
   }
 
   /**
    * 捏合结束（由 ToolManager 调用）
    */
   onPinchEnd(handIndex: number): void {
-    if (this.state !== PhotoState.ACTIVE && this.state !== PhotoState.CAPTURING) return;
-    
-    if (handIndex === 0) {
-      this.pinchState.leftHand = false;
-    } else if (handIndex === 1) {
-      this.pinchState.rightHand = false;
-    }
+    // 捏合仅用于取景框移动
   }
 
   /**
@@ -347,12 +336,54 @@ export class CameraPhotoTool {
    */
   onPinchMove(handIndex: number, position: Point): void {
     if (this.state !== PhotoState.ACTIVE) return;
-    
+
     // 更新取景框位置（取景框中心跟随捏合位置）
     this.updateViewfinderPosition(
       position.x - this.viewfinderSize.width / 2,
       position.y - this.viewfinderSize.height / 2
     );
+  }
+
+  /**
+   * 比耶手势开始（由 ToolManager 调用）
+   * 任意一只手比耶即可触发拍照
+   */
+  onPeaceStart(handIndex: number, position: Point): void {
+    if (this.state !== PhotoState.ACTIVE) return;
+
+    // 如果拍照已锁定（等待手势结束），则忽略
+    if (this.isPhotoLocked) return;
+
+    // 更新比耶状态
+    if (handIndex === 0) {
+      this.peaceState.leftHand = true;
+    } else if (handIndex === 1) {
+      this.peaceState.rightHand = true;
+    }
+
+    // 任意一只手比耶即可触发拍照
+    if (this.peaceState.leftHand || this.peaceState.rightHand) {
+      this.isPhotoLocked = true; // 锁定，等待手势结束
+      this.capturePhoto();
+    }
+  }
+
+  /**
+   * 比耶手势结束（由 ToolManager 调用）
+   * 手势结束后解锁，允许再次拍照
+   */
+  onPeaceEnd(handIndex: number): void {
+    if (handIndex === 0) {
+      this.peaceState.leftHand = false;
+    } else if (handIndex === 1) {
+      this.peaceState.rightHand = false;
+    }
+
+    // 当所有手的比耶都结束时，解锁
+    if (!this.peaceState.leftHand && !this.peaceState.rightHand) {
+      this.isPhotoLocked = false;
+      console.log('[CameraPhotoTool] 比耶手势全部结束，已解锁');
+    }
   }
 
   /**

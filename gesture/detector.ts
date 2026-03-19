@@ -5,7 +5,7 @@
  * 支持双手独立检测，带防抖处理
  */
 
-import type { Landmark, PinchState, FistState, FistHoldState, IndexUpState, DoublePinchState, HandGestureState } from './types.js';
+import type { Landmark, PinchState, FistState, FistHoldState, IndexUpState, DoublePinchState, PeaceState, HandGestureState } from './types.js';
 import {
   DEFAULT_GESTURE_CONFIG,
   GESTURE_LANDMARKS,
@@ -24,6 +24,7 @@ export class GestureDetector {
   private pinchDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
   private fistDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
   private indexUpDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
+  private peaceDebounce: Map<number, { frames: number; lastState: boolean }> = new Map();
 
   // 握拳持续检测状态
   private fistHoldState: Map<number, {
@@ -49,7 +50,8 @@ export class GestureDetector {
       pinch: { ...DEFAULT_GESTURE_CONFIG.pinch, ...config.pinch },
       fist: { ...DEFAULT_GESTURE_CONFIG.fist, ...config.fist },
       fistHold: { ...DEFAULT_GESTURE_CONFIG.fistHold, ...config.fistHold },
-      indexUp: { ...DEFAULT_GESTURE_CONFIG.indexUp, ...config.indexUp }
+      indexUp: { ...DEFAULT_GESTURE_CONFIG.indexUp, ...config.indexUp },
+      peace: { ...DEFAULT_GESTURE_CONFIG.peace, ...config.peace }
     };
   }
 
@@ -106,6 +108,9 @@ export class GestureDetector {
         ? this.detectDoublePinch(index, pinch.isPinched, timestamp)
         : { isDoublePinch: false, pinchCount: 0, lastPinchTime: 0 };
 
+      // 检测比耶手势（两只手都检测）
+      const peace = this.detectPeace(hand, index);
+
       results.push({
         handIndex: index,
         isLeft,
@@ -113,7 +118,8 @@ export class GestureDetector {
         fist,
         fistHold,
         indexUp,
-        doublePinch
+        doublePinch,
+        peace
       });
     });
 
@@ -332,15 +338,17 @@ export class GestureDetector {
    */
   private applyDebounce(
     handIndex: number,
-    type: 'pinch' | 'fist' | 'indexUp',
+    type: 'pinch' | 'fist' | 'indexUp' | 'peace',
     currentState: boolean,
     debounceFrames: number
   ): boolean {
-    const debounceMap = type === 'pinch' 
-      ? this.pinchDebounce 
-      : type === 'fist' 
-        ? this.fistDebounce 
-        : this.indexUpDebounce;
+    const debounceMap = type === 'pinch'
+      ? this.pinchDebounce
+      : type === 'fist'
+        ? this.fistDebounce
+        : type === 'peace'
+          ? this.peaceDebounce
+          : this.indexUpDebounce;
     const state = debounceMap.get(handIndex);
 
     if (!state) {
@@ -442,6 +450,115 @@ export class GestureDetector {
   }
 
   /**
+   * 检测比耶手势
+   * 判定条件：食指和中指伸直，无名指和小指弯曲
+   * @param hand 手部关键点
+   * @param handIndex 手部索引
+   * @returns 比耶手势状态
+   */
+  private detectPeace(hand: Landmark[], handIndex: number): PeaceState {
+    // 计算食指伸直程度
+    const indexExtendRatio = this.calculateFingerExtension(hand, {
+      tip: GESTURE_LANDMARKS.INDEX_FINGER_TIP,
+      pip: GESTURE_LANDMARKS.INDEX_FINGER_PIP,
+      mcp: GESTURE_LANDMARKS.INDEX_FINGER_MCP
+    });
+
+    // 计算中指伸直程度
+    const middleExtendRatio = this.calculateFingerExtension(hand, {
+      tip: GESTURE_LANDMARKS.MIDDLE_FINGER_TIP,
+      pip: GESTURE_LANDMARKS.MIDDLE_FINGER_PIP,
+      mcp: GESTURE_LANDMARKS.MIDDLE_FINGER_MCP
+    });
+
+    // 计算无名指弯曲程度
+    const ringBendRatio = this.calculateFingerBendNormalized(hand, {
+      name: 'ring',
+      tip: GESTURE_LANDMARKS.RING_FINGER_TIP,
+      pip: GESTURE_LANDMARKS.RING_FINGER_PIP,
+      mcp: GESTURE_LANDMARKS.RING_FINGER_MCP
+    });
+
+    // 计算小指弯曲程度
+    const pinkyBendRatio = this.calculateFingerBendNormalized(hand, {
+      name: 'pinky',
+      tip: GESTURE_LANDMARKS.PINKY_TIP,
+      pip: GESTURE_LANDMARKS.PINKY_PIP,
+      mcp: GESTURE_LANDMARKS.PINKY_MCP
+    });
+
+    // 判断是否比耶
+    const isIndexExtended = indexExtendRatio >= this.config.peace.indexExtendThreshold;
+    const isMiddleExtended = middleExtendRatio >= this.config.peace.middleExtendThreshold;
+    const isRingBent = ringBendRatio >= this.config.peace.ringBendThreshold;
+    const isPinkyBent = pinkyBendRatio >= this.config.peace.pinkyBendThreshold;
+
+    const isCurrentlyPeace = isIndexExtended && isMiddleExtended && isRingBent && isPinkyBent;
+
+    // 防抖处理
+    const debouncedState = this.applyDebounce(
+      handIndex,
+      'peace',
+      isCurrentlyPeace,
+      this.config.peace.debounceFrames
+    );
+
+    // 计算手掌中心位置（使用手腕和食指、中指MCP的平均值）
+    const wrist = hand[GESTURE_LANDMARKS.WRIST];
+    const indexMcp = hand[GESTURE_LANDMARKS.INDEX_FINGER_MCP];
+    const middleMcp = hand[GESTURE_LANDMARKS.MIDDLE_FINGER_MCP];
+
+    const handCenter: Landmark = {
+      x: (wrist.x + indexMcp.x + middleMcp.x) / 3,
+      y: (wrist.y + indexMcp.y + middleMcp.y) / 3,
+      z: (wrist.z + indexMcp.z + middleMcp.z) / 3
+    };
+
+    return {
+      isPeace: debouncedState,
+      strength: 1.0, // 固定值
+      handCenter
+    };
+  }
+
+  /**
+   * 计算手指伸直程度
+   * 返回值: 0 = 完全弯曲, 1 = 完全伸直
+   * @param hand 手部关键点
+   * @param finger 手指关键点索引
+   * @returns 伸直程度 (0-1)
+   */
+  private calculateFingerExtension(
+    hand: Landmark[],
+    finger: { tip: number; pip: number; mcp: number }
+  ): number {
+    const tip = hand[finger.tip];
+    const pip = hand[finger.pip];
+    const mcp = hand[finger.mcp];
+
+    // 计算手指段长度 (MCP-PIP + PIP-TIP)
+    const segment1 = this.calculateDistance(mcp, pip);
+    const segment2 = this.calculateDistance(pip, tip);
+    const fingerLength = segment1 + segment2;
+
+    // 防止除以零
+    if (fingerLength < 0.001) {
+      return 0; // 视为完全弯曲
+    }
+
+    // 计算指尖到MCP的实际距离
+    const tipToMcp = this.calculateDistance(tip, mcp);
+
+    // 伸直度 = 实际距离 / 手指长度
+    // 完全伸直时: tipToMcp ≈ fingerLength, 伸直度 ≈ 1
+    // 完全弯曲时: tipToMcp ≈ 0, 伸直度 ≈ 0
+    let extendRatio = tipToMcp / fingerLength;
+
+    // 边界处理
+    return Math.max(0, Math.min(1, extendRatio));
+  }
+
+  /**
    * 检测双击捏合手势
    * 状态流转：等待上升沿(0) -> 等待下降沿(1) -> 等待第二次上升沿(2) -> 完成
    * @param handIndex 手部索引
@@ -514,6 +631,7 @@ export class GestureDetector {
     this.pinchDebounce.delete(handIndex);
     this.fistDebounce.delete(handIndex);
     this.indexUpDebounce.delete(handIndex);
+    this.peaceDebounce.delete(handIndex);
     this.fistHoldState.delete(handIndex);
     this.doublePinchState.delete(handIndex);
   }
@@ -525,6 +643,7 @@ export class GestureDetector {
     this.pinchDebounce.clear();
     this.fistDebounce.clear();
     this.indexUpDebounce.clear();
+    this.peaceDebounce.clear();
     this.fistHoldState.clear();
     this.doublePinchState.clear();
   }
