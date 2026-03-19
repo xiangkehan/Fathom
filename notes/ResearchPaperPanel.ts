@@ -44,10 +44,6 @@ export class ResearchPaperPanel {
     relatedBlanks?: string[];
     isRepaired: boolean;
   }> = new Map();
-
-  // 拍照题图片元素映射 (blankId -> { grayscaleImg, colorImg })
-  private photoBlankImages: Map<string, {
-    grayscaleImg: HTMLImageElement;
     colorImg: HTMLImageElement;
   }> = new Map();
 
@@ -304,77 +300,88 @@ export class ResearchPaperPanel {
         this.setupBlankInteractions(container, blankId, state);
       }
     } else {
-      // 拍照题：黑白图片叠层样式
+      // 拍照题：叠层图片样式（复用 ImageSegment 设计）
       const config = segment.config as any;
       
-      if (isCompleted) {
-        // 已完成：显示彩色图片
-        container.style.cssText += `
-          display: inline-block;
-          cursor: default;
-          margin: 8px 0;
+      // 创建 figure 容器（用于说明文字）
+      const figure = document.createElement('figure');
+      figure.style.cssText = `
+        margin: 8px 0;
+        text-align: center;
+        position: relative;
+        display: inline-block;
+        cursor: ${isCompleted ? 'default' : 'pointer'};
+        border-radius: 8px;
+        padding: 8px;
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+      `;
+      
+      // 创建图片容器（用于叠层效果）
+      const imgContainer = document.createElement('div');
+      imgContainer.style.cssText = `
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+      `;
+      
+      // 创建彩色图片（底层）
+      const colorImg = document.createElement('img');
+      colorImg.src = config.candidates[config.correctIndex];
+      colorImg.style.cssText = `
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: block;
+      `;
+      
+      // 创建黑白图片（顶层）
+      const grayscaleImg = document.createElement('img');
+      grayscaleImg.src = config.grayscaleImage;
+      grayscaleImg.style.cssText = `
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        position: absolute;
+        top: 0;
+        left: 0;
+        filter: grayscale(100%) contrast(0.9);
+        transition: opacity 0.8s ease, filter 0.8s ease;
+        display: block;
+        opacity: ${isCompleted ? '0' : '1'};
+      `;
+      
+      imgContainer.appendChild(colorImg);
+      imgContainer.appendChild(grayscaleImg);
+      figure.appendChild(imgContainer);
+      
+      // 添加说明文字
+      if (config.description) {
+        const caption = document.createElement('figcaption');
+        caption.textContent = config.description;
+        caption.style.cssText = `
+          margin-top: 8px;
+          font-size: 13px;
+          color: ${isCompleted ? '#16a34a' : '#78716c'};
+          font-style: italic;
         `;
-        
-        const img = document.createElement('img');
-        img.src = config.candidates[config.correctIndex];
-        img.style.cssText = `
-          max-width: 100%;
-          height: auto;
-          border-radius: 8px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        `;
-        container.appendChild(img);
-      } else {
-        // 未完成：黑白图片叠层
-        container.style.cssText += `
-          display: inline-block;
-          cursor: pointer;
-          margin: 8px 0;
-        `;
-        
-        // 创建图片容器
-        const imgContainer = document.createElement('div');
-        imgContainer.style.cssText = `
-          position: relative;
-          display: inline-block;
-          max-width: 100%;
-        `;
-        
-        // 彩色图（底层）
-        const colorImg = document.createElement('img');
-        colorImg.src = config.candidates[config.correctIndex];
-        colorImg.style.cssText = `
-          max-width: 100%;
-          height: auto;
-          border-radius: 8px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-          display: block;
-        `;
-        
-        // 黑白图（顶层，初始显示）
-        const grayscaleImg = document.createElement('img');
-        grayscaleImg.src = config.grayscaleImage;
-        grayscaleImg.style.cssText = `
-          max-width: 100%;
-          height: auto;
-          border-radius: 8px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-          position: absolute;
-          top: 0;
-          left: 0;
-          filter: grayscale(100%) contrast(0.9);
-          transition: opacity 0.8s ease, filter 0.8s ease;
-          display: block;
-        `;
-        
-        imgContainer.appendChild(colorImg);
-        imgContainer.appendChild(grayscaleImg);
-        container.appendChild(imgContainer);
-        
-        // 保存引用
-        this.photoBlankImages.set(blankId, { grayscaleImg, colorImg });
-        
-        // 添加悬停/选中效果
+        figure.appendChild(caption);
+      }
+      
+      // 保存引用到统一的 imageElements（使用空白ID作为key）
+      this.imageElements.set(figure, {
+        img: grayscaleImg,
+        grayscaleSrc: config.grayscaleImage,
+        colorSrc: config.candidates[config.correctIndex],
+        relatedBlanks: [blankId],
+        isRepaired: isCompleted
+      });
+      
+      container.appendChild(figure);
+      
+      // 未完成时添加交互
+      if (!isCompleted) {
         this.setupBlankInteractions(container, blankId, state);
       }
     }
@@ -604,6 +611,7 @@ export class ResearchPaperPanel {
 
   /**
    * 修复图片（黑白变彩色）
+   * 支持 ImageSegment 和拍照题两种模式
    */
   private repairImage(container: HTMLElement): void {
     const imageData = this.imageElements.get(container);
@@ -615,22 +623,22 @@ export class ResearchPaperPanel {
     imageData.img.style.opacity = '0';
     imageData.img.style.filter = 'grayscale(0%) contrast(1)';
 
-    // 显示绿色勾选标记
+    // ImageSegment 特有的元素（勾选标记）
     const checkmark = container.querySelector('.image-repair-checkmark') as HTMLElement;
     if (checkmark) {
       setTimeout(() => {
         checkmark.style.opacity = '1';
         checkmark.style.transform = 'scale(1)';
       }, 400);
-    }
-
-    // 更新说明文字
-    const caption = container.querySelector('figcaption');
-    if (caption) {
-      const originalText = caption.textContent || '';
-      if (!originalText.includes('（已修复）')) {
-        caption.textContent = originalText + '（已修复）';
-        caption.style.color = '#16a34a';
+      
+      // 更新说明文字（ImageSegment 模式）
+      const caption = container.querySelector('figcaption');
+      if (caption) {
+        const originalText = caption.textContent || '';
+        if (!originalText.includes('（已修复）')) {
+          caption.textContent = originalText + '（已修复）';
+          caption.style.color = '#16a34a';
+        }
       }
     }
 
@@ -663,32 +671,45 @@ export class ResearchPaperPanel {
     this.blankAnswers.set(blankId, answer);
     this.blankStates.set(blankId, BlankState.COMPLETED);
 
-    // 重新渲染该填空
+    // 获取填空配置
     const blankConfig = this.findBlankConfig(blankId);
-    if (blankConfig) {
-      const element = this.blankElements.get(blankId);
-      if (element) {
-        // 创建新的填空元素替换旧的
-        const newElement = this.createBlankSegment(blankConfig);
-        if (newElement && element.parentNode) {
-          element.parentNode.replaceChild(newElement, element);
-          this.blankElements.set(blankId, newElement);
+    if (!blankConfig) return;
 
-          // 如果是拍照题，触发黑白到彩色的过渡动画
-          const imageData = this.photoBlankImages.get(blankId);
-          if (imageData) {
-            setTimeout(() => {
-              imageData.grayscaleImg.style.opacity = '0';
-            }, 100); // 短暂延迟确保DOM已更新
+    const toolType = blankConfig.config.tool;
+    const element = this.blankElements.get(blankId);
+    
+    if (!element) return;
+
+    if (toolType === ToolType.CAMERA) {
+      // 拍照题：不重新渲染，通过 repairImage 机制触发黑白→彩色动画
+      // 查找关联的图片元素
+      this.imageElements.forEach((imageData, container) => {
+        if (imageData.relatedBlanks?.includes(blankId) && !imageData.isRepaired) {
+          this.repairImage(container);
+          
+          // 更新说明文字颜色
+          const caption = container.querySelector('figcaption');
+          if (caption) {
+            caption.style.color = '#16a34a';
           }
         }
+      });
+      
+      // 更新容器状态（移除交互）
+      element.style.cursor = 'default';
+    } else {
+      // 其他题型：重新渲染
+      const newElement = this.createBlankSegment(blankConfig);
+      if (newElement && element.parentNode) {
+        element.parentNode.replaceChild(newElement, element);
+        this.blankElements.set(blankId, newElement);
       }
     }
 
     // 检查是否需要自动跳转到下一题
     this.checkAutoAdvance(blankId);
 
-    // 检查是否有图片需要修复（关联的填空已完成）
+    // 检查是否有其他图片需要修复
     this.checkImageRepairs(blankId);
   }
 
@@ -804,7 +825,6 @@ export class ResearchPaperPanel {
     this.blankStates.clear();
     this.blankAnswers.clear();
     this.imageElements.clear();
-    this.photoBlankImages.clear();
 
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);
