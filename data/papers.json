@@ -172,18 +172,6 @@
                   "content": "赵州桥始建于隋朝，距今已有1400多年历史。桥面两侧各有42块栏板和44根望柱，造型古朴典雅。"
                 }
               ]
-            },
-            {
-              "id": "p8",
-              "segments": [
-                {
-                  "type": "image",
-                  "src": "assets/papers/zhaozhou-bridge/gatehouse-color.png",
-                  "grayscaleSrc": "assets/papers/zhaozhou-bridge/gatehouse-bw.jpeg",
-                  "caption": "赵州桥门楼",
-                  "relatedBlanks": ["blank-2-1"]
-                }
-              ]
             }
           ]
         }
