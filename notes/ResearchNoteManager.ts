@@ -414,8 +414,6 @@ export class ResearchNoteManager {
    * 激活素描工具
    */
   private activateSketchTool(blankId: string, config: SketchBlankConfig): void {
-    this.showSketchTarget(config);
-
     this.eventBus.emit('tool:sketch:activate', {
       blankId,
       targetImage: config.targetImage,
@@ -427,8 +425,6 @@ export class ResearchNoteManager {
    * 激活拍照工具
    */
   private activateCameraTool(blankId: string, config: CameraBlankConfig): void {
-    this.showCameraCandidates(config);
-
     // 关闭研究笔记面板
     if (this.notePanel?.isShowing()) {
       this.notePanel.hide();
@@ -520,25 +516,6 @@ export class ResearchNoteManager {
     this.eventBus.emit('research:answer:submitted', {
       blankId,
       answer
-    });
-  }
-
-  /**
-   * 显示素描目标
-   */
-  private showSketchTarget(config: SketchBlankConfig): void {
-    this.eventBus.emit('overlay:show:image', {
-      image: config.targetImage,
-      keyPoints: config.keyPoints
-    });
-  }
-
-  /**
-   * 显示拍照候选
-   */
-  private showCameraCandidates(config: CameraBlankConfig): void {
-    this.eventBus.emit('overlay:show:candidates', {
-      candidates: config.candidates
     });
   }
 

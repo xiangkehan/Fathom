@@ -159,15 +159,6 @@ type RulerActivateData = {
   snapPoints: { x: number; y: number }[];
 };
 
-type OverlayImageData = {
-  image: string;
-  keyPoints?: { x: number; y: number }[];
-};
-
-type OverlayCandidatesData = {
-  candidates: string[];
-};
-
 type ResearchCompleteData = {
   paperId: string;
 };
@@ -224,8 +215,6 @@ type Events = {
   'tool:camera:activate': CameraActivateData;
   'tool:camera:completed': { blankId: string; selectedIndex: number };
   'tool:ruler:activate': RulerActivateData;
-  'overlay:show:image': OverlayImageData;
-  'overlay:show:candidates': OverlayCandidatesData;
   'research:blank:selected': BlankSelectData;
   'research:answer:submitted': ResearchAnswerData;
   'research:all:completed': ResearchCompleteData;
@@ -249,8 +238,6 @@ export type {
   SketchActivateData,
   CameraActivateData,
   RulerActivateData,
-  OverlayImageData,
-  OverlayCandidatesData,
   ResearchCompleteData,
   Events 
 };
