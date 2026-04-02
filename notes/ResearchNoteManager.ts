@@ -315,6 +315,11 @@ export class ResearchNoteManager {
     this.eventBus.on('tool:camera:completed', (data: any) => {
       this.onPhotoCompleted(data.blankId);
     });
+
+    // 监听素描完成事件
+    this.eventBus.on('tool:sketch:completed', (data: any) => {
+      this.onSketchCompleted(data.blankId);
+    });
   }
 
   /**
@@ -414,6 +419,11 @@ export class ResearchNoteManager {
    * 激活素描工具
    */
   private activateSketchTool(blankId: string, config: SketchBlankConfig): void {
+    // 关闭研究笔记面板
+    if (this.notePanel?.isShowing()) {
+      this.notePanel.hide();
+    }
+
     this.eventBus.emit('tool:sketch:activate', {
       blankId,
       targetImage: config.targetImage,
@@ -610,6 +620,28 @@ export class ResearchNoteManager {
 
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
     }, 500); // 等待反馈动画完成
+  }
+
+  /**
+   * 素描完成回调
+   * 等待1000ms动画完成后显示研究笔记并更新题目状态
+   */
+  private onSketchCompleted(blankId: string): void {
+    setTimeout(() => {
+      // 1. 显示研究笔记面板
+      this.notePanel?.open();
+
+      // 2. 更新题目状态为已完成
+      this.researchPanel?.updateBlankAnswer(blankId, true);
+
+      // 3. 保存进度
+      if (this.currentPaperId && this.researchPanel) {
+        const progress = this.researchPanel.getProgress();
+        this.savePaperProgress(this.currentPaperId, progress);
+      }
+
+      console.log(`[ResearchNoteManager] 素描题已完成，笔记已弹出: ${blankId}`);
+    }, 1000); // 等待完成动画（与SketchTool中的延迟一致）
   }
 
   /**
