@@ -178,6 +178,7 @@ type BlankSelectData = {
 
 type Events = {
   'hand:landmarks': HandData;
+  'hand:landmarks:empty': void;  // 没有检测到手势时触发（用于淡出效果）
   'hand:start': void;
   'hand:stop': void;
   'camera:toggle': boolean;
