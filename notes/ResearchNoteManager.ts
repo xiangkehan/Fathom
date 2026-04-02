@@ -346,6 +346,11 @@ export class ResearchNoteManager {
    * 激活营造尺工具
    */
   private activateRulerTool(blankId: string, config: RulerBlankConfig): void {
+    // 关闭研究笔记面板
+    if (this.notePanel?.isShowing()) {
+      this.notePanel.hide();
+    }
+
     // 1. 显示建筑图片覆盖层
     this.showTargetImage(config.targetImage);
 
@@ -468,6 +473,11 @@ export class ResearchNoteManager {
    */
   private showValueBubble(value: number, unit: string): void {
     console.log(`[ResearchNoteManager] showValueBubble: ${value} ${unit}`);
+
+    // 显示研究笔记面板（以便用户看到数值气泡和填空区域）
+    if (!this.notePanel?.isShowing()) {
+      this.notePanel?.open();
+    }
 
     if (!this.valueBubble) return;
 
