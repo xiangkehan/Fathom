@@ -14,7 +14,8 @@ export enum ToolType {
   NONE = 'none',
   RULER = 'ruler',      // 营造尺
   CAMERA = 'camera',    // 相机
-  COMPASS = 'compass'   // 罗盘
+  COMPASS = 'compass',  // 罗盘
+  SKETCH = 'sketch'     // 素描
 }
 
 /**

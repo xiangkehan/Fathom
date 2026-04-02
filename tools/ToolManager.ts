@@ -19,6 +19,7 @@ import { ToolWheel } from './ToolWheel.js';
 import { RulerTool } from './RulerTool.js';
 import { CameraPhotoTool } from './CameraPhotoTool.js';
 import { CompassTool } from './CompassTool.js';
+import { SketchTool } from './SketchTool.js';
 
 /**
  * 工具管理器类
@@ -62,11 +63,12 @@ export class ToolManager {
     peaceEnd?: (data: any) => void;
     handMove?: (data: any) => void;
     photoActivate?: (data: any) => void;
+    sketchActivate?: (data: any) => void;
   } = {};
 
   // 工具实例
-  private tools: Map<ToolType, RulerTool | CameraPhotoTool | CompassTool> = new Map();
-  private currentTool: RulerTool | CameraPhotoTool | CompassTool | null = null;
+  private tools: Map<ToolType, RulerTool | CameraPhotoTool | CompassTool | SketchTool> = new Map();
+  private currentTool: RulerTool | CameraPhotoTool | CompassTool | SketchTool | null = null;
 
   // 捏合状态追踪
   private pinchStartPosition: { x: number; y: number } | null = null;
@@ -80,6 +82,9 @@ export class ToolManager {
 
   // 拍照工具专用激活数据
   private photoToolConfig: { blankId: string; candidates: string[]; correctIndex: number } | null = null;
+
+  // 素描工具专用激活数据
+  private sketchToolConfig: { blankId: string; targetImage: string; keyPoints: { x: number; y: number }[] } | null = null;
 
 /**
    * 构造函数
@@ -130,6 +135,10 @@ export class ToolManager {
       }
     });
     this.tools.set(ToolType.COMPASS, compassTool);
+
+    // 素描工具
+    const sketchTool = new SketchTool(this.eventBus);
+    this.tools.set(ToolType.SKETCH, sketchTool);
 
     console.log('[ToolManager] 工具实例初始化完成');
   }
@@ -208,6 +217,12 @@ export class ToolManager {
       this.activatePhotoTool(data);
     };
     this.eventBus.on('tool:activate:photo', this.handlers.photoActivate);
+
+    // 监听素描工具激活事件（来自研究笔记系统）
+    this.handlers.sketchActivate = (data: any) => {
+      this.activateSketchTool(data);
+    };
+    this.eventBus.on('tool:sketch:activate', this.handlers.sketchActivate);
   }
 
   /**
@@ -341,7 +356,13 @@ export class ToolManager {
       this.handlePhotoToolPinchStart(hands);
       return;
     }
-    
+
+    // 素描工具：转发捏合事件
+    if (this.currentTool instanceof SketchTool) {
+      this.handleSketchToolPinchStart(hands);
+      return;
+    }
+
     // 罗盘工具：单手操作
     if (this.currentTool instanceof CompassTool) {
       if (hands.length > 0 && !this.isPinching) {
@@ -355,7 +376,7 @@ export class ToolManager {
 
         this.isPinching = true;
         this.pinchStartPosition = { x: screenX, y: screenY };
-        
+
         this.currentTool.lockAngle();
       }
     }
@@ -403,7 +424,13 @@ export class ToolManager {
       this.handlePhotoToolPinchEnd(hands);
       return;
     }
-    
+
+    // 素描工具：转发捏合结束事件
+    if (this.currentTool instanceof SketchTool) {
+      this.handleSketchToolPinchEnd(hands);
+      return;
+    }
+
     // 罗盘工具
     if (this.isPinching) {
       this.isPinching = false;
@@ -501,6 +528,12 @@ export class ToolManager {
     // 拍照工具：转发捏合移动事件
     if (this.currentTool instanceof CameraPhotoTool) {
       this.handlePhotoToolPinchMove(gestures);
+      return;
+    }
+
+    // 素描工具：转发捏合移动事件
+    if (this.currentTool instanceof SketchTool) {
+      this.handleSketchToolPinchMove(gestures);
     }
   }
 
@@ -933,6 +966,93 @@ export class ToolManager {
   }
 
   /**
+   * 激活素描工具（来自研究笔记系统）
+   */
+  private activateSketchTool(data: { blankId: string; targetImage: string; keyPoints: { x: number; y: number }[] }): void {
+    console.log(`[ToolManager] 激活素描工具: ${data.blankId}`);
+
+    // 如果当前已有工具激活，先关闭
+    if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+      this.deactivateTool();
+    }
+
+    // 获取素描工具实例
+    const sketchTool = this.tools.get(ToolType.SKETCH);
+    if (sketchTool && sketchTool instanceof SketchTool) {
+      this.activeTool = ToolType.SKETCH;
+      this.currentTool = sketchTool;
+      this.setState(ToolState.TOOL_ACTIVE);
+      this.toolActivateTime = Date.now();
+
+      // 关闭轮盘（如果打开）
+      this.closeWheel();
+
+      // 设置任务配置
+      sketchTool.setTaskConfig({
+        blankId: data.blankId,
+        targetImage: data.targetImage,
+        keyPoints: data.keyPoints
+      });
+
+      // 激活工具
+      sketchTool.activate();
+
+      console.log('[ToolManager] 素描工具已激活并设置数据');
+    }
+  }
+
+  /**
+   * 处理素描工具的捏合开始事件
+   */
+  private handleSketchToolPinchStart(hands: any[]): void {
+    const sketchTool = this.currentTool as SketchTool;
+
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      sketchTool.onPinchStart(handIndex, position);
+    });
+  }
+
+  /**
+   * 处理素描工具的捏合移动事件
+   */
+  private handleSketchToolPinchMove(gestures: any[]): void {
+    const sketchTool = this.currentTool as SketchTool;
+
+    gestures.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+      const position = { x: screenX, y: screenY };
+
+      sketchTool.onPinchMove(handIndex, position);
+    });
+  }
+
+  /**
+   * 处理素描工具的捏合结束事件
+   */
+  private handleSketchToolPinchEnd(hands: any[]): void {
+    const sketchTool = this.currentTool as SketchTool;
+
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex;
+
+      sketchTool.onPinchEnd(handIndex);
+    });
+  }
+
+  /**
    * 关闭工具
    */
   private deactivateTool(): void {
@@ -1068,6 +1188,9 @@ export class ToolManager {
     }
     if (this.handlers.photoActivate) {
       this.eventBus.off('tool:activate:photo', this.handlers.photoActivate);
+    }
+    if (this.handlers.sketchActivate) {
+      this.eventBus.off('tool:sketch:activate', this.handlers.sketchActivate);
     }
 
     // 销毁工具实例

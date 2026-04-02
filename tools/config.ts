@@ -36,6 +36,15 @@ export const TOOLS: Tool[] = [
       color: '#f39c12',  // 橙色
       description: '测量方位角度'
     }
+  },
+  {
+    type: ToolType.SKETCH,
+    config: {
+      name: '素描',
+      icon: '✏️',
+      color: '#8b5cf6',  // 紫色
+      description: '描摹建筑图像'
+    }
   }
 ];
 
@@ -44,7 +53,7 @@ export const TOOLS: Tool[] = [
  */
 export const DEFAULT_WHEEL_CONFIG: ToolWheelConfig = {
   radius: 120,           // 轮盘半径
-  sectorAngle: 120,      // 每个工具扇区120度（3个工具正好360度）
+  sectorAngle: 90,       // 每个工具扇区90度（4个工具正好360度）
   innerRadius: 40,       // 内圆半径
   highlightColor: 'rgba(255, 255, 255, 0.3)',
   backgroundColor: 'rgba(0, 0, 0, 0.8)',

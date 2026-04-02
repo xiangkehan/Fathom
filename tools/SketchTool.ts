@@ -11,6 +11,14 @@ import type { Events } from '../src/core/EventBus.js';
 import { Z_LAYER_CONTROL_TOOL_UI } from '../src/config/index.js';
 
 /**
+ * 坐标点类型
+ */
+interface Position {
+  x: number;
+  y: number;
+}
+
+/**
  * 素描工具状态
  */
 enum SketchState {
@@ -18,6 +26,15 @@ enum SketchState {
   ACTIVE = 'active',
   DRAWING = 'drawing',
   COMPLETED = 'completed'
+}
+
+/**
+ * 任务配置
+ */
+interface SketchTaskConfig {
+  blankId: string;
+  targetImage: string;
+  keyPoints: Point[];
 }
 
 /**
@@ -33,12 +50,11 @@ export class SketchTool {
   private state: SketchState = SketchState.IDLE;
   
   // 当前配置
-  private blankId: string | null = null;
-  private keyPoints: Point[] = [];
+  private config: SketchTaskConfig | null = null;
   private visitedPoints: Set<number> = new Set();
   
   // 轨迹点
-  private trail: Point[] = [];
+  private trail: Position[] = [];
   private isDrawing: boolean = false;
   
   // 命中检测阈值
@@ -50,7 +66,7 @@ export class SketchTool {
   constructor(eventBus: Emitter<Events>) {
     this.eventBus = eventBus;
     this.createElements();
-    this.setupEventListeners();
+    console.log('[SketchTool] 初始化完成');
   }
 
   /**
@@ -87,62 +103,53 @@ export class SketchTool {
     
     this.container.appendChild(this.canvas);
     document.body.appendChild(this.container);
-  }
-
-  /**
-   * 设置事件监听
-   */
-  private setupEventListeners(): void {
-    // 监听素描激活事件
-    this.eventBus.on('tool:sketch:activate', (data: any) => {
-      this.activate(data.blankId, data.targetImage, data.keyPoints);
-    });
-
-    // 监听手势事件
-    this.eventBus.on('hand:pinch:start', (data: any) => {
-      if (this.state === SketchState.ACTIVE) {
-        this.onPinchStart(data);
-      }
-    });
-
-    this.eventBus.on('hand:pinch:end', (data: any) => {
-      if (this.state === SketchState.DRAWING) {
-        this.onPinchEnd(data);
-      }
-    });
-
-    this.eventBus.on('hand:pinch:move', (data: any) => {
-      if (this.state === SketchState.DRAWING) {
-        this.onPinchMove(data);
-      }
-    });
 
     // 窗口大小变化
     window.addEventListener('resize', () => {
       if (this.canvas) {
         this.canvas.width = window.innerWidth;
         this.canvas.height = window.innerHeight;
+        // 如果正在激活状态，重新渲染
+        if (this.state !== SketchState.IDLE) {
+          this.render();
+        }
       }
     });
   }
 
   /**
+   * 设置任务配置（在 activate 前调用）
+   */
+  setTaskConfig(config: SketchTaskConfig): void {
+    this.config = config;
+    console.log('[SketchTool] 任务配置已设置:', config.blankId);
+  }
+
+  /**
    * 激活素描工具
    */
-  activate(blankId: string, targetImage: string, keyPoints: Point[]): void {
-    this.blankId = blankId;
-    this.keyPoints = keyPoints;
+  activate(): void {
+    if (!this.config) {
+      console.warn('[SketchTool] 激活失败：未设置任务配置，请先调用 setTaskConfig()');
+      return;
+    }
+
     this.visitedPoints.clear();
     this.trail = [];
+    this.isDrawing = false;
     
     // 加载目标图像
     this.targetImage = new Image();
     this.targetImage.onload = () => {
-      this.render();
       this.show();
+      this.render();
       this.state = SketchState.ACTIVE;
+      console.log('[SketchTool] 工具已激活');
     };
-    this.targetImage.src = targetImage;
+    this.targetImage.onerror = () => {
+      console.error('[SketchTool] 图像加载失败:', this.config?.targetImage);
+    };
+    this.targetImage.src = this.config.targetImage;
   }
 
   /**
@@ -151,9 +158,12 @@ export class SketchTool {
   deactivate(): void {
     this.hide();
     this.state = SketchState.IDLE;
-    this.blankId = null;
+    this.config = null;
     this.visitedPoints.clear();
     this.trail = [];
+    this.isDrawing = false;
+    this.targetImage = null;
+    console.log('[SketchTool] 工具已停用');
   }
 
   /**
@@ -183,30 +193,28 @@ export class SketchTool {
    * 渲染画面
    */
   private render(): void {
-    if (!this.ctx || !this.canvas) return;
+    if (!this.ctx || !this.canvas || !this.config || !this.targetImage) return;
 
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     // 绘制目标图像（半透明）
-    if (this.targetImage) {
-      const imgWidth = Math.min(this.canvas.width * 0.6, 600);
-      const imgHeight = (imgWidth / this.targetImage.width) * this.targetImage.height;
-      const x = (this.canvas.width - imgWidth) / 2;
-      const y = (this.canvas.height - imgHeight) / 2;
+    const imgWidth = Math.min(this.canvas.width * 0.6, 600);
+    const imgHeight = (imgWidth / this.targetImage.width) * this.targetImage.height;
+    const x = (this.canvas.width - imgWidth) / 2;
+    const y = (this.canvas.height - imgHeight) / 2;
 
-      this.ctx.save();
-      this.ctx.globalAlpha = 0.4;
-      this.ctx.drawImage(this.targetImage, x, y, imgWidth, imgHeight);
-      this.ctx.restore();
+    this.ctx.save();
+    this.ctx.globalAlpha = 0.4;
+    this.ctx.drawImage(this.targetImage, x, y, imgWidth, imgHeight);
+    this.ctx.restore();
 
-      // 绘制关键点
-      this.keyPoints.forEach((point, index) => {
-        const screenX = x + point.x * imgWidth;
-        const screenY = y + point.y * imgHeight;
-        
-        this.drawKeyPoint(screenX, screenY, this.visitedPoints.has(index));
-      });
-    }
+    // 绘制关键点
+    this.config.keyPoints.forEach((point, index) => {
+      const screenX = x + point.x * imgWidth;
+      const screenY = y + point.y * imgHeight;
+      
+      this.drawKeyPoint(screenX, screenY, this.visitedPoints.has(index));
+    });
 
     // 绘制轨迹
     this.drawTrail();
@@ -263,53 +271,60 @@ export class SketchTool {
     this.ctx.fill();
   }
 
+  // =====================================================
+  // 手势处理方法（由 ToolManager 调用）
+  // =====================================================
+
   /**
-   * 捏合开始（开始描摹）
+   * 捏合开始（由 ToolManager 调用）
    */
-  private onPinchStart(data: any): void {
+  onPinchStart(handIndex: number, position: Position): void {
+    if (this.state !== SketchState.ACTIVE && this.state !== SketchState.DRAWING) return;
+
     this.isDrawing = true;
     this.state = SketchState.DRAWING;
     this.trail = [];
-    
-    const { x, y } = data;
-    this.trail.push({ x, y });
+    this.trail.push(position);
     
     // 检查是否命中关键点
-    this.checkKeyPointHit(x, y);
+    this.checkKeyPointHit(position.x, position.y);
+    
+    this.render();
+    console.log(`[SketchTool] 捏合开始 (手 ${handIndex}) at (${position.x.toFixed(1)}, ${position.y.toFixed(1)})`);
+  }
+
+  /**
+   * 捏合移动（由 ToolManager 调用）
+   */
+  onPinchMove(handIndex: number, position: Position): void {
+    if (!this.isDrawing || this.state !== SketchState.DRAWING) return;
+
+    this.trail.push(position);
+    
+    // 检查是否命中关键点
+    this.checkKeyPointHit(position.x, position.y);
     
     this.render();
   }
 
   /**
-   * 捏合移动（描摹中）
+   * 捏合结束（由 ToolManager 调用）
    */
-  private onPinchMove(data: any): void {
+  onPinchEnd(handIndex: number): void {
     if (!this.isDrawing) return;
 
-    const { x, y } = data;
-    this.trail.push({ x, y });
-    
-    // 检查是否命中关键点
-    this.checkKeyPointHit(x, y);
-    
-    this.render();
-  }
-
-  /**
-   * 捏合结束（描摹完成）
-   */
-  private onPinchEnd(data: any): void {
     this.isDrawing = false;
     this.state = SketchState.ACTIVE;
     
     // 检查是否所有关键点都已访问
-    if (this.visitedPoints.size === this.keyPoints.length) {
+    if (this.visitedPoints.size === this.config?.keyPoints.length) {
       this.completeSketch();
     } else {
       // 未完成，清除轨迹
       this.trail = [];
       this.visitedPoints.clear();
       this.render();
+      console.log(`[SketchTool] 捏合结束 (手 ${handIndex})，未完成，清除轨迹`);
     }
   }
 
@@ -317,15 +332,14 @@ export class SketchTool {
    * 检查是否命中关键点
    */
   private checkKeyPointHit(x: number, y: number): void {
-    if (!this.targetImage) return;
+    if (!this.config || !this.targetImage || !this.canvas) return;
 
-    const canvas = this.canvas!;
-    const imgWidth = Math.min(canvas.width * 0.6, 600);
+    const imgWidth = Math.min(this.canvas.width * 0.6, 600);
     const imgHeight = (imgWidth / this.targetImage.width) * this.targetImage.height;
-    const imgX = (canvas.width - imgWidth) / 2;
-    const imgY = (canvas.height - imgHeight) / 2;
+    const imgX = (this.canvas.width - imgWidth) / 2;
+    const imgY = (this.canvas.height - imgHeight) / 2;
 
-    this.keyPoints.forEach((point, index) => {
+    this.config.keyPoints.forEach((point, index) => {
       if (this.visitedPoints.has(index)) return;
 
       const pointX = imgX + point.x * imgWidth;
@@ -339,6 +353,7 @@ export class SketchTool {
         // 按顺序访问检查
         if (index === 0 || this.visitedPoints.has(index - 1)) {
           this.visitedPoints.add(index);
+          console.log(`[SketchTool] 命中关键点 ${index}`);
         }
       }
     });
@@ -351,9 +366,9 @@ export class SketchTool {
     this.state = SketchState.COMPLETED;
     
     // 发送完成事件
-    if (this.blankId) {
+    if (this.config) {
       this.eventBus.emit('tool:sketch:completed', {
-        blankId: this.blankId
+        blankId: this.config.blankId
       });
     }
 
