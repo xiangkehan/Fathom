@@ -26,7 +26,6 @@ import {
   Z_LAYER_PANEL_NOTE,
   Z_LAYER_PANEL_PHOTO_OPTIONS,
   Z_LAYER_CONTROL_BUTTONS,
-  Z_LAYER_CONTROL_TOOL_UI,
   Z_LAYER_EFFECT_FLASH,
 } from './config/index.js';
 
@@ -66,7 +65,6 @@ function injectZIndexVariables(): void {
 
   // 控制层
   root.style.setProperty('--z-control-buttons', String(Z_LAYER_CONTROL_BUTTONS));
-  root.style.setProperty('--z-control-tool-ui', String(Z_LAYER_CONTROL_TOOL_UI));
 
   // 特效层
   root.style.setProperty('--z-effect-flash', String(Z_LAYER_EFFECT_FLASH));

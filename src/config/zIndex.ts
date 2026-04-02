@@ -92,9 +92,6 @@ export const Z_LAYER_UI_TOOLTIP = 90;
 /** 控制按钮 */
 export const Z_LAYER_CONTROL_BUTTONS = 100;
 
-/** 工具内部 UI 元素 */
-export const Z_LAYER_CONTROL_TOOL_UI = 100;
-
 // =====================================================
 // 特效层 (9999) - 始终在最顶层
 // =====================================================
@@ -127,7 +124,6 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_PANEL_PHOTO_OPTIONS,
     Z_LAYER_UI_TOOLTIP,
     Z_LAYER_CONTROL_BUTTONS,
-    Z_LAYER_CONTROL_TOOL_UI,
     Z_LAYER_EFFECT_FLASH,
     Z_LAYER_EFFECT_OVERLAY,
   ];

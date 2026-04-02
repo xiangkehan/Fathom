@@ -8,7 +8,7 @@
 import type { Point } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import { Z_LAYER_CONTROL_TOOL_UI } from '../src/config/index.js';
+import { Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 
 /**
  * 坐标点类型
@@ -83,7 +83,7 @@ export class SketchTool {
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: ${Z_LAYER_CONTROL_TOOL_UI};
+      z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE};
       display: none;
     `;
 
