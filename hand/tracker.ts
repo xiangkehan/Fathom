@@ -146,8 +146,9 @@ export class HandTracker {
         // 检测手势（使用镜像后的数据）
         this.detectGestures(smoothedLandmarks, mirroredData.handedness, timestamp);
       } else {
-        // 没有检测到手时，重置滤波器
+        // 没有检测到手时，重置滤波器并触发空手势事件
         this.resetSmoothers();
+        this.eventBus.emit('hand:landmarks:empty');
       }
     }
 
