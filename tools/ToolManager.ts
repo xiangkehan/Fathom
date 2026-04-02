@@ -395,8 +395,10 @@ export class ToolManager {
         let handled = false;
         hands.forEach((gesture: any) => {
           const handIndex = gesture.handIndex ?? 0;
-          paperTabs.onPinchEnd(handIndex);
-          handled = true;
+          // 只有手确实在标签页上被处理过，才标记为已处理
+          if (paperTabs.onPinchEnd(handIndex)) {
+            handled = true;
+          }
         });
         
         if (handled) {
@@ -726,7 +728,6 @@ export class ToolManager {
       const screenY = pinch.center.y * window.innerHeight;
       const position = { x: screenX, y: screenY };
 
-      console.log(`[ToolManager] 数值气泡移动 (手 ${handIndex}): (${screenX.toFixed(1)}, ${screenY.toFixed(1)})`);
       this.valueBubble?.onPinchMove(handIndex, position);
     });
   }

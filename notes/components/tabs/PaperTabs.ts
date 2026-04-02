@@ -215,8 +215,9 @@ export class PaperTabs {
 
   /**
    * 处理捏合手势结束
+   * @returns 是否实际处理了该手（即手之前在标签页上）
    */
-  onPinchEnd(handIndex: number): void {
+  onPinchEnd(handIndex: number): boolean {
     const tabId = this.pinchHandMap.get(handIndex);
     
     if (tabId) {
@@ -227,7 +228,9 @@ export class PaperTabs {
       this.selectTab(tabId);
       
       this.pinchHandMap.delete(handIndex);
+      return true;  // 确实处理了该手
     }
+    return false;  // 该手之前不在标签页上，未处理
   }
 
   /**

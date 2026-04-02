@@ -294,8 +294,6 @@ export class ValueBubble {
       y: position.y + this.dragOffset.y
     };
     
-    console.log(`[ValueBubble] onPinchMove - 手 ${handIndex} 移动到 (${newPosition.x.toFixed(1)}, ${newPosition.y.toFixed(1)})`);
-    
     // 检查是否接近目标（通过回调实时获取目标位置）
     const isNearTarget = this.checkNearTarget(newPosition);
 
@@ -667,9 +665,7 @@ export class ValueBubble {
    * 是否在拖动中
    */
   isDragging(): boolean {
-    const dragging = this.state === BubbleState.DRAGGING || this.state === BubbleState.NEAR_TARGET;
-    console.log(`[ValueBubble] isDragging called - 状态: ${this.state}, 返回值: ${dragging}`);
-    return dragging;
+    return this.state === BubbleState.DRAGGING || this.state === BubbleState.NEAR_TARGET;
   }
   
   /**
