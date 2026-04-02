@@ -30,6 +30,14 @@ export class VirtualHand2D {
   private readonly BONE_WIDTH = 3;
   private readonly DEPTH_SCALE = 50;
 
+  // 淡出动画状态
+  private opacity: number = 1.0;  // 当前透明度
+  private isFadingOut: boolean = false;  // 是否正在淡出
+  private lastHandData: HandData | null = null;  // 最后一帧手势数据
+  private fadeOutStartTime: number | null = null;  // 淡出开始时间
+  private readonly FADE_OUT_DURATION = 200;  // 淡出持续时间(ms)
+  private fadeOutAnimationId: number | null = null;  // 淡出动画帧ID
+
   constructor(container: HTMLElement, eventBus: Emitter<Events>) {
     this.container = container;
     this.eventBus = eventBus;
@@ -72,13 +80,130 @@ export class VirtualHand2D {
 
     // 订阅手部数据
     this.eventBus.on('hand:landmarks', (data) => {
-      this.render(data);
+      this.onHandLandmarks(data);
+    });
+
+    // 订阅无手势检测事件
+    this.eventBus.on('hand:landmarks:empty', () => {
+      this.onHandLandmarksEmpty();
     });
 
     // 监听窗口大小变化
     window.addEventListener('resize', () => this.onResize());
 
     console.log('[VirtualHand2D] 初始化完成');
+  }
+
+  /**
+   * 处理手势数据 - 检测到手时调用
+   */
+  private onHandLandmarks(data: HandData): void {
+    // 停止淡出动画（如果正在进行）
+    this.stopFadeOut();
+    
+    // 重置透明度
+    this.opacity = 1.0;
+    
+    // 保存当前数据
+    this.lastHandData = data;
+    
+    // 正常渲染
+    this.render(data);
+  }
+
+  /**
+   * 处理无手势检测 - 未检测到手时调用
+   */
+  private onHandLandmarksEmpty(): void {
+    // 如果已经在淡出或没有历史数据，直接返回
+    if (this.isFadingOut || !this.lastHandData) return;
+    
+    // 开始淡出
+    this.startFadeOut();
+  }
+
+  /**
+   * 开始淡出动画
+   */
+  private startFadeOut(): void {
+    this.isFadingOut = true;
+    this.fadeOutStartTime = performance.now();
+    
+    // 启动淡出动画循环
+    this.fadeOutAnimationId = requestAnimationFrame(() => this.renderFadeOut());
+  }
+
+  /**
+   * 停止淡出动画
+   */
+  private stopFadeOut(): void {
+    if (this.fadeOutAnimationId !== null) {
+      cancelAnimationFrame(this.fadeOutAnimationId);
+      this.fadeOutAnimationId = null;
+    }
+    this.isFadingOut = false;
+    this.fadeOutStartTime = null;
+  }
+
+  /**
+   * 渲染淡出动画
+   */
+  private renderFadeOut(): void {
+    if (!this.isFadingOut || !this.fadeOutStartTime || !this.lastHandData) return;
+    
+    const now = performance.now();
+    const elapsed = now - this.fadeOutStartTime;
+    const progress = Math.min(elapsed / this.FADE_OUT_DURATION, 1);
+    
+    // 线性淡出：从 1.0 到 0.0
+    this.opacity = 1.0 - progress;
+    
+    if (this.opacity <= 0) {
+      // 淡出完成，清空画布
+      this.ctx.clearRect(0, 0, this.width, this.height);
+      this.isFadingOut = false;
+      this.lastHandData = null;
+      this.fadeOutAnimationId = null;
+      return;
+    }
+    
+    // 使用当前透明度渲染最后一帧数据
+    this.renderWithOpacity(this.lastHandData, this.opacity);
+    
+    // 继续下一帧
+    this.fadeOutAnimationId = requestAnimationFrame(() => this.renderFadeOut());
+  }
+
+  /**
+   * 使用指定透明度渲染手势数据
+   */
+  private renderWithOpacity(data: HandData, opacity: number): void {
+    const { landmarks, handedness } = data;
+    const now = Date.now();
+
+    // 清空画布
+    this.ctx.clearRect(0, 0, this.width, this.height);
+
+    // 如果没有检测到手，直接返回
+    if (!landmarks || landmarks.length === 0) return;
+
+    // 设置全局透明度
+    this.ctx.globalAlpha = opacity;
+
+    // 渲染拖尾（在虚拟手之下）
+    this.pinchIndicator.renderTrails(now);
+
+    // 绘制每只手
+    landmarks.forEach((hand, index) => {
+      const isLeft = handedness[index] === 'Left';
+      this.drawHand(hand, isLeft);
+    });
+
+    // 渲染指示点（在虚拟手之下）
+    this.pinchIndicator.renderPoints(now);
+
+    // 恢复全局透明度
+    this.ctx.globalAlpha = 1.0;
   }
 
   /**
@@ -224,7 +349,9 @@ export class VirtualHand2D {
    * 清理资源
    */
   dispose(): void {
+    this.stopFadeOut();
     this.eventBus.off('hand:landmarks');
+    this.eventBus.off('hand:landmarks:empty');
     window.removeEventListener('resize', () => this.onResize());
     this.pinchIndicator.dispose();
     this.container.removeChild(this.canvas);
