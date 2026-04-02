@@ -728,8 +728,8 @@ export class ResearchPaperPanel {
       }
     }
 
-    // 检查是否需要自动跳转到下一题
-    this.checkAutoAdvance(blankId);
+    // 检查是否需要自动跳转到下一题(自动跳转会让用户没有机会查看答案和修复效果，暂时取消自动跳转功能)
+    //this.checkAutoAdvance(blankId);
 
     // 检查是否有其他图片需要修复
     this.checkImageRepairs(blankId);
