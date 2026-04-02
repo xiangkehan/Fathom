@@ -18,6 +18,7 @@ import type { TabData } from './types.js';
 import { PaperSelector } from './components/paper/PaperSelector.js';
 import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 import { ValueBubble, BubbleState } from './ValueBubble.js';
+import type { Rect } from './ValueBubble.js';
 
 /**
  * 研究笔记管理器类
@@ -267,6 +268,32 @@ export class ResearchNoteManager {
       },
       onStateChange: (from: BubbleState, to: BubbleState) => {
         console.log(`[ResearchNoteManager] 气泡状态: ${from} -> ${to}`);
+      },
+      // 实时判断气泡是否在填空区域上
+      onCheckTarget: (blankId: string, position: Point): boolean => {
+        const blankElement = this.researchPanel?.getBlankElement(blankId);
+        if (!blankElement) return false;
+
+        const rect = blankElement.getBoundingClientRect();
+        return (
+          position.x >= rect.left &&
+          position.x <= rect.right &&
+          position.y >= rect.top &&
+          position.y <= rect.bottom
+        );
+      },
+      // 实时获取目标区域位置
+      onGetTargetRect: (blankId: string): Rect | null => {
+        const blankElement = this.researchPanel?.getBlankElement(blankId);
+        if (!blankElement) return null;
+
+        const rect = blankElement.getBoundingClientRect();
+        return {
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom
+        };
       }
     });
 
@@ -483,22 +510,7 @@ export class ResearchNoteManager {
 
     const rulerCenter = this.getRulerCenterPosition();
 
-    // 设置目标填空区域
-    const blankElement = this.selectedBlankId
-      ? this.researchPanel?.getBlankElement(this.selectedBlankId)
-      : null;
-
-    if (blankElement && this.selectedBlankId) {
-      const rect = blankElement.getBoundingClientRect();
-      this.valueBubble.setTargetRect({
-        left: rect.left,
-        top: rect.top,
-        right: rect.right,
-        bottom: rect.bottom
-      });
-    }
-
-    // 显示气泡
+    // 显示气泡（目标区域通过回调实时获取）
     this.valueBubble.show({
       value,
       unit,

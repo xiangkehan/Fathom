@@ -44,11 +44,21 @@ export interface ValueBubbleConfig {
   hoverThreshold?: number;        // 悬停检测阈值（像素）
 }
 
+/** 目标区域 */
+export interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 /** 事件回调 */
 export interface ValueBubbleCallbacks {
   onSubmit?: (blankId: string, value: number) => void;
   onCancel?: () => void;
   onStateChange?: (from: BubbleState, to: BubbleState) => void;
+  onCheckTarget?: (blankId: string, position: Point) => boolean;
+  onGetTargetRect?: (blankId: string) => Rect | null;
 }
 
 /**
@@ -75,7 +85,6 @@ export class ValueBubble {
   private position: Point = { x: 0, y: 0 };
   private homePosition: Point = { x: 0, y: 0 };      // 初始位置（回弹目标）
   private dragOffset: Point = { x: 0, y: 0 };        // 拖动偏移量
-  private targetRect: Rect | null = null;            // 目标填空区域
   
   // 配置
   private config = {
@@ -287,23 +296,25 @@ export class ValueBubble {
     
     console.log(`[ValueBubble] onPinchMove - 手 ${handIndex} 移动到 (${newPosition.x.toFixed(1)}, ${newPosition.y.toFixed(1)})`);
     
-    // 检查是否接近目标
-    const nearTarget = this.checkNearTarget(newPosition);
-    
-    if (nearTarget && this.state !== BubbleState.NEAR_TARGET) {
+    // 检查是否接近目标（通过回调实时获取目标位置）
+    const isNearTarget = this.checkNearTarget(newPosition);
+
+    if (isNearTarget && this.state !== BubbleState.NEAR_TARGET) {
       this.transitionTo(BubbleState.NEAR_TARGET);
-    } else if (!nearTarget && this.state === BubbleState.NEAR_TARGET) {
+    } else if (!isNearTarget && this.state === BubbleState.NEAR_TARGET) {
       this.transitionTo(BubbleState.DRAGGING);
     }
-    
+
     // 如果在接近目标状态，应用磁性吸附
-    if (this.state === BubbleState.NEAR_TARGET && this.targetRect) {
-      const targetCenter = {
-        x: (this.targetRect.left + this.targetRect.right) / 2,
-        y: (this.targetRect.top + this.targetRect.bottom) / 2
-      };
-      
-      newPosition = this.applyMagneticPull(newPosition, targetCenter);
+    if (this.state === BubbleState.NEAR_TARGET) {
+      const targetRect = this.callbacks.onGetTargetRect?.(this.blankId);
+      if (targetRect) {
+        const targetCenter = {
+          x: (targetRect.left + targetRect.right) / 2,
+          y: (targetRect.top + targetRect.bottom) / 2
+        };
+        newPosition = this.applyMagneticPull(newPosition, targetCenter);
+      }
     }
     
     this.position = newPosition;
@@ -343,13 +354,6 @@ export class ValueBubble {
       console.log(`[ValueBubble] 不在目标区域，进入 RETURNING 状态`);
       this.transitionTo(BubbleState.RETURNING);
     }
-  }
-  
-  /**
-   * 设置目标填空区域
-   */
-  setTargetRect(rect: Rect | null): void {
-    this.targetRect = rect;
   }
   
   /**
@@ -497,21 +501,25 @@ export class ValueBubble {
    * 进入提交状态
    */
   private enterSubmittingState(): void {
-    if (!this.element || !this.targetRect) return;
-    
+    if (!this.element) return;
+
+    // 通过回调实时获取目标区域
+    const targetRect = this.callbacks.onGetTargetRect?.(this.blankId);
+    if (!targetRect) return;
+
     // 飞向目标中心
     const targetCenter = {
-      x: (this.targetRect.left + this.targetRect.right) / 2,
-      y: (this.targetRect.top + this.targetRect.bottom) / 2
+      x: (targetRect.left + targetRect.right) / 2,
+      y: (targetRect.top + targetRect.bottom) / 2
     };
-    
+
     this.element.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
     this.element.style.transform = 'translate(-50%, -50%) scale(0.5)';
     this.element.style.opacity = '0';
-    
+
     this.position = targetCenter;
     this.updatePosition();
-    
+
     // 触发提交回调
     this.animationTimer = window.setTimeout(() => {
       this.callbacks.onSubmit?.(this.blankId, this.value);
@@ -586,32 +594,26 @@ export class ValueBubble {
   }
   
   /**
-   * 检查是否接近目标
+   * 检查是否接近目标（通过回调实时获取目标位置）
    */
   private checkNearTarget(position: Point): boolean {
-    if (!this.targetRect) return false;
-    
+    const targetRect = this.callbacks.onGetTargetRect?.(this.blankId);
+    if (!targetRect) return false;
+
     const targetCenter = {
-      x: (this.targetRect.left + this.targetRect.right) / 2,
-      y: (this.targetRect.top + this.targetRect.bottom) / 2
+      x: (targetRect.left + targetRect.right) / 2,
+      y: (targetRect.top + targetRect.bottom) / 2
     };
-    
+
     const distance = this.getDistance(position, targetCenter);
     return distance < this.config.magneticThreshold;
   }
   
   /**
-   * 检查是否在目标区域内
+   * 检查是否在目标区域内（通过回调实时判断）
    */
   private isOverTarget(): boolean {
-    if (!this.targetRect) return false;
-    
-    return (
-      this.position.x >= this.targetRect.left &&
-      this.position.x <= this.targetRect.right &&
-      this.position.y >= this.targetRect.top &&
-      this.position.y <= this.targetRect.bottom
-    );
+    return this.callbacks.onCheckTarget?.(this.blankId, this.position) ?? false;
   }
   
   /**
