@@ -347,6 +347,24 @@ export class ToolManager {
       this.handleValueBubblePinchStart(hands);
     }
     
+    // 研究笔记区域：空闲状态下的捏合选中
+    if (this.state === ToolState.IDLE && this.noteManager?.getResearchPanel?.()) {
+      const researchPanel = this.noteManager.getResearchPanel();
+      
+      hands.forEach((gesture: any) => {
+        const pinch = gesture.pinch;
+        if (!pinch) return;
+        
+        const position = {
+          x: pinch.center.x * window.innerWidth,
+          y: pinch.center.y * window.innerHeight
+        };
+        
+        // 通过捏合触发题目选中（优先悬停，否则检测位置）
+        researchPanel.selectBlankByPinch(position);
+      });
+    }
+    
     // 只在工具激活状态下处理工具捏合
     if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
 
@@ -415,6 +433,12 @@ export class ToolManager {
     // 数值气泡处理（不受工具状态限制）
     if (this.valueBubble?.isVisible()) {
       this.handleValueBubblePinchEnd(hands);
+    }
+    
+    // 清除研究笔记区域的捏合悬停状态
+    if (this.noteManager?.getResearchPanel?.()) {
+      const researchPanel = this.noteManager.getResearchPanel();
+      researchPanel.setPinchHoverState(null);
     }
     
     // 只在工具激活状态下处理工具捏合
@@ -530,7 +554,7 @@ export class ToolManager {
   /**
    * 处理捏合移动事件
    *
-   * 用于营造尺工具和数值气泡的移动更新
+   * 用于营造尺工具和数值气泡的移动更新，以及研究笔记题目悬停检测
    */
   private onPinchMove(data: any): void {
     const gestures = data.gestures || [];
@@ -560,6 +584,25 @@ export class ToolManager {
           return;
         }
       }
+    }
+    
+    // 研究笔记区域：空闲状态下的捏合悬停检测
+    if (this.state === ToolState.IDLE && this.noteManager?.getResearchPanel?.()) {
+      const researchPanel = this.noteManager.getResearchPanel();
+      
+      gestures.forEach((gesture: any) => {
+        const pinch = gesture.pinch;
+        if (!pinch) return;
+        
+        const position = {
+          x: pinch.center.x * window.innerWidth,
+          y: pinch.center.y * window.innerHeight
+        };
+        
+        // 检测并更新捏合悬停状态
+        const hitId = researchPanel.checkPinchHit(position);
+        researchPanel.setPinchHoverState(hitId);
+      });
     }
     
     // 数值气泡处理（不受工具状态限制）
