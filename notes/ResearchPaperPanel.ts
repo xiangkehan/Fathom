@@ -101,8 +101,43 @@ export class ResearchPaperPanel {
     this.contentElement.style.cssText = `
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
     `;
+    
+    // 添加滚动条高亮样式
+    const scrollbarStyle = document.createElement('style');
+    scrollbarStyle.textContent = `
+      .research-content.scrollbar-highlight {
+        scrollbar-width: 12px !important;
+        scrollbar-color: #fbbf24 transparent !important;
+      }
+      
+      .research-content::-webkit-scrollbar {
+        width: 6px;
+      }
+      
+      .research-content.scrollbar-highlight::-webkit-scrollbar {
+        width: 12px;
+      }
+      
+      .research-content::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      
+      .research-content::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      
+      .research-content.scrollbar-highlight::-webkit-scrollbar-thumb {
+        background: #fbbf24;
+        border-radius: 6px;
+      }
+    `;
+    document.head.appendChild(scrollbarStyle);
 
     // 渲染所有章节内容
     this.renderAllChapters();
@@ -839,10 +874,140 @@ export class ResearchPaperPanel {
     return Math.round((this.getCompletedCount() / total) * 100);
   }
 
+  // 双指滚动状态
+  private isTwoFingerScrolling: boolean = false;
+  private lastScrollY: number = 0;
+  private scrollVelocity: number = 0;
+  private inertiaAnimationId: number | null = null;
+  private readonly SCROLL_ACCELERATION = 3; // 加速比例 1:3
+  private readonly INERTIA_DECAY = 0.9; // 惯性衰减系数
+  private readonly MIN_VELOCITY = 1; // 最小速度阈值
+
+  /**
+   * 开始双指滚动
+   * @param centerY 双指中心点Y坐标（屏幕坐标）
+   */
+  startTwoFingerScroll(centerY: number): void {
+    if (!this.contentElement) return;
+    
+    this.isTwoFingerScrolling = true;
+    this.lastScrollY = centerY;
+    this.scrollVelocity = 0;
+    
+    // 停止惯性滚动
+    if (this.inertiaAnimationId !== null) {
+      cancelAnimationFrame(this.inertiaAnimationId);
+      this.inertiaAnimationId = null;
+    }
+    
+    // 高亮滚动条
+    this.highlightScrollbar(true);
+    
+    console.log('[ResearchPaperPanel] 开始双指滚动');
+  }
+
+  /**
+   * 更新双指滚动
+   * @param centerY 双指中心点Y坐标（屏幕坐标）
+   */
+  updateTwoFingerScroll(centerY: number): void {
+    if (!this.contentElement || !this.isTwoFingerScrolling) return;
+    
+    // 计算手指移动距离
+    const deltaY = centerY - this.lastScrollY;
+    
+    // 应用加速比例（反向移动：手指向下，内容上移）
+    const scrollDelta = -deltaY * this.SCROLL_ACCELERATION;
+    
+    // 更新滚动位置
+    this.contentElement.scrollTop += scrollDelta;
+    
+    // 记录速度用于惯性计算
+    this.scrollVelocity = scrollDelta;
+    
+    // 更新上次位置
+    this.lastScrollY = centerY;
+  }
+
+  /**
+   * 结束双指滚动，触发惯性滑行
+   * @param finalVelocity 最终速度（可选，如果不传则使用最后记录的速度）
+   */
+  endTwoFingerScroll(finalVelocity?: number): void {
+    if (!this.contentElement || !this.isTwoFingerScrolling) return;
+    
+    this.isTwoFingerScrolling = false;
+    
+    // 使用传入的速度或最后记录的速度
+    if (finalVelocity !== undefined) {
+      this.scrollVelocity = finalVelocity;
+    }
+    
+    // 触发惯性滚动
+    if (Math.abs(this.scrollVelocity) > this.MIN_VELOCITY) {
+      this.startInertiaScroll();
+    } else {
+      // 速度太小，直接恢复滚动条
+      this.highlightScrollbar(false);
+    }
+    
+    console.log('[ResearchPaperPanel] 结束双指滚动，速度:', this.scrollVelocity);
+  }
+
+  /**
+   * 开始惯性滚动
+   */
+  private startInertiaScroll(): void {
+    const animate = () => {
+      if (!this.contentElement) return;
+      
+      // 应用速度衰减
+      this.scrollVelocity *= this.INERTIA_DECAY;
+      
+      // 检查是否停止
+      if (Math.abs(this.scrollVelocity) < this.MIN_VELOCITY) {
+        this.scrollVelocity = 0;
+        this.inertiaAnimationId = null;
+        this.highlightScrollbar(false);
+        return;
+      }
+      
+      // 更新滚动位置
+      this.contentElement.scrollTop += this.scrollVelocity;
+      
+      // 继续动画
+      this.inertiaAnimationId = requestAnimationFrame(animate);
+    };
+    
+    this.inertiaAnimationId = requestAnimationFrame(animate);
+  }
+
+  /**
+   * 高亮/恢复滚动条
+   * @param active 是否高亮
+   */
+  highlightScrollbar(active: boolean): void {
+    if (!this.contentElement) return;
+    
+    if (active) {
+      // 高亮：加粗滚动条
+      this.contentElement.classList.add('scrollbar-highlight');
+    } else {
+      // 恢复：移除高亮类（CSS过渡实现淡出）
+      this.contentElement.classList.remove('scrollbar-highlight');
+    }
+  }
+
   /**
    * 销毁面板
    */
   destroy(): void {
+    // 清理惯性滚动
+    if (this.inertiaAnimationId !== null) {
+      cancelAnimationFrame(this.inertiaAnimationId);
+      this.inertiaAnimationId = null;
+    }
+    
     this.blankElements.clear();
     this.blankStates.clear();
     this.blankAnswers.clear();

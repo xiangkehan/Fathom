@@ -201,6 +201,11 @@ export class ToolManager {
     };
     this.eventBus.on('gesture:peace:end', this.handlers.peaceEnd);
 
+    // 监听比耶手势持续事件（用于研究笔记滚动）
+    this.eventBus.on('gesture:peace', (data: any) => {
+      this.onPeaceMove(data);
+    });
+
     // 监听手部位置更新（用于轮盘选择）
     this.handlers.handMove = (data: any) => {
       this.onHandMove(data);
@@ -441,38 +446,85 @@ export class ToolManager {
 
   /**
    * 处理比耶手势开始事件
-   * 用于拍照工具触发拍照
+   * 场景路由：
+   * 1. 拍照工具激活 → 确认拍照
+   * 2. 研究笔记显示 → 开始双指滚动
    */
   private onPeaceStart(data: any): void {
     const hands = data.hands || [];
 
     console.log(`[ToolManager] 收到比耶开始事件，手数量: ${hands.length}`);
 
-    // 只在拍照工具激活状态下处理
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
-    // 只有拍照工具响应比耶手势
-    if (this.currentTool instanceof CameraPhotoTool) {
+    // 场景1：拍照工具激活 → 确认拍照
+    if (this.state === ToolState.TOOL_ACTIVE && this.currentTool instanceof CameraPhotoTool) {
       this.handlePhotoToolPeaceStart(hands);
+      return;
+    }
+
+    // 场景2：研究笔记显示 → 开始双指滚动
+    if (this.noteManager?.getNotePanel?.()?.isShowing?.()) {
+      const researchPanel = this.noteManager.getResearchPanel?.();
+      if (researchPanel) {
+        hands.forEach((gesture: any) => {
+          const peace = gesture.peace;
+          if (!peace) return;
+
+          const screenY = peace.handCenter.y * window.innerHeight;
+          researchPanel.startTwoFingerScroll(screenY);
+        });
+      }
+      return;
     }
   }
 
   /**
    * 处理比耶手势结束事件
-   * 用于拍照工具重置状态
+   * 场景路由：
+   * 1. 拍照工具激活 → 重置拍照状态
+   * 2. 研究笔记显示 → 结束双指滚动（触发惯性）
    */
   private onPeaceEnd(data: any): void {
     const hands = data.hands || [];
 
     console.log(`[ToolManager] 收到比耶结束事件，手数量: ${hands.length}`);
 
-    // 只在拍照工具激活状态下处理
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
-    // 只有拍照工具响应比耶手势
-    if (this.currentTool instanceof CameraPhotoTool) {
+    // 场景1：拍照工具激活 → 重置拍照状态
+    if (this.state === ToolState.TOOL_ACTIVE && this.currentTool instanceof CameraPhotoTool) {
       this.handlePhotoToolPeaceEnd(hands);
+      return;
     }
+
+    // 场景2：研究笔记显示 → 结束双指滚动
+    if (this.noteManager?.getNotePanel?.()?.isShowing?.()) {
+      const researchPanel = this.noteManager.getResearchPanel?.();
+      if (researchPanel) {
+        hands.forEach((gesture: any) => {
+          researchPanel.endTwoFingerScroll();
+        });
+      }
+    }
+  }
+
+  /**
+   * 处理比耶手势持续事件（用于研究笔记双指滚动）
+   * 只在研究笔记显示时处理
+   */
+  private onPeaceMove(data: any): void {
+    const gestures = data.gestures || [];
+
+    // 只在研究笔记显示时处理滚动
+    if (!this.noteManager?.getNotePanel?.()?.isShowing?.()) return;
+
+    const researchPanel = this.noteManager.getResearchPanel?.();
+    if (!researchPanel) return;
+
+    gestures.forEach((gesture: any) => {
+      const peace = gesture.peace;
+      if (!peace) return;
+
+      const screenY = peace.handCenter.y * window.innerHeight;
+      researchPanel.updateTwoFingerScroll(screenY);
+    });
   }
 
   /**
@@ -1184,6 +1236,7 @@ export class ToolManager {
     if (this.handlers.peaceEnd) {
       this.eventBus.off('gesture:peace:end', this.handlers.peaceEnd);
     }
+    this.eventBus.off('gesture:peace');
     if (this.handlers.handMove) {
       this.eventBus.off('hand:landmarks', this.handlers.handMove);
     }
