@@ -883,6 +883,10 @@ export class ResearchPaperPanel {
   private readonly INERTIA_DECAY = 0.9; // 惯性衰减系数
   private readonly MIN_VELOCITY = 1; // 最小速度阈值
 
+  // 捏合手势状态（用于题目交互）
+  private pinchHoverBlankId: string | null = null;  // 当前捏合悬停的填空
+  private readonly PINCH_HOTZONE_PADDING = 30; // 悬停热区扩展像素
+
   /**
    * 开始双指滚动
    * @param centerY 双指中心点Y坐标（屏幕坐标）
@@ -983,6 +987,128 @@ export class ResearchPaperPanel {
   }
 
   /**
+   * 检测捏合位置是否命中填空（用于悬停）
+   * 热区扩大30px，多题目时选距离最近的
+   * @param position 屏幕坐标
+   * @returns 命中的blankId或null
+   */
+  checkPinchHit(position: { x: number; y: number }): string | null {
+    let closestBlankId: string | null = null;
+    let minDistance = Infinity;
+
+    for (const [blankId, element] of this.blankElements) {
+      // 跳过已完成的填空
+      if (this.blankStates.get(blankId) === BlankState.COMPLETED) continue;
+
+      const rect = element.getBoundingClientRect();
+      
+      // 扩展热区（上下左右各扩展30px）
+      const expandedRect = {
+        left: rect.left - this.PINCH_HOTZONE_PADDING,
+        right: rect.right + this.PINCH_HOTZONE_PADDING,
+        top: rect.top - this.PINCH_HOTZONE_PADDING,
+        bottom: rect.bottom + this.PINCH_HOTZONE_PADDING
+      };
+
+      // 检查捏合位置是否在扩展热区内
+      if (position.x >= expandedRect.left && 
+          position.x <= expandedRect.right &&
+          position.y >= expandedRect.top && 
+          position.y <= expandedRect.bottom) {
+        
+        // 计算到元素中心的距离
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const distance = Math.sqrt(
+          Math.pow(position.x - centerX, 2) + 
+          Math.pow(position.y - centerY, 2)
+        );
+
+        // 选择距离最近的
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestBlankId = blankId;
+        }
+      }
+    }
+
+    return closestBlankId;
+  }
+
+  /**
+   * 设置捏合悬停状态
+   * @param blankId 悬停的填空ID，null表示清除悬停
+   */
+  setPinchHoverState(blankId: string | null): void {
+    // 如果悬停状态没有变化，直接返回
+    if (this.pinchHoverBlankId === blankId) return;
+
+    // 清除之前的悬停高亮
+    if (this.pinchHoverBlankId) {
+      const prevElement = this.blankElements.get(this.pinchHoverBlankId);
+      if (prevElement) {
+        const figure = prevElement.querySelector('figure') as HTMLElement;
+        const targetElement = figure || prevElement;
+        targetElement.style.background = 'transparent';
+        
+        // 如果之前是悬停状态，恢复为待处理状态
+        if (this.blankStates.get(this.pinchHoverBlankId) === BlankState.HOVER) {
+          this.blankStates.set(this.pinchHoverBlankId, BlankState.PENDING);
+        }
+      }
+    }
+
+    // 设置新的悬停
+    this.pinchHoverBlankId = blankId;
+
+    if (blankId) {
+      const element = this.blankElements.get(blankId);
+      if (element) {
+        const figure = element.querySelector('figure') as HTMLElement;
+        const targetElement = figure || element;
+        
+        // 黄色荧光笔高亮（与鼠标悬停一致）
+        targetElement.style.background = 'rgba(254, 240, 138, 0.6)';
+        this.blankStates.set(blankId, BlankState.HOVER);
+        
+        console.log(`[ResearchPaperPanel] 捏合悬停: ${blankId}`);
+      }
+    }
+  }
+
+  /**
+   * 获取当前捏合悬停的填空ID
+   */
+  getPinchHoverBlankId(): string | null {
+    return this.pinchHoverBlankId;
+  }
+
+  /**
+   * 通过捏合触发填空选择
+   * 方案B：优先使用当前悬停的填空，否则检测捏合位置
+   * @param position 可选的捏合位置（用于备选检测）
+   */
+  selectBlankByPinch(position?: { x: number; y: number }): void {
+    // 优先使用当前悬停的填空
+    if (this.pinchHoverBlankId) {
+      console.log(`[ResearchPaperPanel] 捏合选中悬停题目: ${this.pinchHoverBlankId}`);
+      this.selectBlank(this.pinchHoverBlankId);
+      return;
+    }
+
+    // 备选：如果没有悬停，检测位置
+    if (position) {
+      const hitId = this.checkPinchHit(position);
+      if (hitId) {
+        console.log(`[ResearchPaperPanel] 捏合选中检测题目: ${hitId}`);
+        this.selectBlank(hitId);
+      } else {
+        console.log('[ResearchPaperPanel] 捏合未命中任何题目');
+      }
+    }
+  }
+
+  /**
    * 高亮/恢复滚动条
    * @param active 是否高亮
    */
@@ -1007,6 +1133,9 @@ export class ResearchPaperPanel {
       cancelAnimationFrame(this.inertiaAnimationId);
       this.inertiaAnimationId = null;
     }
+    
+    // 清理捏合悬停状态
+    this.pinchHoverBlankId = null;
     
     this.blankElements.clear();
     this.blankStates.clear();
