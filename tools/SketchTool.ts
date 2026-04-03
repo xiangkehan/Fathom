@@ -390,32 +390,212 @@ export class SketchTool {
       });
     }
 
-    // 显示完成动画
-    this.showCompleteAnimation();
-    
-    // 延迟后关闭工具
-    setTimeout(() => {
-      this.deactivate();
-    }, 1000);
+    // 播放烟花引线动画
+    this.playFireworkTrailAnimation();
   }
 
   /**
-   * 显示完成动画
+   * 烟花引线动画 - 轨迹像引线一样从起点变绿蔓延到终点
+   */
+  private playFireworkTrailAnimation(): void {
+    if (!this.ctx || !this.canvas || this.trail.length < 2) {
+      this.deactivate();
+      return;
+    }
+
+    const animationDuration = 600; // 动画总时长 ms
+    const startTime = performance.now();
+    const trailLength = this.trail.length;
+
+    const animate = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / animationDuration, 1);
+      
+      // 计算当前蔓延到的点索引
+      const currentIndex = Math.floor(progress * (trailLength - 1));
+      const partialProgress = (progress * (trailLength - 1)) - currentIndex;
+
+      // 清空画布并重新绘制基础内容
+      this.ctx!.clearRect(0, 0, this.canvas!.width, this.canvas!.height);
+      this.renderBaseContent();
+
+      // 绘制已变绿的部分（引线效果）
+      if (currentIndex > 0) {
+        this.ctx!.save();
+        this.ctx!.beginPath();
+        this.ctx!.moveTo(this.trail[0].x, this.trail[0].y);
+        
+        for (let i = 1; i <= currentIndex; i++) {
+          this.ctx!.lineTo(this.trail[i].x, this.trail[i].y);
+        }
+
+        // 发光效果
+        this.ctx!.shadowColor = '#22c55e';
+        this.ctx!.shadowBlur = 15;
+        this.ctx!.strokeStyle = '#22c55e';
+        this.ctx!.lineWidth = 4;
+        this.ctx!.lineCap = 'round';
+        this.ctx!.lineJoin = 'round';
+        this.ctx!.stroke();
+        this.ctx!.restore();
+      }
+
+      // 绘制正在蔓延的光带头部
+      if (currentIndex < trailLength - 1) {
+        const start = this.trail[currentIndex];
+        const end = this.trail[currentIndex + 1];
+        
+        // 插值计算当前位置
+        const currentX = start.x + (end.x - start.x) * partialProgress;
+        const currentY = start.y + (end.y - start.y) * partialProgress;
+
+        this.ctx!.save();
+        
+        // 绘制已蔓延的部分
+        if (currentIndex > 0) {
+          this.ctx!.beginPath();
+          this.ctx!.moveTo(this.trail[0].x, this.trail[0].y);
+          for (let i = 1; i <= currentIndex; i++) {
+            this.ctx!.lineTo(this.trail[i].x, this.trail[i].y);
+          }
+          this.ctx!.lineTo(currentX, currentY);
+          this.ctx!.shadowColor = '#22c55e';
+          this.ctx!.shadowBlur = 10;
+          this.ctx!.strokeStyle = '#22c55e';
+          this.ctx!.lineWidth = 3;
+          this.ctx!.lineCap = 'round';
+          this.ctx!.lineJoin = 'round';
+          this.ctx!.stroke();
+        }
+
+        // 绘制光带头（最亮的点）
+        this.ctx!.beginPath();
+        this.ctx!.arc(currentX, currentY, 6, 0, Math.PI * 2);
+        this.ctx!.shadowColor = '#4ade80';
+        this.ctx!.shadowBlur = 20;
+        this.ctx!.fillStyle = '#ffffff';
+        this.ctx!.fill();
+        
+        // 外发光圈
+        this.ctx!.beginPath();
+        this.ctx!.arc(currentX, currentY, 10, 0, Math.PI * 2);
+        this.ctx!.fillStyle = 'rgba(74, 222, 128, 0.5)';
+        this.ctx!.fill();
+        
+        this.ctx!.restore();
+      }
+
+      // 动画未完成，继续下一帧
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        // 动画完成，显示全部绿色轨迹后淡出
+        this.showFinalGreenTrail();
+      }
+    };
+
+    requestAnimationFrame(animate);
+  }
+
+  /**
+   * 显示最终绿色轨迹并淡出
+   */
+  private showFinalGreenTrail(): void {
+    if (!this.ctx || !this.canvas) {
+      this.deactivate();
+      return;
+    }
+
+    // 绘制完整的绿色发光轨迹
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.renderBaseContent();
+
+    this.ctx.save();
+    this.ctx.beginPath();
+    this.ctx.moveTo(this.trail[0].x, this.trail[0].y);
+    
+    for (let i = 1; i < this.trail.length; i++) {
+      this.ctx.lineTo(this.trail[i].x, this.trail[i].y);
+    }
+
+    // 强发光效果
+    this.ctx.shadowColor = '#22c55e';
+    this.ctx.shadowBlur = 15;
+    this.ctx.strokeStyle = '#22c55e';
+    this.ctx.lineWidth = 4;
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
+    this.ctx.stroke();
+    this.ctx.restore();
+
+    // 延迟后淡出关闭
+    setTimeout(() => {
+      this.fadeOutAndClose();
+    }, 300);
+  }
+
+  /**
+   * 淡出并关闭工具
+   */
+  private fadeOutAndClose(): void {
+    if (!this.container) {
+      this.deactivate();
+      return;
+    }
+
+    const fadeDuration = 200;
+    const startTime = performance.now();
+    const startOpacity = 1;
+
+    const fade = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / fadeDuration, 1);
+      const opacity = startOpacity * (1 - progress);
+
+      this.container!.style.opacity = String(opacity);
+
+      if (progress < 1) {
+        requestAnimationFrame(fade);
+      } else {
+        this.deactivate();
+      }
+    };
+
+    requestAnimationFrame(fade);
+  }
+
+  /**
+   * 渲染基础内容（图像和关键点）
+   */
+  private renderBaseContent(): void {
+    if (!this.ctx || !this.canvas || !this.config || !this.targetImage) return;
+
+    // 绘制目标图像（半透明）
+    const imgWidth = Math.min(this.canvas.width * 0.6, 600);
+    const imgHeight = (imgWidth / this.targetImage.width) * this.targetImage.height;
+    const x = (this.canvas.width - imgWidth) / 2;
+    const y = (this.canvas.height - imgHeight) / 2;
+
+    this.ctx.save();
+    this.ctx.globalAlpha = 0.4;
+    this.ctx.drawImage(this.targetImage, x, y, imgWidth, imgHeight);
+    this.ctx.restore();
+
+    // 绘制关键点（全部绿色表示完成）
+    this.config.keyPoints.forEach((point, index) => {
+      const screenX = x + point.x * imgWidth;
+      const screenY = y + point.y * imgHeight;
+      
+      this.drawKeyPoint(screenX, screenY, index, true); // 全部显示为已访问（绿色）
+    });
+  }
+
+  /**
+   * 显示完成动画（已废弃，保留兼容）
    */
   private showCompleteAnimation(): void {
-    if (!this.ctx || !this.canvas) return;
-
-    // 绘制绿色完成标记
-    this.ctx.save();
-    this.ctx.fillStyle = 'rgba(34, 197, 94, 0.3)';
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    
-    this.ctx.fillStyle = '#22c55e';
-    this.ctx.font = 'bold 48px sans-serif';
-    this.ctx.textAlign = 'center';
-    this.ctx.textBaseline = 'middle';
-    this.ctx.fillText('✓ 素描完成', this.canvas.width / 2, this.canvas.height / 2);
-    this.ctx.restore();
+    // 新方法使用烟花引线动画替代
+    this.playFireworkTrailAnimation();
   }
 
   /**
