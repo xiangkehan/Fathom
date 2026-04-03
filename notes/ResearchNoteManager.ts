@@ -472,7 +472,7 @@ export class ResearchNoteManager {
       this.notePanel.hide();
     }
 
-    this.eventBus.emit('tool:activate:photo', {
+    this.eventBus.emit('tool:camera:activate', {
       blankId,
       candidates: config.candidates,
       correctIndex: config.correctIndex

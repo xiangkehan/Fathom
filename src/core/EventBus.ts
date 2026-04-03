@@ -1,5 +1,6 @@
 import mitt from 'mitt';
 import type { HandGestureState } from '../../gesture/index.js';
+import type { ResearchPaper } from '../../paper/types.js';
 
 // 定义事件类型
 type HandLandmarks = {
@@ -54,6 +55,11 @@ type IndexUpData = {
 type MeasurementData = {
   tool: string;
   [key: string]: unknown;
+};
+
+// 文献加载事件数据
+type PaperLoadedData = {
+  paper: ResearchPaper;
 };
 
 // 文献系统事件数据
@@ -203,6 +209,7 @@ type Events = {
   // Paper 文献系统事件
   'paper:select': PaperSelectData;
   'paper:open': PaperOpenData;
+  'paper:loaded': PaperLoadedData;
   'paper:close': void;
   'paper:task:start': PaperTaskStartData;
   'paper:task:complete': PaperTaskCompleteData;

@@ -221,7 +221,7 @@ export class ToolManager {
     this.handlers.photoActivate = (data: any) => {
       this.activatePhotoTool(data);
     };
-    this.eventBus.on('tool:activate:photo', this.handlers.photoActivate);
+    this.eventBus.on('tool:camera:activate', this.handlers.photoActivate);
 
     // 监听素描工具激活事件（来自研究笔记系统）
     this.handlers.sketchActivate = (data: any) => {
@@ -1239,7 +1239,7 @@ export class ToolManager {
   /**
    * 获取指定类型的工具实例
    */
-  getTool(type: ToolType): RulerTool | CameraPhotoTool | CompassTool | undefined {
+  getTool(type: ToolType): RulerTool | CameraPhotoTool | CompassTool | SketchTool | undefined {
     return this.tools.get(type);
   }
 
@@ -1284,7 +1284,7 @@ export class ToolManager {
       this.eventBus.off('hand:landmarks', this.handlers.handMove);
     }
     if (this.handlers.photoActivate) {
-      this.eventBus.off('tool:activate:photo', this.handlers.photoActivate);
+      this.eventBus.off('tool:camera:activate', this.handlers.photoActivate);
     }
     if (this.handlers.sketchActivate) {
       this.eventBus.off('tool:sketch:activate', this.handlers.sketchActivate);
