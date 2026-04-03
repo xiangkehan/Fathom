@@ -213,7 +213,7 @@ export class SketchTool {
       const screenX = x + point.x * imgWidth;
       const screenY = y + point.y * imgHeight;
       
-      this.drawKeyPoint(screenX, screenY, this.visitedPoints.has(index));
+      this.drawKeyPoint(screenX, screenY, index, this.visitedPoints.has(index));
     });
 
     // 绘制轨迹
@@ -223,9 +223,27 @@ export class SketchTool {
   /**
    * 绘制关键点
    */
-  private drawKeyPoint(x: number, y: number, visited: boolean): void {
+  private drawKeyPoint(x: number, y: number, index: number, visited: boolean): void {
     if (!this.ctx) return;
 
+    // 绘制序号（在点上方）
+    this.ctx.save();
+    this.ctx.font = 'bold 14px sans-serif';
+    this.ctx.textAlign = 'center';
+    this.ctx.textBaseline = 'bottom';
+    
+    // 白色描边确保可读性
+    this.ctx.strokeStyle = '#fff';
+    this.ctx.lineWidth = 3;
+    this.ctx.lineJoin = 'round';
+    this.ctx.strokeText(String(index + 1), x, y - 15);
+    
+    // 序号文字
+    this.ctx.fillStyle = visited ? '#22c55e' : '#f59e0b';
+    this.ctx.fillText(String(index + 1), x, y - 15);
+    this.ctx.restore();
+
+    // 绘制圆点
     this.ctx.beginPath();
     this.ctx.arc(x, y, 8, 0, Math.PI * 2);
     this.ctx.fillStyle = visited ? '#22c55e' : '#f59e0b';
