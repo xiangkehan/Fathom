@@ -9,6 +9,7 @@ import type { Point } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
+import type { HitTestResult } from './types.js';
 
 /**
  * 坐标点类型
@@ -596,6 +597,24 @@ export class SketchTool {
   private showCompleteAnimation(): void {
     // 新方法使用烟花引线动画替代
     this.playFireworkTrailAnimation();
+  }
+
+  /**
+   * 检测捏合位置是否命中画布区域
+   * 用于区域优先级路由，防止绘制时意外切换题目
+   * 注意：素描工具画布为全屏，只要工具激活即视为命中
+   * @param position 屏幕坐标
+   * @returns 命中结果，未命中返回 null
+   */
+  checkHit(position: { x: number; y: number }): HitTestResult | null {
+    // 只要工具处于激活或绘制状态，任何位置都视为命中画布
+    if (this.state === SketchState.IDLE) return null;
+    
+    return {
+      hit: true,
+      elementType: 'canvas',
+      elementId: 'sketch-canvas'
+    };
   }
 
   /**
