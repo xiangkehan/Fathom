@@ -347,8 +347,8 @@ export class ToolManager {
       this.handleValueBubblePinchStart(hands);
     }
     
-    // 研究笔记区域：空闲状态下的捏合选中
-    if (this.state === ToolState.IDLE && this.noteManager?.getResearchPanel?.()) {
+    // 研究笔记区域：捏合选中（移除 IDLE 限制，工具激活时也可切换题目）
+    if (this.noteManager?.getResearchPanel?.()) {
       const researchPanel = this.noteManager.getResearchPanel();
       
       hands.forEach((gesture: any) => {
@@ -360,8 +360,29 @@ export class ToolManager {
           y: pinch.center.y * window.innerHeight
         };
         
-        // 通过捏合触发题目选中（优先悬停，否则检测位置）
-        researchPanel.selectBlankByPinch(position);
+        // 检测是否命中题目
+        const hitBlankId = researchPanel.checkPinchHit(position);
+        
+        if (hitBlankId) {
+          // 如果当前有工具激活，先检查是否命中工具元素
+          if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+            // 检查工具是否实现了 checkHit 方法
+            const toolWithHit = this.currentTool as any;
+            if (typeof toolWithHit.checkHit === 'function') {
+              const toolHit = toolWithHit.checkHit(position);
+              if (toolHit?.hit) {
+                // 命中工具元素，不切换题目，交给工具处理
+                return;
+              }
+            }
+          }
+          
+          // 未命中工具元素或没有工具激活，切换题目
+          if (this.state === ToolState.TOOL_ACTIVE) {
+            this.deactivateTool();
+          }
+          researchPanel.selectBlankByPinch(position);
+        }
       });
     }
     
@@ -586,8 +607,8 @@ export class ToolManager {
       }
     }
     
-    // 研究笔记区域：空闲状态下的捏合悬停检测
-    if (this.state === ToolState.IDLE && this.noteManager?.getResearchPanel?.()) {
+    // 研究笔记区域：捏合悬停检测（移除 IDLE 限制，支持工具激活时悬停预览）
+    if (this.noteManager?.getResearchPanel?.()) {
       const researchPanel = this.noteManager.getResearchPanel();
       
       gestures.forEach((gesture: any) => {
@@ -598,6 +619,19 @@ export class ToolManager {
           x: pinch.center.x * window.innerWidth,
           y: pinch.center.y * window.innerHeight
         };
+        
+        // 工具激活时，如果命中工具元素则跳过悬停检测
+        if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+          const toolWithHit = this.currentTool as any;
+          if (typeof toolWithHit.checkHit === 'function') {
+            const toolHit = toolWithHit.checkHit(position);
+            if (toolHit?.hit) {
+              // 命中工具元素，清除悬停状态
+              researchPanel.setPinchHoverState(null);
+              return;
+            }
+          }
+        }
         
         // 检测并更新捏合悬停状态
         const hitId = researchPanel.checkPinchHit(position);
