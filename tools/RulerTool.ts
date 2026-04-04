@@ -22,7 +22,8 @@ import {
   type HandToolState,
   type RulerMeasurement,
   type YingzaoValue,
-  type MeasurementPoint
+  type MeasurementPoint,
+  type HitTestResult
 } from './types.js';
 import { YINGZAO_UNITS } from './config.js';
 
@@ -338,6 +339,31 @@ export class RulerTool {
     
     handState.owningEndpoint = null;
     this.render();
+  }
+  
+  /**
+   * 检测捏合位置是否命中工具交互元素
+   * 用于区域优先级路由，防止操作端点时意外切换题目
+   * @param position 屏幕坐标
+   * @returns 命中结果，未命中返回 null
+   */
+  checkHit(position: { x: number; y: number }): HitTestResult | null {
+    if (this.state === RulerToolState.IDLE) return null;
+    
+    // 检测是否命中端点（使用与 onPinchStart 相同的阈值）
+    const nearestEndpoint = this.findNearestEndpoint(position);
+    if (nearestEndpoint) {
+      const distance = this.getDistance(position, nearestEndpoint.position);
+      if (distance < CONFIG.ENDPOINT_SELECT_DISTANCE) {
+        return {
+          hit: true,
+          elementType: 'endpoint',
+          elementId: nearestEndpoint.id
+        };
+      }
+    }
+    
+    return null;
   }
   
   /**
