@@ -8,6 +8,7 @@
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { Z_LAYER_CONTENT_TARGET_IMAGE, Z_LAYER_EFFECT_FLASH } from '../src/config/index.js';
+import type { HitTestResult } from './types.js';
 
 /**
  * 坐标点类型
@@ -502,6 +503,40 @@ export class CameraPhotoTool {
     setTimeout(() => {
       this.deactivate();
     }, 500);
+  }
+
+  /**
+   * 检测捏合位置是否命中取景框
+   * 用于区域优先级路由，防止移动取景框时意外切换题目
+   * @param position 屏幕坐标
+   * @returns 命中结果，未命中返回 null
+   */
+  checkHit(position: { x: number; y: number }): HitTestResult | null {
+    if (this.state !== PhotoState.ACTIVE) return null;
+    
+    // 检测是否命中取景框区域（包括边框区域）
+    const hitPadding = 20; // 扩展热区，提高命中率
+    const viewfinderRect = {
+      left: this.viewfinderPosition.x - hitPadding,
+      right: this.viewfinderPosition.x + this.viewfinderSize.width + hitPadding,
+      top: this.viewfinderPosition.y - hitPadding,
+      bottom: this.viewfinderPosition.y + this.viewfinderSize.height + hitPadding
+    };
+    
+    if (
+      position.x >= viewfinderRect.left &&
+      position.x <= viewfinderRect.right &&
+      position.y >= viewfinderRect.top &&
+      position.y <= viewfinderRect.bottom
+    ) {
+      return {
+        hit: true,
+        elementType: 'viewfinder',
+        elementId: 'viewfinder'
+      };
+    }
+    
+    return null;
   }
 
   /**
