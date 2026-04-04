@@ -255,3 +255,32 @@ export enum RulerToolState {
   /** 两端点已固定，显示刻度 */
   READY = 'ready'
 }
+
+// =====================================================
+// 手势命中检测类型
+// =====================================================
+
+/**
+ * 命中检测结果
+ */
+export interface HitTestResult {
+  /** 是否命中 */
+  hit: boolean;
+  /** 命中的元素类型（如 'endpoint', 'viewfinder'） */
+  elementType?: string;
+  /** 元素标识 */
+  elementId?: string;
+}
+
+/**
+ * 可命中检测接口
+ * 工具类可选择实现此接口以支持手势命中检测
+ */
+export interface Hittable {
+  /**
+   * 检测指定位置是否命中工具的交互元素
+   * @param position 屏幕坐标
+   * @returns 命中结果，未命中返回 null
+   */
+  checkHit(position: { x: number; y: number }): HitTestResult | null;
+}
