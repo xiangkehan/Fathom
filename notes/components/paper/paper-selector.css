@@ -54,7 +54,9 @@
   will-change: transform;
 }
 
-.paper-card:hover {
+/* 鼠标悬停和手势捏合悬停效果保持一致 */
+.paper-card:hover,
+.paper-card.pinch-hover {
   transform: translateY(-8px) scale(1.015);
   box-shadow: 
     0 12px 40px rgba(0, 0, 0, 0.12),
@@ -78,7 +80,8 @@
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.paper-card:hover .paper-image {
+.paper-card:hover .paper-image,
+.paper-card.pinch-hover .paper-image {
   transform: scale(1.08);
 }
 

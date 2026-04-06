@@ -108,7 +108,8 @@ export class ResearchNoteManager {
         container: contentArea,
         papers: Array.from(this.papers.values()),
         onSelect: (paperId) => this.loadPaper(paperId),
-        getPaperProgress: (paperId) => this.getPaperProgress(paperId)
+        getPaperProgress: (paperId) => this.getPaperProgress(paperId),
+        eventBus: this.eventBus
       });
     }
   }

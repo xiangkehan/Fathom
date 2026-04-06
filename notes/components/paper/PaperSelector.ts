@@ -1,15 +1,19 @@
 /**
  * 文献选择器组件
  * 单列大图布局，支持进度显示和完成标记
+ * 支持手势捏合点击
  */
 
-import type { ResearchPaper } from '../../paper/types.js';
+import type { ResearchPaper } from '../../../paper/types.js';
+import type { Emitter } from 'mitt';
+import type { Events } from '../../../src/core/EventBus.js';
 
 export interface PaperSelectorOptions {
   container: HTMLElement;
   papers: ResearchPaper[];
   onSelect?: (paperId: string) => void;
   getPaperProgress?: (paperId: string) => number;
+  eventBus?: Emitter<Events>;
 }
 
 interface PaperCardData {
@@ -22,15 +26,23 @@ export class PaperSelector {
   private papers: ResearchPaper[];
   private onSelect?: (paperId: string) => void;
   private getPaperProgress?: (paperId: string) => number;
+  private eventBus?: Emitter<Events>;
   private root: HTMLElement;
   private grid: HTMLElement;
   private cards = new Map<string, HTMLElement>();
+  
+  // 手势追踪
+  private pinchHandMap: Map<number, string> = new Map(); // handIndex -> paperId
+  
+  // 热区扩展（像素）
+  private readonly HOTZONE_PADDING = 20;
 
   constructor(options: PaperSelectorOptions) {
     this.container = options.container;
     this.papers = [...options.papers];
     this.onSelect = options.onSelect;
     this.getPaperProgress = options.getPaperProgress;
+    this.eventBus = options.eventBus;
     
     this.root = document.createElement('div');
     this.root.className = 'paper-selector';
@@ -42,6 +54,157 @@ export class PaperSelector {
     this.container.appendChild(this.root);
     
     this.renderCards();
+    
+    // 如果有eventBus，订阅手势事件
+    if (this.eventBus) {
+      this.setupGestureListeners();
+    }
+  }
+  
+  /**
+   * 设置手势监听
+   */
+  private setupGestureListeners(): void {
+    // 捏合开始
+    this.eventBus!.on('gesture:pinch:start', (data: any) => {
+      this.onPinchStart(data);
+    });
+    
+    // 捏合持续（用于悬停效果）
+    this.eventBus!.on('gesture:pinch', (data: any) => {
+      this.onPinchMove(data);
+    });
+    
+    // 捏合结束
+    this.eventBus!.on('gesture:pinch:end', (data: any) => {
+      this.onPinchEnd(data);
+    });
+  }
+  
+  /**
+   * 处理捏合手势开始
+   */
+  private onPinchStart(data: any): void {
+    const hands = data.hands || [];
+    
+    for (const gesture of hands) {
+      const pinch = gesture.pinch;
+      if (!pinch) continue;
+      
+      // 转换为屏幕坐标
+      const position = {
+        x: pinch.center.x * window.innerWidth,
+        y: pinch.center.y * window.innerHeight
+      };
+      
+      // 检测碰撞
+      const hitCard = this.detectCollision(position);
+      if (hitCard) {
+        this.pinchHandMap.set(gesture.handIndex, hitCard);
+        this.setCardHover(hitCard, true);
+      }
+    }
+  }
+  
+  /**
+   * 处理捏合手势移动
+   */
+  private onPinchMove(data: any): void {
+    const gestures = data.gestures || [];
+    
+    for (const gesture of gestures) {
+      const pinch = gesture.pinch;
+      if (!pinch) continue;
+      
+      // 转换为屏幕坐标
+      const position = {
+        x: pinch.center.x * window.innerWidth,
+        y: pinch.center.y * window.innerHeight
+      };
+      
+      const currentPaperId = this.pinchHandMap.get(gesture.handIndex);
+      const hitCard = this.detectCollision(position);
+      
+      if (hitCard) {
+        if (currentPaperId !== hitCard) {
+          // 离开之前的卡片
+          if (currentPaperId) {
+            this.setCardHover(currentPaperId, false);
+          }
+          
+          // 进入新卡片
+          this.pinchHandMap.set(gesture.handIndex, hitCard);
+          this.setCardHover(hitCard, true);
+        }
+      } else if (currentPaperId) {
+        // 离开卡片区域
+        this.setCardHover(currentPaperId, false);
+        this.pinchHandMap.delete(gesture.handIndex);
+      }
+    }
+  }
+  
+  /**
+   * 处理捏合手势结束
+   */
+  private onPinchEnd(data: any): void {
+    const hands = data.hands || [];
+    
+    for (const gesture of hands) {
+      const paperId = this.pinchHandMap.get(gesture.handIndex);
+      
+      if (paperId) {
+        // 移除悬停效果
+        this.setCardHover(paperId, false);
+        
+        // 触发选择
+        this.onSelect?.(paperId);
+        
+        this.pinchHandMap.delete(gesture.handIndex);
+      }
+    }
+  }
+  
+  /**
+   * 检测捏合位置是否命中卡片
+   */
+  private detectCollision(position: { x: number; y: number }): string | null {
+    for (const [paperId, card] of this.cards) {
+      const rect = card.getBoundingClientRect();
+      
+      // 扩展热区
+      const expandedRect = {
+        left: rect.left - this.HOTZONE_PADDING,
+        right: rect.right + this.HOTZONE_PADDING,
+        top: rect.top - this.HOTZONE_PADDING,
+        bottom: rect.bottom + this.HOTZONE_PADDING
+      };
+      
+      if (
+        position.x >= expandedRect.left &&
+        position.x <= expandedRect.right &&
+        position.y >= expandedRect.top &&
+        position.y <= expandedRect.bottom
+      ) {
+        return paperId;
+      }
+    }
+    
+    return null;
+  }
+  
+  /**
+   * 设置卡片悬停状态
+   */
+  private setCardHover(paperId: string, isHover: boolean): void {
+    const card = this.cards.get(paperId);
+    if (card) {
+      if (isHover) {
+        card.classList.add('pinch-hover');
+      } else {
+        card.classList.remove('pinch-hover');
+      }
+    }
   }
 
   private renderCards(): void {
@@ -157,6 +320,7 @@ export class PaperSelector {
 
   destroy(): void {
     this.cards.clear();
+    this.pinchHandMap.clear();
     this.root.remove();
   }
 }
