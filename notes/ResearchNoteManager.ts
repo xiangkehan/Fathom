@@ -533,10 +533,35 @@ export class ResearchNoteManager {
   }
 
   /**
+   * 清理测量题任务
+   * 隐藏底图、发射完成事件、重置选中状态
+   */
+  private cleanupMeasurementTask(blankId: string, value: number): void {
+    // 1. 隐藏目标建筑图像
+    this.hideTargetImage();
+    
+    // 2. 发射测量题完成事件，通知 ToolManager 关闭工具
+    this.eventBus.emit('tool:measurement:completed', {
+      blankId,
+      value
+    });
+    
+    // 3. 重置选中状态
+    this.selectedBlankId = null;
+    
+    console.log(`[ResearchNoteManager] 测量题任务已清理: ${blankId}`);
+  }
+
+  /**
    * 提交答案
    */
   private submitAnswer(blankId: string, answer: number | boolean): void {
     this.researchPanel?.updateBlankAnswer(blankId, answer);
+
+    // 如果是数值答案（测量题），清理测量任务
+    if (typeof answer === 'number') {
+      this.cleanupMeasurementTask(blankId, answer);
+    }
 
     // 保存进度
     if (this.currentPaperId && this.researchPanel) {

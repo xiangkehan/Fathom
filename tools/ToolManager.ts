@@ -228,6 +228,16 @@ export class ToolManager {
       this.activateSketchTool(data);
     };
     this.eventBus.on('tool:sketch:activate', this.handlers.sketchActivate);
+
+    // 监听测量题完成事件（来自研究笔记系统）
+    this.eventBus.on('tool:measurement:completed', (data: any) => {
+      console.log(`[ToolManager] 收到测量题完成事件: ${data.blankId}`);
+      // 如果当前有尺子工具激活，关闭它
+      if (this.state === ToolState.TOOL_ACTIVE && this.currentTool instanceof RulerTool) {
+        this.deactivateTool();
+        console.log('[ToolManager] 营造尺工具已关闭');
+      }
+    });
   }
 
   /**
