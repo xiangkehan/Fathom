@@ -10,6 +10,7 @@ import { BlankState, ToolType } from '../paper/types.js';
 import type { Point } from '../paper/types.js';
 import { ResearchPaperPanel } from './ResearchPaperPanel.js';
 import type { ToolManager } from '../tools/ToolManager.js';
+import type { NoteManager } from './NoteManager.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
@@ -27,6 +28,7 @@ export class ResearchNoteManager {
   // 依赖
   private eventBus: Emitter<Events>;
   private toolManager: ToolManager;
+  private noteManager: NoteManager;
   private notePanel: NotePanel;
 
   // 文献数据
@@ -57,11 +59,12 @@ export class ResearchNoteManager {
     papers: ResearchPaper[],
     eventBus: Emitter<Events>,
     toolManager: ToolManager,
-    notePanel: NotePanel
+    noteManager: NoteManager
   ) {
     this.eventBus = eventBus;
     this.toolManager = toolManager;
-    this.notePanel = notePanel;
+    this.noteManager = noteManager;
+    this.notePanel = noteManager.getNotePanel();
 
     // 初始化文献数据
     papers.forEach(paper => this.papers.set(paper.id, paper));
@@ -374,12 +377,11 @@ export class ResearchNoteManager {
    * 激活营造尺工具
    */
   private activateRulerTool(blankId: string, config: RulerBlankConfig): void {
-    // 关闭研究笔记面板
-    if (this.notePanel?.isShowing()) {
-      this.notePanel.hide();
-    }
+    // 完整关闭笔记系统（类似左手双击捏合）
+    this.noteManager.closeNotes();
 
     // 1. 显示建筑图片覆盖层
+    this.showTargetImage(config.targetImage);
     this.showTargetImage(config.targetImage);
 
     // 2. 将相对坐标(0-1)转换为屏幕坐标
@@ -452,10 +454,8 @@ export class ResearchNoteManager {
    * 激活素描工具
    */
   private activateSketchTool(blankId: string, config: SketchBlankConfig): void {
-    // 关闭研究笔记面板
-    if (this.notePanel?.isShowing()) {
-      this.notePanel.hide();
-    }
+    // 完整关闭笔记系统（类似左手双击捏合）
+    this.noteManager.closeNotes();
 
     this.eventBus.emit('tool:sketch:activate', {
       blankId,
@@ -468,10 +468,8 @@ export class ResearchNoteManager {
    * 激活拍照工具
    */
   private activateCameraTool(blankId: string, config: CameraBlankConfig): void {
-    // 关闭研究笔记面板
-    if (this.notePanel?.isShowing()) {
-      this.notePanel.hide();
-    }
+    // 完整关闭笔记系统（类似左手双击捏合）
+    this.noteManager.closeNotes();
 
     this.eventBus.emit('tool:camera:activate', {
       blankId,
@@ -504,7 +502,7 @@ export class ResearchNoteManager {
 
     // 显示研究笔记面板（以便用户看到数值气泡和填空区域）
     if (!this.notePanel?.isShowing()) {
-      this.notePanel?.open();
+      this.noteManager.openNotes();
     }
 
     if (!this.valueBubble) return;
@@ -655,7 +653,7 @@ export class ResearchNoteManager {
   private onPhotoCompleted(blankId: string): void {
     setTimeout(() => {
       // 1. 显示研究笔记面板
-      this.notePanel?.open();
+      this.noteManager.openNotes();
 
       // 2. 更新题目状态为已完成
       this.researchPanel?.updateBlankAnswer(blankId, true);
@@ -677,7 +675,7 @@ export class ResearchNoteManager {
   private onSketchCompleted(blankId: string): void {
     setTimeout(() => {
       // 1. 显示研究笔记面板
-      this.notePanel?.open();
+      this.noteManager.openNotes();
 
       // 2. 更新题目状态为已完成
       this.researchPanel?.updateBlankAnswer(blankId, true);

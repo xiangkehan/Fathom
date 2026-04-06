@@ -220,9 +220,9 @@ export class NoteManager {
   }
 
   /**
-   * 关闭笔记
+   * 关闭笔记（公共方法，供外部调用）
    */
-  private closeNotes(): void {
+  public closeNotes(): void {
     this.state = NoteState.CLOSING;
     
     // 隐藏所有组件
@@ -246,10 +246,16 @@ export class NoteManager {
   }
 
   /**
-   * 获取当前状态
+   * 打开笔记（公共方法，供外部调用）
+   * 直接进入OPEN状态，不经过拖拽流程
    */
-  getState(): NoteState {
-    return this.state;
+  public openNotes(): void {
+    if (this.state === NoteState.OPEN) {
+      return;
+    }
+    
+    this.enterOpenState();
+    console.log('[NoteManager] 笔记已通过外部调用打开');
   }
 
   /**

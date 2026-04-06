@@ -264,7 +264,7 @@ class App {
         researchPapers,
         eventBus,
         this.toolManager,
-        this.noteManager.getNotePanel()
+        this.noteManager
       );
       
       console.log('[App] 研究笔记管理器初始化完成');
