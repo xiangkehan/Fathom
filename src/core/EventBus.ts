@@ -165,6 +165,12 @@ type RulerActivateData = {
   snapPoints: { x: number; y: number }[];
 };
 
+// 测量题完成事件数据
+type MeasurementCompletedData = {
+  blankId: string;
+  value: number;
+};
+
 type ResearchCompleteData = {
   paperId: string;
 };
@@ -222,6 +228,7 @@ type Events = {
   'tool:camera:activate': CameraActivateData;
   'tool:camera:completed': { blankId: string; selectedIndex: number };
   'tool:ruler:activate': RulerActivateData;
+  'tool:measurement:completed': MeasurementCompletedData;
   'research:blank:selected': BlankSelectData;
   'research:answer:submitted': ResearchAnswerData;
   'research:all:completed': ResearchCompleteData;
@@ -246,6 +253,7 @@ export type {
   CameraActivateData,
   RulerActivateData,
   ResearchCompleteData,
+  MeasurementCompletedData,
   Events 
 };
 
