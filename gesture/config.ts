@@ -90,7 +90,7 @@ export interface GestureConfig {
  * fullyPinchedDistance: 0.02 - 小于2%视为完全捏合
  */
 export const DEFAULT_PINCH_CONFIG: PinchConfig = {
-  threshold: 0.05,
+  threshold: 0.1,
   fullyPinchedDistance: 0.02,
   debounceFrames: 1  // 降低防抖，使捏合/松开更敏感
 };
