@@ -88,8 +88,11 @@ export class RulerTool {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   
-  // 加载动画
-  private loadingAnimationId: number | null = null;
+  // 加载动画 - 每个端点独立
+  private endpointAnimations: {
+    A: number | null;
+    B: number | null;
+  } = { A: null, B: null };
   
   constructor(config: RulerToolConfig) {
     this.config = config;
@@ -431,8 +434,10 @@ export class RulerTool {
    * 开始加载动画
    */
   private startLoadingAnimation(endpoint: Endpoint): void {
-    if (this.loadingAnimationId) {
-      cancelAnimationFrame(this.loadingAnimationId);
+    // 取消该端点之前的动画（如果有）
+    const currentAnimationId = this.endpointAnimations[endpoint.id];
+    if (currentAnimationId) {
+      cancelAnimationFrame(currentAnimationId);
     }
     
     const startTime = Date.now();
@@ -445,9 +450,10 @@ export class RulerTool {
       this.render();
       
       if (progress < 1) {
-        this.loadingAnimationId = requestAnimationFrame(animate);
+        this.endpointAnimations[endpoint.id] = requestAnimationFrame(animate);
       } else {
-        // 加载完成，固定端点
+        // 加载完成，清除动画ID并固定端点
+        this.endpointAnimations[endpoint.id] = null;
         endpoint.state = EndpointState.FIXED;
         console.log(`[RulerTool] 端点 ${endpoint.id} 已固定`);
         
@@ -456,16 +462,30 @@ export class RulerTool {
       }
     };
     
-    this.loadingAnimationId = requestAnimationFrame(animate);
+    this.endpointAnimations[endpoint.id] = requestAnimationFrame(animate);
   }
   
   /**
    * 停止加载动画
+   * @param endpoint 可选，指定要停止的端点。如果不传，则停止所有端点的动画
    */
-  private stopLoadingAnimation(): void {
-    if (this.loadingAnimationId) {
-      cancelAnimationFrame(this.loadingAnimationId);
-      this.loadingAnimationId = null;
+  private stopLoadingAnimation(endpoint?: Endpoint): void {
+    if (endpoint) {
+      // 停止指定端点的动画
+      const animationId = this.endpointAnimations[endpoint.id];
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        this.endpointAnimations[endpoint.id] = null;
+      }
+    } else {
+      // 停止所有端点的动画
+      (['A', 'B'] as const).forEach((id) => {
+        const animationId = this.endpointAnimations[id];
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+          this.endpointAnimations[id] = null;
+        }
+      });
     }
   }
   
