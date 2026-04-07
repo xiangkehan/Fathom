@@ -13,14 +13,6 @@ interface Point {
   y: number;
 }
 
-/** 矩形区域 */
-interface Rect {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
 /** 气泡状态 */
 export enum BubbleState {
   HIDDEN = 'hidden',             // 隐藏
