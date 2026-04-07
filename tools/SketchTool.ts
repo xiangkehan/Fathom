@@ -67,7 +67,6 @@ export class SketchTool {
   constructor(eventBus: Emitter<Events>) {
     this.eventBus = eventBus;
     this.createElements();
-    console.log('[SketchTool] 初始化完成');
   }
 
   /**
@@ -123,7 +122,6 @@ export class SketchTool {
    */
   setTaskConfig(config: SketchTaskConfig): void {
     this.config = config;
-    console.log('[SketchTool] 任务配置已设置:', config.blankId);
   }
 
   /**
@@ -145,7 +143,6 @@ export class SketchTool {
       this.show();
       this.render();
       this.state = SketchState.ACTIVE;
-      console.log('[SketchTool] 工具已激活');
     };
     this.targetImage.onerror = () => {
       console.error('[SketchTool] 图像加载失败:', this.config?.targetImage);
@@ -164,7 +161,6 @@ export class SketchTool {
     this.trail = [];
     this.isDrawing = false;
     this.targetImage = null;
-    console.log('[SketchTool] 工具已停用');
   }
 
   /**
@@ -309,7 +305,6 @@ export class SketchTool {
     this.checkKeyPointHit(position.x, position.y);
     
     this.render();
-    console.log(`[SketchTool] 捏合开始 (手 ${handIndex}) at (${position.x.toFixed(1)}, ${position.y.toFixed(1)})`);
   }
 
   /**
@@ -335,32 +330,14 @@ export class SketchTool {
     this.isDrawing = false;
     this.state = SketchState.ACTIVE;
     
-    // 【日志诊断】记录完成检查的关键数据
-    const visitedCount = this.visitedPoints.size;
-    const configExists = !!this.config;
-    const keyPointsLength = this.config?.keyPoints?.length ?? 'undefined';
-    const isComplete = visitedCount === (this.config?.keyPoints?.length ?? -1);
-    
-    console.log('[SketchTool] 捏合结束检查:', {
-      handIndex,
-      visitedCount,
-      configExists,
-      keyPointsLength,
-      visitedPoints: Array.from(this.visitedPoints),
-      isComplete,
-      willTrigger: isComplete && this.config !== null
-    });
-    
     // 检查是否所有关键点都已访问
     if (this.visitedPoints.size === this.config?.keyPoints.length) {
-      console.log('[SketchTool] ✓ 条件满足，触发完成');
       this.completeSketch();
     } else {
       // 未完成，清除轨迹
       this.trail = [];
       this.visitedPoints.clear();
       this.render();
-      console.log(`[SketchTool] ✗ 未完成 (${visitedCount}/${keyPointsLength})，清除轨迹`);
     }
   }
 
@@ -389,10 +366,6 @@ export class SketchTool {
         // 按顺序访问检查
         if (index === 0 || this.visitedPoints.has(index - 1)) {
           this.visitedPoints.add(index);
-          console.log(`[SketchTool] 命中关键点 ${index}`);
-        } else {
-          // 【日志诊断】记录因顺序限制被拒绝的点
-          console.log(`[SketchTool] ⚠ 关键点 ${index} 在范围内但未按顺序访问，需先访问 ${index - 1}`);
         }
       }
     });
@@ -404,8 +377,6 @@ export class SketchTool {
   private completeSketch(): void {
     this.state = SketchState.COMPLETED;
     
-    console.log('[SketchTool] completeSketch() 被调用');
-    
     // 关键：创建轨迹快照，与 this.trail 解耦，防止动画期间被修改
     const trailSnapshot = [...this.trail];
     
@@ -414,13 +385,9 @@ export class SketchTool {
       this.eventBus.emit('tool:sketch:completed', {
         blankId: this.config.blankId
       });
-      console.log('[SketchTool] 已发送完成事件:', this.config.blankId);
-    } else {
-      console.warn('[SketchTool] ⚠ completeSketch 但 config 为 null，未发送事件');
     }
 
     // 播放烟花引线动画（使用快照）
-    console.log('[SketchTool] 开始播放烟花引线动画，轨迹点数:', trailSnapshot.length);
     this.playFireworkTrailAnimation(trailSnapshot);
   }
 
@@ -429,27 +396,12 @@ export class SketchTool {
    * @param trail 轨迹点快照，防止动画期间被外部修改
    */
   private playFireworkTrailAnimation(trail: Position[]): void {
-    // 【日志诊断】记录动画启动条件
-    const ctxExists = !!this.ctx;
-    const canvasExists = !!this.canvas;
     const trailLength = trail.length;
     
-    console.log('[SketchTool] playFireworkTrailAnimation() 检查:', {
-      ctxExists,
-      canvasExists,
-      trailLength,
-      canPlay: ctxExists && canvasExists && trailLength >= 2
-    });
-    
     if (!this.ctx || !this.canvas || trailLength < 2) {
-      console.warn('[SketchTool] ⚠ 动画条件不满足，直接关闭:', {
-        reason: !this.ctx ? 'ctx为null' : !this.canvas ? 'canvas为null' : '轨迹点不足(<2)'
-      });
       this.deactivate();
       return;
     }
-
-    console.log('[SketchTool] ✓ 动画开始执行');
 
     const animationDuration = 600; // 动画总时长 ms
     const startTime = performance.now();
