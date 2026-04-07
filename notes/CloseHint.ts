@@ -204,6 +204,46 @@ export class CloseHint {
   }
 
   /**
+   * 关闭动画 - 向左滑出并淡出，与笔记面板同步
+   * @param duration 动画时长(ms)，默认300ms
+   * @returns Promise 动画完成时resolve
+   */
+  animateClose(duration: number = 300): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.container || !this.hintElement || !this.isVisible) {
+        resolve();
+        return;
+      }
+
+      // 设置动画曲线（ease-in：平滑加速向左滑出）
+      this.hintElement.style.transition = `all ${duration}ms cubic-bezier(0.4, 0, 1, 1)`;
+      
+      // 触发重绘后开始动画
+      requestAnimationFrame(() => {
+        if (this.hintElement) {
+          // 向左滑出(-100px)并淡出
+          this.hintElement.style.opacity = '0';
+          this.hintElement.style.transform = 'translateY(-50%) translateX(-100px)';
+        }
+      });
+
+      // 动画结束后清理
+      setTimeout(() => {
+        if (this.container) {
+          this.container.style.display = 'none';
+        }
+        if (this.hintElement) {
+          // 重置样式
+          this.hintElement.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+          this.hintElement.style.transform = 'translateY(-50%)';
+        }
+        this.isVisible = false;
+        resolve();
+      }, duration);
+    });
+  }
+
+  /**
    * 显示第一次捏合的反馈
    */
   showFirstPinch(): void {
