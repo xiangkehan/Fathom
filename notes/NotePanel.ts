@@ -315,6 +315,47 @@ export class NotePanel {
   }
 
   /**
+   * 打开动画 - 从右侧滑入，带弹性效果
+   * @param duration 动画时长(ms)，默认300ms
+   * @returns Promise 动画完成时resolve
+   */
+  animateOpen(duration: number = 300): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.container || !this.panelElement) {
+        resolve();
+        return;
+      }
+
+      // 确保容器可见但面板在屏幕外
+      this.container.style.display = 'block';
+      this.panelElement.style.opacity = '0';
+      this.panelElement.style.transform = `translateX(${this.config.width}vw)`;
+      
+      this.isVisible = true;
+
+      // 使用更灵动的曲线：ease-out-expo，快速启动后平滑减速
+      this.panelElement.style.transition = `all ${duration}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+
+      // 触发重绘后开始动画
+      requestAnimationFrame(() => {
+        if (this.panelElement) {
+          this.panelElement.style.opacity = '1';
+          this.panelElement.style.transform = 'translateX(0)';
+        }
+      });
+
+      // 动画结束后清理
+      setTimeout(() => {
+        if (this.panelElement) {
+          // 保留基础transform用于后续updateByProgress
+          this.panelElement.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        }
+        resolve();
+      }, duration);
+    });
+  }
+
+  /**
    * 隐藏面板
    */
   hide(): void {
@@ -322,6 +363,45 @@ export class NotePanel {
       this.container.style.display = 'none';
     }
     this.isVisible = false;
+  }
+
+  /**
+   * 关闭动画 - 向右侧滑出并淡出
+   * @param duration 动画时长(ms)，默认300ms
+   * @returns Promise 动画完成时resolve
+   */
+  animateClose(duration: number = 300): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.container || !this.panelElement || !this.isVisible) {
+        resolve();
+        return;
+      }
+
+      // 使用ease-in曲线：平滑加速退出
+      this.panelElement.style.transition = `all ${duration}ms cubic-bezier(0.4, 0, 1, 1)`;
+
+      // 触发重绘后开始动画
+      requestAnimationFrame(() => {
+        if (this.panelElement) {
+          // 向右滑出并淡出
+          this.panelElement.style.opacity = '0';
+          this.panelElement.style.transform = `translateX(${this.config.width}vw)`;
+        }
+      });
+
+      // 动画结束后隐藏
+      setTimeout(() => {
+        if (this.container) {
+          this.container.style.display = 'none';
+        }
+        if (this.panelElement) {
+          // 重置样式以便下次使用
+          this.panelElement.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        }
+        this.isVisible = false;
+        resolve();
+      }, duration);
+    });
   }
 
   /**
