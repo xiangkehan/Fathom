@@ -335,15 +335,32 @@ export class SketchTool {
     this.isDrawing = false;
     this.state = SketchState.ACTIVE;
     
+    // 【日志诊断】记录完成检查的关键数据
+    const visitedCount = this.visitedPoints.size;
+    const configExists = !!this.config;
+    const keyPointsLength = this.config?.keyPoints?.length ?? 'undefined';
+    const isComplete = visitedCount === (this.config?.keyPoints?.length ?? -1);
+    
+    console.log('[SketchTool] 捏合结束检查:', {
+      handIndex,
+      visitedCount,
+      configExists,
+      keyPointsLength,
+      visitedPoints: Array.from(this.visitedPoints),
+      isComplete,
+      willTrigger: isComplete && this.config !== null
+    });
+    
     // 检查是否所有关键点都已访问
     if (this.visitedPoints.size === this.config?.keyPoints.length) {
+      console.log('[SketchTool] ✓ 条件满足，触发完成');
       this.completeSketch();
     } else {
       // 未完成，清除轨迹
       this.trail = [];
       this.visitedPoints.clear();
       this.render();
-      console.log(`[SketchTool] 捏合结束 (手 ${handIndex})，未完成，清除轨迹`);
+      console.log(`[SketchTool] ✗ 未完成 (${visitedCount}/${keyPointsLength})，清除轨迹`);
     }
   }
 
@@ -373,6 +390,9 @@ export class SketchTool {
         if (index === 0 || this.visitedPoints.has(index - 1)) {
           this.visitedPoints.add(index);
           console.log(`[SketchTool] 命中关键点 ${index}`);
+        } else {
+          // 【日志诊断】记录因顺序限制被拒绝的点
+          console.log(`[SketchTool] ⚠ 关键点 ${index} 在范围内但未按顺序访问，需先访问 ${index - 1}`);
         }
       }
     });
@@ -384,29 +404,55 @@ export class SketchTool {
   private completeSketch(): void {
     this.state = SketchState.COMPLETED;
     
+    console.log('[SketchTool] completeSketch() 被调用');
+    
+    // 关键：创建轨迹快照，与 this.trail 解耦，防止动画期间被修改
+    const trailSnapshot = [...this.trail];
+    
     // 发送完成事件
     if (this.config) {
       this.eventBus.emit('tool:sketch:completed', {
         blankId: this.config.blankId
       });
+      console.log('[SketchTool] 已发送完成事件:', this.config.blankId);
+    } else {
+      console.warn('[SketchTool] ⚠ completeSketch 但 config 为 null，未发送事件');
     }
 
-    // 播放烟花引线动画
-    this.playFireworkTrailAnimation();
+    // 播放烟花引线动画（使用快照）
+    console.log('[SketchTool] 开始播放烟花引线动画，轨迹点数:', trailSnapshot.length);
+    this.playFireworkTrailAnimation(trailSnapshot);
   }
 
   /**
    * 烟花引线动画 - 轨迹像引线一样从起点变绿蔓延到终点
+   * @param trail 轨迹点快照，防止动画期间被外部修改
    */
-  private playFireworkTrailAnimation(): void {
-    if (!this.ctx || !this.canvas || this.trail.length < 2) {
+  private playFireworkTrailAnimation(trail: Position[]): void {
+    // 【日志诊断】记录动画启动条件
+    const ctxExists = !!this.ctx;
+    const canvasExists = !!this.canvas;
+    const trailLength = trail.length;
+    
+    console.log('[SketchTool] playFireworkTrailAnimation() 检查:', {
+      ctxExists,
+      canvasExists,
+      trailLength,
+      canPlay: ctxExists && canvasExists && trailLength >= 2
+    });
+    
+    if (!this.ctx || !this.canvas || trailLength < 2) {
+      console.warn('[SketchTool] ⚠ 动画条件不满足，直接关闭:', {
+        reason: !this.ctx ? 'ctx为null' : !this.canvas ? 'canvas为null' : '轨迹点不足(<2)'
+      });
       this.deactivate();
       return;
     }
 
+    console.log('[SketchTool] ✓ 动画开始执行');
+
     const animationDuration = 600; // 动画总时长 ms
     const startTime = performance.now();
-    const trailLength = this.trail.length;
 
     const animate = (currentTime: number) => {
       const elapsed = currentTime - startTime;
@@ -424,10 +470,10 @@ export class SketchTool {
       if (currentIndex > 0) {
         this.ctx!.save();
         this.ctx!.beginPath();
-        this.ctx!.moveTo(this.trail[0].x, this.trail[0].y);
+        this.ctx!.moveTo(trail[0].x, trail[0].y);
         
         for (let i = 1; i <= currentIndex; i++) {
-          this.ctx!.lineTo(this.trail[i].x, this.trail[i].y);
+          this.ctx!.lineTo(trail[i].x, trail[i].y);
         }
 
         // 发光效果
@@ -443,8 +489,8 @@ export class SketchTool {
 
       // 绘制正在蔓延的光带头部
       if (currentIndex < trailLength - 1) {
-        const start = this.trail[currentIndex];
-        const end = this.trail[currentIndex + 1];
+        const start = trail[currentIndex];
+        const end = trail[currentIndex + 1];
         
         // 插值计算当前位置
         const currentX = start.x + (end.x - start.x) * partialProgress;
@@ -455,9 +501,9 @@ export class SketchTool {
         // 绘制已蔓延的部分
         if (currentIndex > 0) {
           this.ctx!.beginPath();
-          this.ctx!.moveTo(this.trail[0].x, this.trail[0].y);
+          this.ctx!.moveTo(trail[0].x, trail[0].y);
           for (let i = 1; i <= currentIndex; i++) {
-            this.ctx!.lineTo(this.trail[i].x, this.trail[i].y);
+            this.ctx!.lineTo(trail[i].x, trail[i].y);
           }
           this.ctx!.lineTo(currentX, currentY);
           this.ctx!.shadowColor = '#22c55e';
@@ -490,8 +536,8 @@ export class SketchTool {
       if (progress < 1) {
         requestAnimationFrame(animate);
       } else {
-        // 动画完成，显示全部绿色轨迹后淡出
-        this.showFinalGreenTrail();
+        // 动画完成，显示全部绿色轨迹后淡出（传入快照）
+        this.showFinalGreenTrail(trail);
       }
     };
 
@@ -500,9 +546,10 @@ export class SketchTool {
 
   /**
    * 显示最终绿色轨迹并淡出
+   * @param trail 轨迹点快照
    */
-  private showFinalGreenTrail(): void {
-    if (!this.ctx || !this.canvas) {
+  private showFinalGreenTrail(trail: Position[]): void {
+    if (!this.ctx || !this.canvas || trail.length < 2) {
       this.deactivate();
       return;
     }
@@ -513,10 +560,10 @@ export class SketchTool {
 
     this.ctx.save();
     this.ctx.beginPath();
-    this.ctx.moveTo(this.trail[0].x, this.trail[0].y);
+    this.ctx.moveTo(trail[0].x, trail[0].y);
     
-    for (let i = 1; i < this.trail.length; i++) {
-      this.ctx.lineTo(this.trail[i].x, this.trail[i].y);
+    for (let i = 1; i < trail.length; i++) {
+      this.ctx.lineTo(trail[i].x, trail[i].y);
     }
 
     // 强发光效果
@@ -596,7 +643,12 @@ export class SketchTool {
    */
   private showCompleteAnimation(): void {
     // 新方法使用烟花引线动画替代
-    this.playFireworkTrailAnimation();
+    // 传入当前轨迹快照，如果没有轨迹则直接关闭
+    if (this.trail.length >= 2) {
+      this.playFireworkTrailAnimation([...this.trail]);
+    } else {
+      this.deactivate();
+    }
   }
 
   /**
