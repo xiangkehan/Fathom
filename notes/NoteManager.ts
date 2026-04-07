@@ -47,6 +47,9 @@ export class NoteManager {
   
   // 配置
   private pullThreshold: number;
+  
+  // 动画状态
+  private isAnimating = false;
 
   constructor(eventBus: Emitter<Events>) {
     this.eventBus = eventBus;
@@ -221,40 +224,61 @@ export class NoteManager {
 
   /**
    * 关闭笔记（公共方法，供外部调用）
+   * 使用动画关闭笔记面板和关闭提示
    */
-  public closeNotes(): void {
+  public async closeNotes(): Promise<void> {
+    // 防止重复触发或无效状态
+    if (this.state === NoteState.CLOSED || this.state === NoteState.CLOSING || this.isAnimating) {
+      return;
+    }
+    
+    this.isAnimating = true;
     this.state = NoteState.CLOSING;
     
-    // 隐藏所有组件
-    this.notePanel.hide();
+    // 隐藏拖拽把手（不需要动画）
     this.pullHandle.hide();
-    this.closeHint.hide();
+    
+    // 并行执行面板和关闭提示的关闭动画
+    await Promise.all([
+      this.notePanel.animateClose(300),
+      this.closeHint.animateClose(300)
+    ]);
     
     // 重置所有状态
     this.isDragging = false;
     this.activeHandIndex = null;
     this.holdThresholdMet = false;
     this.holdStartTime = 0;
+    this.isAnimating = false;
     
-    // 延迟后进入CLOSED状态
-    setTimeout(() => {
-      if (this.state === NoteState.CLOSING) {
-        this.state = NoteState.CLOSED;
-        console.log('[NoteManager] 笔记已关闭');
-      }
-    }, 300);
+    // 进入CLOSED状态
+    this.state = NoteState.CLOSED;
+    console.log('[NoteManager] 笔记已关闭');
   }
 
   /**
    * 打开笔记（公共方法，供外部调用）
-   * 直接进入OPEN状态，不经过拖拽流程
+   * 使用动画打开笔记，不经过拖拽流程
    */
-  public openNotes(): void {
-    if (this.state === NoteState.OPEN) {
+  public async openNotes(): Promise<void> {
+    // 防止重复触发或无效状态
+    if (this.state === NoteState.OPEN || this.state === NoteState.CLOSING || this.isAnimating) {
       return;
     }
     
-    this.enterOpenState();
+    this.isAnimating = true;
+    
+    // 确保关闭提示先显示
+    this.closeHint.show();
+    this.closeHint.updateByProgress(1);
+    
+    // 执行面板打开动画
+    await this.notePanel.animateOpen(300);
+    
+    // 更新状态
+    this.state = NoteState.OPEN;
+    this.isAnimating = false;
+    
     console.log('[NoteManager] 笔记已通过外部调用打开');
   }
 
