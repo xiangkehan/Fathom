@@ -407,89 +407,106 @@ export class SketchTool {
     const startTime = performance.now();
 
     const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / animationDuration, 1);
-      
-      // 计算当前蔓延到的点索引
-      const currentIndex = Math.floor(progress * (trailLength - 1));
-      const partialProgress = (progress * (trailLength - 1)) - currentIndex;
-
-      // 清空画布并重新绘制基础内容
-      this.ctx!.clearRect(0, 0, this.canvas!.width, this.canvas!.height);
-      this.renderBaseContent();
-
-      // 绘制已变绿的部分（引线效果）
-      if (currentIndex > 0) {
-        this.ctx!.save();
-        this.ctx!.beginPath();
-        this.ctx!.moveTo(trail[0].x, trail[0].y);
+      try {
+        const elapsed = Math.max(0, currentTime - startTime);
+        const progress = Math.min(1, elapsed / animationDuration);
         
-        for (let i = 1; i <= currentIndex; i++) {
-          this.ctx!.lineTo(trail[i].x, trail[i].y);
+        // 计算当前蔓延到的点索引
+        const currentIndex = Math.floor(progress * (trailLength - 1));
+        const partialProgress = (progress * (trailLength - 1)) - currentIndex;
+
+        // 边界检查：确保 currentIndex 不会越界
+        if (currentIndex >= trailLength || currentIndex < 0) {
+          // 安全回退：直接显示最终效果
+          this.showFinalGreenTrail(trail);
+          return;
         }
 
-        // 发光效果
-        this.ctx!.shadowColor = '#22c55e';
-        this.ctx!.shadowBlur = 15;
-        this.ctx!.strokeStyle = '#22c55e';
-        this.ctx!.lineWidth = 4;
-        this.ctx!.lineCap = 'round';
-        this.ctx!.lineJoin = 'round';
-        this.ctx!.stroke();
-        this.ctx!.restore();
-      }
+        // 清空画布并重新绘制基础内容
+        this.ctx!.clearRect(0, 0, this.canvas!.width, this.canvas!.height);
+        this.renderBaseContent();
 
-      // 绘制正在蔓延的光带头部
-      if (currentIndex < trailLength - 1) {
-        const start = trail[currentIndex];
-        const end = trail[currentIndex + 1];
-        
-        // 插值计算当前位置
-        const currentX = start.x + (end.x - start.x) * partialProgress;
-        const currentY = start.y + (end.y - start.y) * partialProgress;
-
-        this.ctx!.save();
-        
-        // 绘制已蔓延的部分
+        // 绘制已变绿的部分（引线效果）
         if (currentIndex > 0) {
+          this.ctx!.save();
           this.ctx!.beginPath();
           this.ctx!.moveTo(trail[0].x, trail[0].y);
+          
           for (let i = 1; i <= currentIndex; i++) {
             this.ctx!.lineTo(trail[i].x, trail[i].y);
           }
-          this.ctx!.lineTo(currentX, currentY);
+
+          // 发光效果
           this.ctx!.shadowColor = '#22c55e';
-          this.ctx!.shadowBlur = 10;
+          this.ctx!.shadowBlur = 15;
           this.ctx!.strokeStyle = '#22c55e';
-          this.ctx!.lineWidth = 3;
+          this.ctx!.lineWidth = 4;
           this.ctx!.lineCap = 'round';
           this.ctx!.lineJoin = 'round';
           this.ctx!.stroke();
+          this.ctx!.restore();
         }
 
-        // 绘制光带头（最亮的点）
-        this.ctx!.beginPath();
-        this.ctx!.arc(currentX, currentY, 6, 0, Math.PI * 2);
-        this.ctx!.shadowColor = '#4ade80';
-        this.ctx!.shadowBlur = 20;
-        this.ctx!.fillStyle = '#ffffff';
-        this.ctx!.fill();
-        
-        // 外发光圈
-        this.ctx!.beginPath();
-        this.ctx!.arc(currentX, currentY, 10, 0, Math.PI * 2);
-        this.ctx!.fillStyle = 'rgba(74, 222, 128, 0.5)';
-        this.ctx!.fill();
-        
-        this.ctx!.restore();
-      }
+        // 绘制正在蔓延的光带头部
+        if (currentIndex < trailLength - 1) {
+          // 检查 trail[currentIndex + 1] 是否存在
+          if (!trail[currentIndex + 1]) {
+            this.showFinalGreenTrail(trail);
+            return;
+          }
+          
+          const start = trail[currentIndex];
+          const end = trail[currentIndex + 1];
+          
+          // 插值计算当前位置
+          const currentX = start.x + (end.x - start.x) * partialProgress;
+          const currentY = start.y + (end.y - start.y) * partialProgress;
 
-      // 动画未完成，继续下一帧
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        // 动画完成，显示全部绿色轨迹后淡出（传入快照）
-        this.showFinalGreenTrail(trail);
+          this.ctx!.save();
+          
+          // 绘制已蔓延的部分
+          if (currentIndex > 0) {
+            this.ctx!.beginPath();
+            this.ctx!.moveTo(trail[0].x, trail[0].y);
+            for (let i = 1; i <= currentIndex; i++) {
+              this.ctx!.lineTo(trail[i].x, trail[i].y);
+            }
+            this.ctx!.lineTo(currentX, currentY);
+            this.ctx!.shadowColor = '#22c55e';
+            this.ctx!.shadowBlur = 10;
+            this.ctx!.strokeStyle = '#22c55e';
+            this.ctx!.lineWidth = 3;
+            this.ctx!.lineCap = 'round';
+            this.ctx!.lineJoin = 'round';
+            this.ctx!.stroke();
+          }
+
+          // 绘制光带头（最亮的点）
+          this.ctx!.beginPath();
+          this.ctx!.arc(currentX, currentY, 6, 0, Math.PI * 2);
+          this.ctx!.shadowColor = '#4ade80';
+          this.ctx!.shadowBlur = 20;
+          this.ctx!.fillStyle = '#ffffff';
+          this.ctx!.fill();
+          
+          // 外发光圈
+          this.ctx!.beginPath();
+          this.ctx!.arc(currentX, currentY, 10, 0, Math.PI * 2);
+          this.ctx!.fillStyle = 'rgba(74, 222, 128, 0.5)';
+          this.ctx!.fill();
+          
+          this.ctx!.restore();
+        }
+
+        // 动画未完成，继续下一帧
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          // 动画完成，显示全部绿色轨迹后淡出（传入快照）
+          this.showFinalGreenTrail(trail);
+        }
+      } catch (error) {
+        this.deactivate();
       }
     };
 
