@@ -326,10 +326,11 @@ export class NotePanel {
         return;
       }
 
-      // 确保容器可见但面板在屏幕外
+      // 确保容器可见但面板在屏幕外（CSS初始位置 right: -width）
       this.container.style.display = 'block';
       this.panelElement.style.opacity = '0';
-      this.panelElement.style.transform = `translateX(${this.config.width}vw)`;
+      // CSS位置是 right: -width，此时 transform: translateX(0) 表示完全在右侧外
+      this.panelElement.style.transform = 'translateX(0)';
       
       this.isVisible = true;
 
@@ -340,7 +341,8 @@ export class NotePanel {
       requestAnimationFrame(() => {
         if (this.panelElement) {
           this.panelElement.style.opacity = '1';
-          this.panelElement.style.transform = 'translateX(0)';
+          // 向左移动 width，使面板完全进入屏幕
+          this.panelElement.style.transform = `translateX(-${this.config.width}vw)`;
         }
       });
 
