@@ -247,6 +247,9 @@ export class ToolManager {
     // 检查状态转换防抖
     if (!this.canChangeState()) return;
 
+    // 临时禁用左手握拳呼出工具轮盘
+    return;
+
     // 如果轮盘已经呼出，忽略其他手的握拳
     if (this.state === ToolState.WHEEL_OPEN && this.activeHandIndex !== null && this.activeHandIndex !== data.handIndex) {
       return;
