@@ -311,7 +311,7 @@ export class GestureHint {
     state.isActive = true;
 
     const content = HINT_CONTENTS[feature];
-    const showCorner = state.hasShownCenter || !content.supportSink;
+    const showCorner = state.hasShownCenter && content.supportSink;
 
     if (this.layoutState === LayoutState.IDLE) {
       if (showCorner) {
@@ -322,13 +322,8 @@ export class GestureHint {
       return;
     }
 
-    // 当前正在显示别的功能
     if (this.layoutState === LayoutState.CENTER) {
-      if (this.currentFeature === feature) {
-        // 同一个功能重复触发，忽略
-        return;
-      }
-      // 切换到新功能
+      if (this.currentFeature === feature) return;
       this.swapFeature(feature, LayoutState.CENTER);
       return;
     }
@@ -344,7 +339,6 @@ export class GestureHint {
     }
 
     if (this.layoutState === LayoutState.SINKING) {
-      // 中断当前下沉动画，切换到新功能的 Center 或 Corner
       this.abortSinking();
       if (showCorner) {
         this.showCorner(feature);
