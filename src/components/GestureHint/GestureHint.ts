@@ -27,9 +27,9 @@ export class GestureHint {
   private cornerContainer: HTMLElement;
   private centerOverlay!: HTMLElement;
   private centerCard!: HTMLElement;
-  private cornerItem!: HTMLElement;
   private cornerMedia!: HTMLElement;
-  private cornerText!: HTMLElement;
+  private cornerTitle!: HTMLElement;
+  private cornerSubtitle!: HTMLElement;
   private centerMedia!: HTMLElement;
   private centerTitle!: HTMLElement;
   private centerSubtitle!: HTMLElement;
@@ -44,7 +44,11 @@ export class GestureHint {
   private minTimeoutId: number | null = null;
   private loopIntervalId: number | null = null;
   private introMouseMoveTimer: number | null = null;
+  private sinkDelayTimeoutId: number | null = null;
   private hasMouseMoved: boolean = false;
+
+  // 中央提示进入时间，用于判断是否至少播放完一遍动画
+  private centerEntryTime: number = 0;
 
   // 动画
   private sinkingAbortController: AbortController | null = null;
@@ -159,13 +163,14 @@ export class GestureHint {
       position: fixed;
       bottom: 140px; left: 20px;
       z-index: ${Z_LAYER_UI_HINTS};
-      max-width: 320px;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
-      border-radius: 10px;
-      padding: 10px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; gap: 10px;
+      max-width: 280px;
+      background: rgba(26, 26, 46, 0.9);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex; align-items: center; gap: 12px;
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 0.3s ease, transform 0.3s ease;
@@ -175,21 +180,31 @@ export class GestureHint {
     this.cornerMedia = document.createElement('div');
     this.cornerMedia.className = 'hint-corner-media';
     this.cornerMedia.style.cssText = `
-      width: 36px; height: 36px; flex-shrink: 0;
+      width: 68px; height: 68px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; border-radius: 6px;
+      overflow: hidden; border-radius: 10px;
+      background: rgba(0, 0, 0, 0.25);
     `;
 
     const cornerBody = document.createElement('div');
-    cornerBody.style.cssText = 'display: flex; flex-direction: column; gap: 2px;';
+    cornerBody.style.cssText = 'display: flex; flex-direction: column; gap: 4px;';
 
-    this.cornerText = document.createElement('span');
-    this.cornerText.className = 'hint-corner-text';
-    this.cornerText.style.cssText = `
-      color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 500;
+    this.cornerTitle = document.createElement('span');
+    this.cornerTitle.className = 'hint-corner-title';
+    this.cornerTitle.style.cssText = `
+      color: rgba(255,255,255,0.95); font-size: 14px; font-weight: 600;
+      line-height: 1.3;
     `;
 
-    cornerBody.appendChild(this.cornerText);
+    this.cornerSubtitle = document.createElement('span');
+    this.cornerSubtitle.className = 'hint-corner-subtitle';
+    this.cornerSubtitle.style.cssText = `
+      color: rgba(255,255,255,0.65); font-size: 12px;
+      line-height: 1.4;
+    `;
+
+    cornerBody.appendChild(this.cornerTitle);
+    cornerBody.appendChild(this.cornerSubtitle);
     this.cornerContainer.appendChild(this.cornerMedia);
     this.cornerContainer.appendChild(cornerBody);
   }
@@ -349,7 +364,26 @@ export class GestureHint {
     if (this.layoutState === LayoutState.CENTER && this.currentFeature === feature) {
       const content = HINT_CONTENTS[feature];
       if (content.supportSink) {
-        this.startSinking(feature);
+        const elapsed = performance.now() - this.centerEntryTime;
+        const hasPlayedOneLoop = state.loopCount >= 1 || elapsed >= content.loopDurationMs;
+        if (hasPlayedOneLoop) {
+          this.startSinking(feature);
+        } else {
+          // 延迟到至少播放完一遍再下沉
+          const remaining = Math.max(content.loopDurationMs - elapsed, 50);
+          if (this.sinkDelayTimeoutId !== null) {
+            window.clearTimeout(this.sinkDelayTimeoutId);
+          }
+          this.sinkDelayTimeoutId = window.setTimeout(() => {
+            this.sinkDelayTimeoutId = null;
+            if (this.layoutState === LayoutState.CENTER && this.currentFeature === feature) {
+              const ftState = this.featureStates.get(feature)!;
+              if (ftState.isActive) {
+                this.startSinking(feature);
+              }
+            }
+          }, remaining);
+        }
       } else {
         this.hideCenter();
         this.layoutState = LayoutState.IDLE;
@@ -397,6 +431,7 @@ export class GestureHint {
     this.centerOverlay.style.opacity = '1';
     this.centerCard.style.opacity = '1';
     this.centerCard.style.transform = 'scale(1)';
+    this.centerEntryTime = performance.now();
 
     // 启动计时器
     this.startTimers(feature);
@@ -488,6 +523,10 @@ export class GestureHint {
     if (this.maxTimeoutId !== null) {
       window.clearTimeout(this.maxTimeoutId);
       this.maxTimeoutId = null;
+    }
+    if (this.sinkDelayTimeoutId !== null) {
+      window.clearTimeout(this.sinkDelayTimeoutId);
+      this.sinkDelayTimeoutId = null;
     }
   }
 
@@ -648,7 +687,8 @@ export class GestureHint {
       video.style.cssText = 'width: 100%; height: 100%; object-fit: contain;';
       this.cornerMedia.appendChild(video);
     }
-    this.cornerText.textContent = content.cornerText;
+    this.cornerTitle.textContent = content.cornerText;
+    this.cornerSubtitle.textContent = content.subtitle;
   }
 
   /**
