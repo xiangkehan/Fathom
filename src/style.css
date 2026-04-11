@@ -142,70 +142,44 @@ html, body {
   letter-spacing: 1px;
 }
 
-/* 手势状态面板
+/* 手势提示系统 - 左下角轻量提示层
  * 使用CSS变量 --z-ui-hints
  */
 #gesture-status {
   position: fixed;
-  bottom: 140px; /* 在说明文字上方，增加间距避免重叠 */
+  bottom: 140px;
   left: 20px;
   z-index: var(--z-ui-hints, 70);
-  max-width: 300px;
+  max-width: 320px;
   background-color: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
-  border-radius: 8px;
-  padding: 12px 16px;
+  border-radius: 10px;
+  padding: 10px 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
 }
 
-.hand-status {
+#gesture-status .hint-corner-media {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+#gesture-status .hint-corner-text {
+  color: rgba(255, 255, 255, 0.9);
   font-size: 13px;
-  transition: all 0.3s ease;
-  opacity: 0.5;
-}
-
-.hand-status.active {
-  opacity: 1;
-}
-
-.hand-status.left {
-  color: rgba(52, 152, 219, 0.7); /* 蓝色 */
-}
-
-.hand-status.left.active {
-  color: rgba(52, 152, 219, 1);
-  text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
-}
-
-.hand-status.right {
-  color: rgba(231, 76, 60, 0.7); /* 红色 */
-}
-
-.hand-status.right.active {
-  color: rgba(231, 76, 60, 1);
-  text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
-}
-
-.hand-label {
   font-weight: 500;
-  min-width: 40px;
-}
-
-.gesture-icon {
-  font-size: 16px;
-  width: 24px;
-  text-align: center;
-}
-
-.gesture-text {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.8);
 }
 
 /* 说明文字

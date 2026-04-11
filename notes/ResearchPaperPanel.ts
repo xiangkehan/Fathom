@@ -472,12 +472,14 @@ export class ResearchPaperPanel {
       // 悬停：黄色荧光笔高亮加深
       targetElement.style.background = 'rgba(254, 240, 138, 0.6)';
       this.blankStates.set(blankId, BlankState.HOVER);
+      this.eventBus.emit('research:blank:hover', { blankId });
     } else {
       // 离开：恢复原状
       targetElement.style.background = 'transparent';
       if (currentState === BlankState.HOVER) {
         this.blankStates.set(blankId, BlankState.PENDING);
       }
+      this.eventBus.emit('research:blank:hover:end', { blankId });
     }
   }
 
@@ -1091,12 +1093,13 @@ export class ResearchPaperPanel {
         const figure = prevElement.querySelector('figure') as HTMLElement;
         const targetElement = figure || prevElement;
         targetElement.style.background = 'transparent';
-        
+
         // 如果之前是悬停状态，恢复为待处理状态
         if (this.blankStates.get(this.pinchHoverBlankId) === BlankState.HOVER) {
           this.blankStates.set(this.pinchHoverBlankId, BlankState.PENDING);
         }
       }
+      this.eventBus.emit('research:blank:hover:end', { blankId: this.pinchHoverBlankId });
     }
 
     // 设置新的悬停
@@ -1107,11 +1110,12 @@ export class ResearchPaperPanel {
       if (element) {
         const figure = element.querySelector('figure') as HTMLElement;
         const targetElement = figure || element;
-        
+
         // 黄色荧光笔高亮（与鼠标悬停一致）
         targetElement.style.background = 'rgba(254, 240, 138, 0.6)';
         this.blankStates.set(blankId, BlankState.HOVER);
-        
+        this.eventBus.emit('research:blank:hover', { blankId });
+
         console.log(`[ResearchPaperPanel] 捏合悬停: ${blankId}`);
       }
     }

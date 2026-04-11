@@ -120,6 +120,21 @@ type DoublePinchData = {
   timestamp: number;
 };
 
+// 标签页悬停事件数据
+type PaperTabHoverData = {
+  tabId: string;
+};
+
+// 文献卡片悬停事件数据
+type PaperCardHoverData = {
+  paperId: string;
+};
+
+// 填空悬停事件数据
+type BlankHoverData = {
+  blankId: string;
+};
+
 // 手势开始事件数据（边沿检测）
 type GestureStartData = {
   /** 开始手势的手列表 */
@@ -233,7 +248,15 @@ type Events = {
   'research:answer:submitted': ResearchAnswerData;
   'research:all:completed': ResearchCompleteData;
   // 笔记系统生命周期事件
+  'notes:open': void;
   'notes:close': void;
+  // 悬停提示事件
+  'paper:tab:hover': PaperTabHoverData;
+  'paper:tab:hover:end': PaperTabHoverData;
+  'paper:card:hover': PaperCardHoverData;
+  'paper:card:hover:end': PaperCardHoverData;
+  'research:blank:hover': BlankHoverData;
+  'research:blank:hover:end': BlankHoverData;
 };
 
 // 创建并导出事件总线实例
@@ -256,6 +279,9 @@ export type {
   RulerActivateData,
   ResearchCompleteData,
   MeasurementCompletedData,
+  PaperTabHoverData,
+  PaperCardHoverData,
+  BlankHoverData,
   Events 
 };
 

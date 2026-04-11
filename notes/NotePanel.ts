@@ -8,6 +8,8 @@
  * 支持内容切换动画：旧内容左滑出，新内容右滑入
  */
 
+import type { Emitter } from 'mitt';
+import type { Events } from '../src/core/EventBus.js';
 import type { NotePanelConfig } from './types.js';
 import { DEFAULT_NOTE_PANEL_CONFIG } from './types.js';
 import { PaperTabs } from './components/tabs/PaperTabs.js';
@@ -16,6 +18,7 @@ import { Z_LAYER_PANEL_NOTE } from '../src/config/zIndex.js';
 export interface NotePanelOptions {
   config?: Partial<NotePanelConfig>;
   onTabChange?: (tabId: string, isHome: boolean) => void;
+  eventBus?: Emitter<Events>;
 }
 
 export class NotePanel {
@@ -27,12 +30,14 @@ export class NotePanel {
   
   private config: NotePanelConfig;
   private onTabChange?: (tabId: string, isHome: boolean) => void;
+  private eventBus?: Emitter<Events>;
   private isVisible = false;
   private isAnimating = false;
 
   constructor(options: NotePanelOptions = {}) {
     this.config = { ...DEFAULT_NOTE_PANEL_CONFIG, ...options.config };
     this.onTabChange = options.onTabChange;
+    this.eventBus = options.eventBus;
     this.createElements();
   }
 
@@ -157,7 +162,8 @@ export class NotePanel {
       container: this.tabsArea,
       onTabChange: (tabId, isHome) => {
         this.onTabChange?.(tabId, isHome);
-      }
+      },
+      eventBus: this.eventBus
     });
 
     // 默认初始化首页标签

@@ -102,6 +102,7 @@ export class PaperSelector {
       if (hitCard) {
         this.pinchHandMap.set(gesture.handIndex, hitCard);
         this.setCardHover(hitCard, true);
+        this.eventBus?.emit('paper:card:hover', { paperId: hitCard });
       }
     }
   }
@@ -130,15 +131,18 @@ export class PaperSelector {
           // 离开之前的卡片
           if (currentPaperId) {
             this.setCardHover(currentPaperId, false);
+            this.eventBus?.emit('paper:card:hover:end', { paperId: currentPaperId });
           }
-          
+
           // 进入新卡片
           this.pinchHandMap.set(gesture.handIndex, hitCard);
           this.setCardHover(hitCard, true);
+          this.eventBus?.emit('paper:card:hover', { paperId: hitCard });
         }
       } else if (currentPaperId) {
         // 离开卡片区域
         this.setCardHover(currentPaperId, false);
+        this.eventBus?.emit('paper:card:hover:end', { paperId: currentPaperId });
         this.pinchHandMap.delete(gesture.handIndex);
       }
     }
@@ -156,10 +160,11 @@ export class PaperSelector {
       if (paperId) {
         // 移除悬停效果
         this.setCardHover(paperId, false);
-        
+        this.eventBus?.emit('paper:card:hover:end', { paperId });
+
         // 触发选择
         this.onSelect?.(paperId);
-        
+
         this.pinchHandMap.delete(gesture.handIndex);
       }
     }

@@ -2,7 +2,7 @@ import { eventBus } from './core/EventBus.js';
 import { HandTracker } from '../hand/index.js';
 import { VirtualHand2D } from './components/VirtualHand2D.js';
 import { VideoPreview } from './components/VideoPreview.js';
-import { GestureStatus } from './components/GestureStatus.js';
+import { GestureHint } from './components/GestureHint/index.js';
 import { SceneManager } from './components/SceneManager.js';
 import { ToolManager, SketchTool, CameraPhotoTool } from '../tools/index.js';
 import { NoteManager, ResearchNoteManager } from '../notes/index.js';
@@ -81,7 +81,7 @@ class App {
   private handTracker: HandTracker | null = null;
   private virtualHand: VirtualHand2D | null = null;
   private videoPreview: VideoPreview | null = null;
-  private gestureStatus: GestureStatus | null = null;
+  private gestureHint: GestureHint | null = null;
   private sceneManager: SceneManager | null = null;
   private toolManager: ToolManager | null = null;
   private noteManager: NoteManager | null = null;
@@ -120,8 +120,8 @@ class App {
     this.handTracker = new HandTracker(videoElement, eventBus);
     await this.handTracker.init();
 
-    // 初始化手势状态显示
-    this.gestureStatus = new GestureStatus(eventBus);
+    // 初始化手势提示系统
+    this.gestureHint = new GestureHint({ eventBus });
 
     // 初始化场景管理器
     const sceneContainer = document.getElementById('scene-container') as HTMLDivElement;

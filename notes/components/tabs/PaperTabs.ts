@@ -7,14 +7,19 @@
 import { TabButton } from './TabButton.js';
 import type { TabData } from '../../types.js';
 
+import type { Emitter } from 'mitt';
+import type { Events } from '../../../src/core/EventBus.js';
+
 export interface PaperTabsOptions {
   container: HTMLElement;
   onTabChange?: (tabId: string, isHome: boolean) => void;
+  eventBus?: Emitter<Events>;
 }
 
 export class PaperTabs {
   private container: HTMLElement;
   private onTabChange?: (tabId: string, isHome: boolean) => void;
+  private eventBus?: Emitter<Events>;
   private element: HTMLElement;
   private tabs: Map<string, TabButton> = new Map();
   private currentTabId: string | null = null;
@@ -26,7 +31,8 @@ export class PaperTabs {
   constructor(options: PaperTabsOptions) {
     this.container = options.container;
     this.onTabChange = options.onTabChange;
-    
+    this.eventBus = options.eventBus;
+
     this.element = this.createElement();
     this.container.appendChild(this.element);
   }
@@ -177,6 +183,7 @@ export class PaperTabs {
     if (hitTab) {
       this.pinchHandMap.set(handIndex, hitTab.getId());
       hitTab.getElement().classList.add('pinch-hover');
+      this.eventBus?.emit('paper:tab:hover', { tabId: hitTab.getId() });
       return true;
     }
 
@@ -196,17 +203,20 @@ export class PaperTabs {
         if (currentTabId) {
           const prevTab = this.tabs.get(currentTabId);
           prevTab?.getElement().classList.remove('pinch-hover');
+          this.eventBus?.emit('paper:tab:hover:end', { tabId: currentTabId });
         }
-        
+
         // 进入新标签
         this.pinchHandMap.set(handIndex, hitTab.getId());
         hitTab.getElement().classList.add('pinch-hover');
+        this.eventBus?.emit('paper:tab:hover', { tabId: hitTab.getId() });
       }
       return true;
     } else if (currentTabId) {
       // 离开标签区域
       const prevTab = this.tabs.get(currentTabId);
       prevTab?.getElement().classList.remove('pinch-hover');
+      this.eventBus?.emit('paper:tab:hover:end', { tabId: currentTabId });
       this.pinchHandMap.delete(handIndex);
     }
 
@@ -219,14 +229,15 @@ export class PaperTabs {
    */
   onPinchEnd(handIndex: number): boolean {
     const tabId = this.pinchHandMap.get(handIndex);
-    
+
     if (tabId) {
       const tab = this.tabs.get(tabId);
       tab?.getElement().classList.remove('pinch-hover');
-      
+      this.eventBus?.emit('paper:tab:hover:end', { tabId });
+
       // 触发选中
       this.selectTab(tabId);
-      
+
       this.pinchHandMap.delete(handIndex);
       return true;  // 确实处理了该手
     }

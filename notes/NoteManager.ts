@@ -57,7 +57,7 @@ export class NoteManager {
     
     // 初始化组件
     this.pullHandle = new NotePullHandle();
-    this.notePanel = new NotePanel();
+    this.notePanel = new NotePanel({ eventBus: this.eventBus });
     this.closeHint = new CloseHint();
     
     // 绑定事件
@@ -209,7 +209,10 @@ export class NoteManager {
     // 重置保持状态
     this.holdThresholdMet = false;
     this.holdStartTime = 0;
-    
+
+    // 触发笔记打开事件
+    this.eventBus.emit('notes:open');
+
     // 完全打开面板
     this.notePanel.open();
     
