@@ -1,0 +1,83 @@
+<svg width="480" height="320" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-hover" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <!-- 卡片1 -->
+  <g transform="translate(240, 123)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-4; 0,0; 0,0" keyTimes="0; 0.2; 0.3333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="1; 1.02; 1; 1" keyTimes="0; 0.2; 0.3333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+        <rect x="-70" y="-25" width="140" height="50" rx="16" stroke="rgba(255,255,255,0.2)" stroke-width="1" fill="rgba(251,191,36,0)">
+          <animate attributeName="opacity" values="0; 0; 1; 1; 0.3; 0" keyTimes="0; 0.0667; 0.1333; 0.7333; 0.8667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="stroke" values="rgba(255,255,255,0.2); #fbbf24; rgba(255,255,255,0.2); rgba(255,255,255,0.2)" keyTimes="0; 0.2; 0.3333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="fill" values="rgba(251,191,36,0); rgba(251,191,36,0.15); rgba(251,191,36,0); rgba(251,191,36,0)" keyTimes="0; 0.2; 0.3333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="filter" values="url(#shadow); url(#shadow-hover); url(#shadow); url(#shadow)" keyTimes="0; 0.2; 0.3333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+        </rect>
+      </g>
+    </g>
+  </g>
+
+  <!-- 卡片2 -->
+  <g transform="translate(240, 185)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-4; 0,0; 0,0" keyTimes="0; 0.3333; 0.4667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="1; 1.02; 1; 1" keyTimes="0; 0.3333; 0.4667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+        <rect x="-70" y="-25" width="140" height="50" rx="16" stroke="rgba(255,255,255,0.2)" stroke-width="1" fill="rgba(251,191,36,0)">
+          <animate attributeName="opacity" values="0; 0; 1; 1; 0.3; 0" keyTimes="0; 0.0333; 0.1; 0.7333; 0.8667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="stroke" values="rgba(255,255,255,0.2); #fbbf24; rgba(255,255,255,0.2); rgba(255,255,255,0.2)" keyTimes="0; 0.3333; 0.4667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="fill" values="rgba(251,191,36,0); rgba(251,191,36,0.15); rgba(251,191,36,0); rgba(251,191,36,0)" keyTimes="0; 0.3333; 0.4667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="filter" values="url(#shadow); url(#shadow-hover); url(#shadow); url(#shadow)" keyTimes="0; 0.3333; 0.4667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+        </rect>
+      </g>
+    </g>
+  </g>
+
+  <!-- 卡片3 -->
+  <g transform="translate(240, 247)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-4; 0,-4; 0,-4" keyTimes="0; 0.4667; 0.7333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values="1; 1.02; 1.05; 1.05" keyTimes="0; 0.4667; 0.7333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+        <rect x="-70" y="-25" width="140" height="50" rx="16" stroke="rgba(255,255,255,0.2)" stroke-width="1" fill="rgba(251,191,36,0)">
+          <animate attributeName="opacity" values="0; 0; 1; 1; 0" keyTimes="0; 0.0333; 0.1; 0.8667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="stroke" values="rgba(255,255,255,0.2); #fbbf24; #22c55e; #22c55e" keyTimes="0; 0.4667; 0.6; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="fill" values="rgba(251,191,36,0); rgba(251,191,36,0.15); rgba(34,197,94,0.15); rgba(34,197,94,0.15)" keyTimes="0; 0.4667; 0.6; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+          <animate attributeName="filter" values="url(#shadow); url(#shadow-hover); url(#shadow-hover)" keyTimes="0; 0.4667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+        </rect>
+      </g>
+    </g>
+  </g>
+
+  <!-- 黄色光环 -->
+  <circle r="18" fill="rgba(251,191,36,0.4)">
+    <animate attributeName="opacity" values="0; 0; 0.4; 0.4; 0; 0" keyTimes="0; 0.199; 0.2; 0.5667; 0.6; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+    <animate attributeName="cx" values="350; 350; 240; 240; 240" keyTimes="0; 0.1333; 0.2333; 0.5667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+    <animate attributeName="cy" values="60; 60; 123; 123; 185; 185; 247; 247; 247" keyTimes="0; 0.1333; 0.2333; 0.3333; 0.4333; 0.4667; 0.5667; 0.6; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+  </circle>
+
+  <!-- 白色圆点 -->
+  <circle r="7" fill="rgba(255,255,255,0.95)">
+    <animate attributeName="opacity" values="0; 0.95; 0.95; 0; 0" keyTimes="0; 0.1333; 0.8667; 0.9333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+    <animate attributeName="cx" values="350; 350; 240; 240; 240" keyTimes="0; 0.1333; 0.2333; 0.5667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+    <animate attributeName="cy" values="60; 60; 123; 123; 185; 185; 247; 247; 247" keyTimes="0; 0.1333; 0.2333; 0.3333; 0.4333; 0.4667; 0.5667; 0.6; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+    <animate attributeName="r" values="7; 7; 5.6; 5.6; 5.6" keyTimes="0; 0.6; 0.6667; 0.9333; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+  </circle>
+
+  <!-- 绿色对勾 -->
+  <g transform="translate(240, 247)">
+    <g>
+      <animateTransform attributeName="transform" type="scale" values="0; 0; 1.05; 1.05; 1.05" keyTimes="0; 0.7333; 0.8; 0.8667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+      <path d="M -9 0 L -3 7 L 11 -11" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <animate attributeName="opacity" values="0; 0; 1; 1; 0" keyTimes="0; 0.7333; 0.8; 0.8667; 1" dur="3s" repeatCount="indefinite" calcMode="linear"/>
+      </path>
+    </g>
+  </g>
+</svg>

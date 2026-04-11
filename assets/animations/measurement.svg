@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320">
+  <defs>
+    <filter id="blurShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+  </defs>
+
+  <!-- 建筑轮廓（简化飞檐） -->
+  <polyline points="140,180 180,150 220,120 240,125 280,170 320,190 360,200" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4,4" opacity="1">
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </polyline>
+
+  <!-- 右侧虚线框空位 -->
+  <rect x="360" y="130" width="60" height="40" rx="4" ry="4" fill="rgba(255,255,255,0.05)" stroke="#9ca3af" stroke-width="2" stroke-dasharray="4,4" opacity="1">
+    <animate attributeName="stroke" values="#9ca3af;#9ca3af;#22c55e;#22c55e" keyTimes="0;0.65;0.7;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+    <animate attributeName="stroke-dasharray" values="4,4;4,4;0,0;0,0" keyTimes="0;0.65;0.7;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- 吸附点1（上） -->
+  <g transform="translate(220,120)">
+    <circle r="16" fill="rgba(196,30,58,0.2)">
+      <animate attributeName="r" values="16;19;16" dur="1.5s" repeatCount="indefinite"/>
+      <animate attributeName="fill-opacity" values="0.2;0.5;0.2" dur="1.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="10" fill="#c41e3a" stroke="#ffffff" stroke-width="2"/>
+    <circle r="5" fill="#ffffff"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 吸附点2（下） -->
+  <g transform="translate(280,170)">
+    <circle r="16" fill="rgba(196,30,58,0.2)">
+      <animate attributeName="r" values="16;19;16" dur="1.5s" begin="-0.75s" repeatCount="indefinite"/>
+      <animate attributeName="fill-opacity" values="0.2;0.5;0.2" dur="1.5s" begin="-0.75s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="10" fill="#c41e3a" stroke="#ffffff" stroke-width="2"/>
+    <circle r="5" fill="#ffffff"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 尺子连线 -->
+  <line x1="220" y1="120" x2="280" y2="170" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.45;0.5;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </line>
+
+  <!-- 端点A（左手） -->
+  <g opacity="1">
+    <circle r="12" fill="#ffffff" stroke="#3498db" stroke-width="2">
+      <animate attributeName="fill" values="#ffffff;#ffffff;#f39c12;#27ae60;#27ae60" keyTimes="0;0.25;0.25;0.375;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+      <animate attributeName="stroke" values="#3498db;#3498db;#e67e22;#2ecc71;#2ecc71" keyTimes="0;0.25;0.25;0.375;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+    </circle>
+    <animateTransform attributeName="transform" type="translate" values="-30,120; -30,120; 220,120; 220,115; 220,120; 220,120" keyTimes="0;0.125;0.25;0.365;0.45;1" dur="4s" fill="freeze" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1; 0 0 1 1; 0.25 0.1 0.25 1; 0.25 0.1 0.25 1; 0 0 1 1"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 端点B（右手） -->
+  <g opacity="1">
+    <circle r="12" fill="#ffffff" stroke="#3498db" stroke-width="2">
+      <animate attributeName="fill" values="#ffffff;#ffffff;#f39c12;#27ae60;#27ae60" keyTimes="0;0.25;0.25;0.375;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+      <animate attributeName="stroke" values="#3498db;#3498db;#e67e22;#2ecc71;#2ecc71" keyTimes="0;0.25;0.25;0.375;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+    </circle>
+    <animateTransform attributeName="transform" type="translate" values="510,170; 510,170; 280,170; 280,165; 280,170; 280,170" keyTimes="0;0.125;0.25;0.365;0.45;1" dur="4s" fill="freeze" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1; 0 0 1 1; 0.25 0.1 0.25 1; 0.25 0.1 0.25 1; 0 0 1 1"/>
+    <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 加载环A -->
+  <g transform="translate(220,120)" opacity="0">
+    <circle r="16" fill="none" stroke="rgba(52,152,219,0.3)" stroke-width="3"/>
+    <circle r="16" fill="none" stroke="#3498db" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 100.53" pathLength="100.53" transform="rotate(-90)">
+      <animate attributeName="stroke-dasharray" values="0 100.53; 100.53 100.53" keyTimes="0;1" dur="0.5s" begin="1s" fill="freeze" repeatCount="indefinite" calcMode="linear"/>
+    </circle>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.25;0.25;0.375;0.4;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 加载环B -->
+  <g transform="translate(280,170)" opacity="0">
+    <circle r="16" fill="none" stroke="rgba(52,152,219,0.3)" stroke-width="3"/>
+    <circle r="16" fill="none" stroke="#3498db" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 100.53" pathLength="100.53" transform="rotate(-90)">
+      <animate attributeName="stroke-dasharray" values="0 100.53; 100.53 100.53" keyTimes="0;1" dur="0.5s" begin="1s" fill="freeze" repeatCount="indefinite" calcMode="linear"/>
+    </circle>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.25;0.25;0.375;0.4;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 数值气泡 -->
+  <g opacity="0">
+    <!-- 阴影 -->
+    <rect x="-23" y="-13" width="46" height="26" rx="13" ry="13" fill="rgba(245,158,11,0.3)" filter="url(#blurShadow)" opacity="1">
+      <animate attributeName="fill" values="rgba(245,158,11,0.3);rgba(245,158,11,0.3);rgba(34,197,94,0.3);rgba(34,197,94,0.3)" keyTimes="0;0.65;0.7;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+    </rect>
+    <!-- 气泡本体 -->
+    <rect x="-25" y="-15" width="50" height="30" rx="15" ry="15" fill="#f59e0b" opacity="1">
+      <animate attributeName="fill" values="#f59e0b;#f59e0b;#22c55e;#22c55e" keyTimes="0;0.65;0.7;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- 平移动画 -->
+    <animateTransform attributeName="transform" type="translate" values="240,150; 240,150; 240,130; 240,130; 360,130; 390,150; 390,150"
+      keyTimes="0;0.45;0.5;0.55;0.65;0.75;1" dur="4s" fill="freeze" repeatCount="indefinite"
+      calcMode="spline" keySplines="0 0 1 1; 0.25 0.1 0.25 1; 0 0 1 1; 0.4 0 0.2 1; 0.4 0 0.2 1; 0 0 1 1"/>
+    <!-- 缩放动画 -->
+    <animateTransform attributeName="transform" type="scale" values="0;0;1;1;1;0.5;0.5"
+      keyTimes="0;0.45;0.5;0.65;0.75;0.85;1" dur="4s" fill="freeze" repeatCount="indefinite" additive="sum"
+      calcMode="spline" keySplines="0 0 1 1; 0.25 0.1 0.25 1; 0 0 1 1; 0 0 1 1; 0 0 1 1; 0 0 1 1"/>
+    <!-- 整体淡入淡出 -->
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.45;0.5;0.75;0.85;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 白色小手圆点 -->
+  <g opacity="0">
+    <circle r="8" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+    <animateTransform attributeName="transform" type="translate" values="240,110; 240,110; 360,110; 360,110"
+      keyTimes="0;0.55;0.65;1" dur="4s" fill="freeze" repeatCount="indefinite"
+      calcMode="spline" keySplines="0 0 1 1; 0.4 0 0.2 1; 0 0 1 1"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.55;0.6;0.75;0.85;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 绿色对勾 -->
+  <g transform="translate(390,150)" opacity="0">
+    <path d="M-8,0 L-2,6 L8,-7" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <animate attributeName="opacity" values="0;0;1;0.3;1;0.3;1;0" keyTimes="0;0.75;0.8;0.85;0.9;0.95;1;1" dur="4s" fill="freeze" repeatCount="indefinite"/>
+  </g>
+</svg>
