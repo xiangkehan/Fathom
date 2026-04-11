@@ -15,7 +15,7 @@ import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
 import { PaperTabs } from './components/tabs/PaperTabs.js';
-import type { TabData } from './types.js';
+import type { TabData, PaperProgress, PaperSession, PaperProgressDetails } from './types.js';
 import { PaperSelector } from './components/paper/PaperSelector.js';
 import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 import { ValueBubble, BubbleState } from './ValueBubble.js';
@@ -49,8 +49,10 @@ export class ResearchNoteManager {
   // 目标建筑图像元素（测量题用）
   private targetImageElement: HTMLImageElement | null = null;
 
-  // 进度存储key前缀
-  private static readonly PROGRESS_KEY_PREFIX = 'fathom_paper_progress_';
+  // 进度存储key前缀（v2格式支持详细进度）
+  private static readonly PROGRESS_KEY_PREFIX = 'fathom_paper_v2_progress_';
+  // 会话状态存储key
+  private static readonly SESSION_KEY = 'fathom_paper_v2_session';
 
   /**
    * 构造函数
@@ -115,6 +117,50 @@ export class ResearchNoteManager {
         eventBus: this.eventBus
       });
     }
+
+    // 恢复上次会话状态（自动回到上次查看的文献）
+    this.restoreSession();
+  }
+
+  /**
+   * 恢复上次会话：自动加载上次查看的文献
+   */
+  private restoreSession(): void {
+    const session = this.loadSession();
+    if (session?.lastPaperId && this.papers.has(session.lastPaperId)) {
+      // 直接加载文献，跳过首页选择器
+      this.loadPaper(session.lastPaperId);
+    }
+  }
+
+  /**
+   * 保存会话状态
+   */
+  private saveSession(): void {
+    try {
+      const session: PaperSession = {
+        lastPaperId: this.currentPaperId,
+        lastAccessed: Date.now()
+      };
+      localStorage.setItem(ResearchNoteManager.SESSION_KEY, JSON.stringify(session));
+    } catch (e) {
+      console.error('[ResearchNoteManager] 保存会话失败:', e);
+    }
+  }
+
+  /**
+   * 读取会话状态
+   */
+  private loadSession(): PaperSession | null {
+    try {
+      const data = localStorage.getItem(ResearchNoteManager.SESSION_KEY);
+      if (data) {
+        return JSON.parse(data) as PaperSession;
+      }
+    } catch (e) {
+      console.error('[ResearchNoteManager] 读取会话失败:', e);
+    }
+    return null;
   }
 
   /**
@@ -135,6 +181,15 @@ export class ResearchNoteManager {
    */
   private showPaperSelector(): void {
     if (!this.paperSelector) return;
+
+    // 保存当前文献进度
+    if (this.currentPaperId && this.researchPanel) {
+      this.savePaperProgress(
+        this.currentPaperId,
+        this.researchPanel.getProgress(),
+        this.researchPanel.getProgressDetails()
+      );
+    }
 
     // 销毁当前研究面板
     if (this.researchPanel) {
@@ -176,7 +231,11 @@ export class ResearchNoteManager {
     if (this.researchPanel) {
       // 保存进度
       if (this.currentPaperId) {
-        this.savePaperProgress(this.currentPaperId, this.researchPanel.getProgress());
+        this.savePaperProgress(
+          this.currentPaperId,
+          this.researchPanel.getProgress(),
+          this.researchPanel.getProgressDetails()
+        );
       }
       this.researchPanel.destroy();
     }
@@ -222,14 +281,31 @@ export class ResearchNoteManager {
   }
 
   /**
-   * 保存文献进度（到localStorage）
+   * 获取文献完整进度数据（包含详细做题状态）
    */
-  savePaperProgress(paperId: string, percentage: number): void {
+  getPaperFullProgress(paperId: string): PaperProgress | null {
     try {
       const key = ResearchNoteManager.PROGRESS_KEY_PREFIX + paperId;
-      const data = {
+      const data = localStorage.getItem(key);
+      if (data) {
+        return JSON.parse(data) as PaperProgress;
+      }
+    } catch (e) {
+      console.error('[ResearchNoteManager] 读取完整进度失败:', e);
+    }
+    return null;
+  }
+
+  /**
+   * 保存文献进度（到localStorage）
+   */
+  savePaperProgress(paperId: string, percentage: number, details?: PaperProgressDetails): void {
+    try {
+      const key = ResearchNoteManager.PROGRESS_KEY_PREFIX + paperId;
+      const data: PaperProgress = {
         paperId,
         percentage,
+        details: details ?? { blankStates: {}, blankAnswers: {}, scrollTop: 0 },
         timestamp: Date.now()
       };
       localStorage.setItem(key, JSON.stringify(data));
@@ -250,8 +326,11 @@ export class ResearchNoteManager {
       const key = ResearchNoteManager.PROGRESS_KEY_PREFIX + paperId;
       const data = localStorage.getItem(key);
       if (data && this.researchPanel) {
-        const progress = JSON.parse(data);
-        // 这里可以根据需要恢复更详细的进度状态
+        const progress = JSON.parse(data) as PaperProgress;
+        // 恢复详细进度状态（填空答案、滚动位置等）
+        if (progress.details) {
+          this.researchPanel.restoreProgress(progress.details);
+        }
         console.log(`[ResearchNoteManager] 恢复文献进度: ${progress.percentage}%`);
       }
     } catch (e) {
@@ -338,7 +417,7 @@ export class ResearchNoteManager {
     // 监听文献完成事件
     this.eventBus.on('research:all:completed', (data: any) => {
       if (this.currentPaperId) {
-        this.savePaperProgress(this.currentPaperId, 100);
+        this.savePaperProgress(this.currentPaperId, 100, this.researchPanel?.getProgressDetails());
       }
     });
 
@@ -350,6 +429,18 @@ export class ResearchNoteManager {
     // 监听素描完成事件
     this.eventBus.on('tool:sketch:completed', (data: any) => {
       this.onSketchCompleted(data.blankId);
+    });
+
+    // 监听笔记关闭事件，保存当前进度和会话
+    this.eventBus.on('notes:close', () => {
+      if (this.currentPaperId && this.researchPanel) {
+        this.savePaperProgress(
+          this.currentPaperId,
+          this.researchPanel.getProgress(),
+          this.researchPanel.getProgressDetails()
+        );
+      }
+      this.saveSession();
     });
   }
 
@@ -565,7 +656,11 @@ export class ResearchNoteManager {
     // 保存进度
     if (this.currentPaperId && this.researchPanel) {
       const progress = this.researchPanel.getProgress();
-      this.savePaperProgress(this.currentPaperId, progress);
+      this.savePaperProgress(
+        this.currentPaperId,
+        progress,
+        this.researchPanel.getProgressDetails()
+      );
     }
 
     // 发送答案提交事件
@@ -661,7 +756,11 @@ export class ResearchNoteManager {
       // 3. 保存进度
       if (this.currentPaperId && this.researchPanel) {
         const progress = this.researchPanel.getProgress();
-        this.savePaperProgress(this.currentPaperId, progress);
+        this.savePaperProgress(
+          this.currentPaperId,
+          progress,
+          this.researchPanel.getProgressDetails()
+        );
       }
 
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
@@ -683,7 +782,11 @@ export class ResearchNoteManager {
       // 3. 保存进度
       if (this.currentPaperId && this.researchPanel) {
         const progress = this.researchPanel.getProgress();
-        this.savePaperProgress(this.currentPaperId, progress);
+        this.savePaperProgress(
+          this.currentPaperId,
+          progress,
+          this.researchPanel.getProgressDetails()
+        );
       }
 
       console.log(`[ResearchNoteManager] 素描题已完成，笔记已弹出: ${blankId}`);
@@ -696,8 +799,15 @@ export class ResearchNoteManager {
   destroy(): void {
     // 保存当前文献进度
     if (this.currentPaperId && this.researchPanel) {
-      this.savePaperProgress(this.currentPaperId, this.researchPanel.getProgress());
+      this.savePaperProgress(
+        this.currentPaperId,
+        this.researchPanel.getProgress(),
+        this.researchPanel.getProgressDetails()
+      );
     }
+
+    // 保存会话状态
+    this.saveSession();
 
     // 销毁组件
     this.valueBubble?.destroy();

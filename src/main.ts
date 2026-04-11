@@ -284,16 +284,17 @@ class App {
   private resetAllProgress(): void {
     console.log('[App] 开始重置所有进度...');
     
-    // 清除localStorage中所有进度数据
+    // 清除localStorage中所有进度数据（v2新key）
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith('fathom_paper_progress_')) {
+      if (key && key.startsWith('fathom_paper_v2_progress_')) {
         keysToRemove.push(key);
       }
     }
     keysToRemove.forEach(key => localStorage.removeItem(key));
-    console.log('[App] 已清除', keysToRemove.length, '个进度数据');
+    localStorage.removeItem('fathom_paper_v2_session');
+    console.log('[App] 已清除', keysToRemove.length, '个进度数据及会话状态');
     
     // 重新初始化研究笔记系统
     this.initPaperSystem().then(() => {

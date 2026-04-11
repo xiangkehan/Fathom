@@ -232,6 +232,8 @@ type Events = {
   'research:blank:selected': BlankSelectData;
   'research:answer:submitted': ResearchAnswerData;
   'research:all:completed': ResearchCompleteData;
+  // 笔记系统生命周期事件
+  'notes:close': void;
 };
 
 // 创建并导出事件总线实例

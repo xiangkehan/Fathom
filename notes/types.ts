@@ -6,6 +6,7 @@
  */
 
 import { Z_LAYER_PANEL_CLOSE_ZONE, Z_LAYER_PANEL_NOTE, Z_LAYER_TOOL_PULL_HANDLE } from '../src/config/index.js';
+import { BlankState } from '../paper/types.js';
 
 /**
  * 笔记系统状态
@@ -118,13 +119,37 @@ export interface TabData {
 }
 
 /**
+ * 文献详细进度数据
+ */
+export interface PaperProgressDetails {
+  /** 各填空状态 */
+  blankStates: Record<string, BlankState>;
+  /** 各填空答案 */
+  blankAnswers: Record<string, number | boolean>;
+  /** 内容区滚动位置 */
+  scrollTop: number;
+}
+
+/**
  * 文献进度数据
  */
 export interface PaperProgress {
-  /** 已完成的填空ID列表 */
-  completedBlanks: string[];
-  /** 总填空数 */
-  totalBlanks: number;
+  /** 文献ID */
+  paperId: string;
+  /** 完成百分比 */
+  percentage: number;
+  /** 详细进度 */
+  details: PaperProgressDetails;
+  /** 保存时间戳 */
+  timestamp: number;
+}
+
+/**
+ * 会话状态数据
+ */
+export interface PaperSession {
+  /** 最后查看的文献ID */
+  lastPaperId: string | null;
   /** 最后访问时间 */
   lastAccessed: number;
 }

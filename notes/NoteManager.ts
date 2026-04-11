@@ -231,7 +231,10 @@ export class NoteManager {
     if (this.state === NoteState.CLOSED || this.state === NoteState.CLOSING || this.isAnimating) {
       return;
     }
-    
+
+    // 触发笔记关闭事件，通知外部保存进度
+    this.eventBus.emit('notes:close');
+
     this.isAnimating = true;
     this.state = NoteState.CLOSING;
     

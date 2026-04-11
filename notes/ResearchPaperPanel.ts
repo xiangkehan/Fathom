@@ -10,6 +10,7 @@ import { SegmentType, BlankState, ToolType } from '../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
 import { Z_LAYER_CONTENT_PAPER_OVERLAY } from '../src/config/index.js';
+import type { PaperProgressDetails } from './types.js';
 
 /**
  * 填空选中回调
@@ -872,6 +873,46 @@ export class ResearchPaperPanel {
     const total = this.getTotalBlankCount();
     if (total === 0) return 100;
     return Math.round((this.getCompletedCount() / total) * 100);
+  }
+
+  /**
+   * 获取详细进度数据（用于保存和恢复）
+   */
+  getProgressDetails(): PaperProgressDetails {
+    const blankStates: Record<string, BlankState> = {};
+    this.blankStates.forEach((state, id) => {
+      blankStates[id] = state;
+    });
+
+    const blankAnswers: Record<string, number | boolean> = {};
+    this.blankAnswers.forEach((answer, id) => {
+      blankAnswers[id] = answer;
+    });
+
+    return {
+      blankStates,
+      blankAnswers,
+      scrollTop: this.contentElement?.scrollTop ?? 0
+    };
+  }
+
+  /**
+   * 恢复详细进度数据
+   */
+  restoreProgress(details: PaperProgressDetails): void {
+    // 恢复各填空状态与答案
+    Object.entries(details.blankAnswers).forEach(([blankId, answer]) => {
+      // 跳过已经完成的（避免重复渲染）
+      if (this.blankStates.get(blankId) === BlankState.COMPLETED) return;
+      this.updateBlankAnswer(blankId, answer);
+    });
+
+    // 恢复滚动位置
+    if (this.contentElement && details.scrollTop > 0) {
+      this.contentElement.scrollTop = details.scrollTop;
+    }
+
+    console.log('[ResearchPaperPanel] 进度已恢复:', details);
   }
 
   // 双指滚动状态
