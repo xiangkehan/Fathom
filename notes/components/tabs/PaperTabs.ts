@@ -60,7 +60,14 @@ export class PaperTabs {
         progress: 0,
         isHome: true
       },
-      onClick: (tabId) => this.selectTab(tabId)
+      onClick: (tabId) => this.selectTab(tabId),
+      onHover: (tabId, isHovering) => {
+        if (isHovering) {
+          this.eventBus?.emit('paper:tab:hover', { tabId });
+        } else {
+          this.eventBus?.emit('paper:tab:hover:end', { tabId });
+        }
+      }
     });
 
     this.tabs.set(this.homeTabId, homeTab);
@@ -81,7 +88,14 @@ export class PaperTabs {
 
     const tab = new TabButton({
       data,
-      onClick: (tabId) => this.selectTab(tabId)
+      onClick: (tabId) => this.selectTab(tabId),
+      onHover: (tabId, isHovering) => {
+        if (isHovering) {
+          this.eventBus?.emit('paper:tab:hover', { tabId });
+        } else {
+          this.eventBus?.emit('paper:tab:hover:end', { tabId });
+        }
+      }
     });
 
     this.tabs.set(data.id, tab);

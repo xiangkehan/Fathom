@@ -264,6 +264,12 @@ export class PaperSelector {
     card.appendChild(cover);
     card.appendChild(title);
     card.addEventListener('click', () => this.onSelect?.(paper.id));
+    card.addEventListener('mouseenter', () => {
+      this.eventBus?.emit('paper:card:hover', { paperId: paper.id });
+    });
+    card.addEventListener('mouseleave', () => {
+      this.eventBus?.emit('paper:card:hover:end', { paperId: paper.id });
+    });
 
     return card;
   }

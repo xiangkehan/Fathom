@@ -39,6 +39,9 @@ export class GestureHint {
   private currentFeature: FeatureType | null = null;
   private featureStates: Map<FeatureType, FeatureHintState> = new Map();
 
+  // 记录笔记是否已打开，用于防止 hand:start 重复触发呼出提示
+  private notesOpen: boolean = false;
+
   // 计时器
   private maxTimeoutId: number | null = null;
   private minTimeoutId: number | null = null;
@@ -213,16 +216,20 @@ export class GestureHint {
    * 绑定事件监听
    */
   private bindEvents(): void {
-    // 呼出研究笔记
-    this.eventBus.on('gesture:indexup:start', () => {
-      this.trigger(FeatureType.OPEN_NOTES);
+    // 呼出研究笔记：开始追踪后提示，用户做手势时下沉，笔记打开后消失
+    this.eventBus.on('hand:start', () => {
+      if (!this.notesOpen) {
+        this.trigger(FeatureType.OPEN_NOTES);
+      }
     });
-    this.eventBus.on('gesture:indexup:end', () => {
-      this.dismiss(FeatureType.OPEN_NOTES);
+    this.eventBus.on('gesture:indexup:start', () => {
+      this.action(FeatureType.OPEN_NOTES);
     });
 
     // 关闭研究笔记
     this.eventBus.on('notes:open', () => {
+      this.notesOpen = true;
+      this.dismiss(FeatureType.OPEN_NOTES);
       this.trigger(FeatureType.CLOSE_NOTES);
       this.trigger(FeatureType.SELECT_NOTES);
     });
@@ -230,6 +237,7 @@ export class GestureHint {
       this.action(FeatureType.CLOSE_NOTES);
     });
     this.eventBus.on('notes:close', () => {
+      this.notesOpen = false;
       this.dismiss(FeatureType.CLOSE_NOTES);
       this.dismiss(FeatureType.SELECT_NOTES);
     });
@@ -239,6 +247,10 @@ export class GestureHint {
     this.eventBus.on('paper:card:hover', () => this.action(FeatureType.SELECT_NOTES));
     this.eventBus.on('research:blank:hover', () => this.action(FeatureType.SELECT_NOTES));
     this.eventBus.on('research:blank:selected', () => {
+      this.dismiss(FeatureType.SELECT_NOTES);
+    });
+    // 点击标签/文献卡片进入文献后也应消失
+    this.eventBus.on('paper:loaded', () => {
       this.dismiss(FeatureType.SELECT_NOTES);
     });
 
