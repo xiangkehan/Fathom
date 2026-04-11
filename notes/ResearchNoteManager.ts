@@ -742,6 +742,48 @@ export class ResearchNoteManager {
   }
 
   /**
+   * 重置所有文献进度
+   * 清除 localStorage 中的进度数据，并将所有文献进度归零
+   */
+  resetAllProgress(): void {
+    console.log('[ResearchNoteManager] 开始重置所有进度...');
+
+    // 清除 localStorage 中所有 v2 进度数据
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(ResearchNoteManager.PROGRESS_KEY_PREFIX)) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    localStorage.removeItem(ResearchNoteManager.SESSION_KEY);
+
+    // 将所有文献进度归零并更新 UI
+    this.papers.forEach((_, paperId) => {
+      this.savePaperProgress(paperId, 0);
+    });
+
+    // 如果当前正在查看某篇文献，销毁面板并回到首页选择器
+    if (this.currentPaperId) {
+      this.researchPanel?.destroy();
+      this.researchPanel = null;
+      this.currentPaperId = null;
+      this.selectedBlankId = null;
+    }
+
+    // 切换到首页选择器
+    if (this.paperSelector) {
+      this.notePanel.switchContent(this.paperSelector.getElement());
+    }
+
+    // 选中首页标签
+    this.paperTabs?.selectTab('home');
+
+    console.log('[ResearchNoteManager] 所有进度已重置');
+  }
+
+  /**
    * 拍照完成回调
    * 等待500ms动画完成后显示研究笔记并更新题目状态
    */
