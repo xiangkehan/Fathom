@@ -1,4 +1,4 @@
-import { eventBus } from './EventBus.js';
+import { eventBus, type PaperOpenData } from './EventBus.js';
 import { NfcBridgeUI } from './NfcBridgeUI.js';
 
 /**
@@ -11,7 +11,7 @@ export class NfcBridge {
   private ws: WebSocket | null = null;
   private reconnectTimer: number | null = null;
   private ui = new NfcBridgeUI();
-  private paperCache: Map<string, unknown> | null = null;
+  private paperCache: Map<string, PaperOpenData['paper']> | null = null;
 
   /**
    * 建立 WebSocket 连接
@@ -96,14 +96,14 @@ export class NfcBridge {
   /**
    * 从 papers.json 缓存中查找文献
    */
-  private async findPaperById(paperId: string): Promise<Record<string, unknown> | null> {
+  private async findPaperById(paperId: string): Promise<PaperOpenData['paper'] | null> {
     if (!this.paperCache) {
       try {
         const response = await fetch('./data/papers.json');
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        const data = (await response.json()) as { researchPapers?: Record<string, unknown>[] };
+        const data = (await response.json()) as { researchPapers?: PaperOpenData['paper'][] };
         const list = data.researchPapers ?? [];
         this.paperCache = new Map(list.map((p) => [String(p.id), p]));
       } catch (err) {
@@ -112,7 +112,7 @@ export class NfcBridge {
       }
     }
 
-    return (this.paperCache.get(paperId) as Record<string, unknown>) ?? null;
+    return this.paperCache.get(paperId) ?? null;
   }
 
   /**
