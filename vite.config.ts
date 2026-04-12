@@ -1,5 +1,128 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type ViteDevServer, type PreviewServer } from 'vite';
 import path from 'path';
+import { WebSocketServer, type WebSocket } from 'ws';
+import dgram from 'dgram';
+import os from 'os';
+
+// NFC Bridge 路径常量
+const NFC_WS_PATH = '/nfc-bridge';
+const NFC_UDP_PORT = 5176;
+
+// 客户端消息类型
+interface NfcClientMessage {
+  event: string;
+  payload?: unknown;
+}
+
+// UDP socket 缓存，防止重复创建
+let udpSocket: dgram.Socket | null = null;
+
+/**
+ * 获取本机局域网 IPv4 地址
+ * 优先返回非内部、非回环的首个 IPv4 地址
+ */
+function getLanIp(): string {
+  const interfaces = os.networkInterfaces();
+  for (const name of Object.keys(interfaces)) {
+    const ifaceList = interfaces[name];
+    if (!ifaceList) continue;
+    for (const iface of ifaceList) {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        return iface.address;
+      }
+    }
+  }
+  return '127.0.0.1';
+}
+
+/**
+ * 启动 UDP 广播监听服务
+ * 手机通过发送 UDP 广播到此端口，触发服务器向浏览器推送本机 IP
+ */
+function startUdpDiscovery(wsClients: Set<WebSocket>): void {
+  if (udpSocket) {
+    console.log('[NFC UDP] 发现服务已在运行');
+    return;
+  }
+
+  udpSocket = dgram.createSocket('udp4');
+
+  udpSocket.on('listening', () => {
+    const address = udpSocket!.address();
+    console.log(`[NFC UDP] 发现服务监听 ${address.address}:${address.port}`);
+    // 允许接收广播
+    udpSocket!.setBroadcast(true);
+  });
+
+  udpSocket.on('message', (msg, rinfo) => {
+    const message = msg.toString();
+    console.log(`[NFC UDP] 收到来自 ${rinfo.address}:${rinfo.port} 的消息: ${message}`);
+
+    if (message.includes('fathom-find')) {
+      const lanIp = getLanIp();
+      const response = JSON.stringify({
+        type: 'server:ip',
+        ip: lanIp,
+        port: 5175,
+      });
+
+      // 向所有 WebSocket 浏览器客户端广播 IP 信息
+      wsClients.forEach((client) => {
+        if (client.readyState === 1) {
+          client.send(response);
+        }
+      });
+    }
+  });
+
+  udpSocket.on('error', (err) => {
+    console.error('[NFC UDP] 错误:', err.message);
+  });
+
+  udpSocket.bind(NFC_UDP_PORT);
+}
+
+/**
+ * 在 Vite server 上挂载 WebSocket + UDP 发现服务
+ */
+function setupNfcServer(server: ViteDevServer | PreviewServer): void {
+  const httpServer = server.httpServer;
+  if (!httpServer) {
+    console.warn('[NFC Server] httpServer 不可用，跳过 NFC 服务挂载');
+    return;
+  }
+
+  const wsClients = new Set<WebSocket>();
+
+  // 创建 WebSocket server，挂载到指定 path
+  const wss = new WebSocketServer({ noServer: true });
+
+  wss.on('connection', (ws) => {
+    console.log('[NFC WS] 浏览器客户端已连接');
+    wsClients.add(ws);
+
+    ws.on('close', () => {
+      console.log('[NFC WS] 浏览器客户端已断开');
+      wsClients.delete(ws);
+    });
+
+    ws.on('error', (err) => {
+      console.error('[NFC WS] 客户端错误:', err);
+    });
+  });
+
+  // 监听 HTTP upgrade 事件，只处理 /nfc-bridge 路径
+  httpServer.on('upgrade', (request, socket, head) => {
+    if (request.url === NFC_WS_PATH) {
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    }
+  });
+
+  // 启动 UDP 发现服务
+  startUdpDiscovery(wsClients);
+}
 
 export default defineConfig({
   server: {
@@ -17,5 +140,16 @@ export default defineConfig({
     alias: {
       '@mediapipe': path.resolve(__dirname, 'node_modules/@mediapipe')
     }
-  }
+  },
+  plugins: [
+    {
+      name: 'nfc-bridge-server',
+      configureServer(server) {
+        setupNfcServer(server);
+      },
+      configurePreviewServer(server) {
+        setupNfcServer(server);
+      }
+    }
+  ]
 });

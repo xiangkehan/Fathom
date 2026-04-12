@@ -1,0 +1,137 @@
+/**
+ * NFC 桥接提示 UI
+ * 
+ * 职责：在手机发送 UDP 广播后，弹出本机 IP 提示，方便用户输入
+ */
+
+export class NfcBridgeUI {
+  private container: HTMLDivElement | null = null;
+  private isVisible = false;
+
+  /**
+   * 显示 IP 提示弹窗
+   */
+  showIp(ip: string, port: number): void {
+    if (this.isVisible) {
+      this.updateIpText(ip, port);
+      return;
+    }
+
+    this.container = document.createElement('div');
+    this.container.className = 'nfc-bridge-toast';
+    this.container.style.cssText = `
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      width: 280px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 20px;
+      border-radius: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      z-index: 9999;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: nfcSlideIn 0.3s ease;
+    `;
+
+    this.container.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+        <div style="width: 10px; height: 10px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);"></div>
+        <strong style="font-size: 15px;">检测到配对请求</strong>
+      </div>
+      <p style="margin: 0 0 12px 0; color: #cbd5e1;">
+        请在手机上输入以下 IP 地址：
+      </p>
+      <div class="nfc-ip-box" style="
+        background: rgba(30, 41, 59, 0.8);
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 16px;
+        letter-spacing: 0.5px;
+        color: #38bdf8;
+        margin-bottom: 12px;
+        user-select: all;
+      ">${ip}:${port}</div>
+      <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+        提示：手机和电脑需在同一 WiFi / 热点下
+      </p>
+      <button class="nfc-close-btn" style="
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        border-radius: 4px;
+        transition: color 0.2s;
+      ">×</button>
+    `;
+
+    // 注入动画样式（仅首次）
+    this.injectKeyframes();
+
+    // 绑定关闭事件
+    const closeBtn = this.container.querySelector('.nfc-close-btn') as HTMLButtonElement;
+    closeBtn.addEventListener('click', () => this.hide());
+    closeBtn.addEventListener('mouseenter', () => { closeBtn.style.color = '#f8fafc'; });
+    closeBtn.addEventListener('mouseleave', () => { closeBtn.style.color = '#94a3b8'; });
+
+    document.body.appendChild(this.container);
+    this.isVisible = true;
+  }
+
+  /**
+   * 隐藏弹窗
+   */
+  hide(): void {
+    if (!this.container || !this.isVisible) return;
+    this.container.style.animation = 'nfcSlideOut 0.25s ease forwards';
+    setTimeout(() => {
+      this.container?.remove();
+      this.container = null;
+      this.isVisible = false;
+    }, 250);
+  }
+
+  /**
+   * 更新 IP 文本
+   */
+  private updateIpText(ip: string, port: number): void {
+    const box = this.container?.querySelector('.nfc-ip-box');
+    if (box) {
+      box.textContent = `${ip}:${port}`;
+    }
+  }
+
+  /**
+   * 注入 CSS 动画
+   */
+  private injectKeyframes(): void {
+    const id = 'nfc-bridge-animations';
+    if (document.getElementById(id)) return;
+
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent = `
+      @keyframes nfcSlideIn {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      @keyframes nfcSlideOut {
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(20px); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}

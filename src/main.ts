@@ -1,4 +1,5 @@
 import { eventBus } from './core/EventBus.js';
+import { NfcBridge } from './core/NfcBridge.js';
 import { HandTracker } from '../hand/index.js';
 import { VirtualHand2D } from './components/VirtualHand2D.js';
 import { VideoPreview } from './components/VideoPreview.js';
@@ -92,6 +93,7 @@ class App {
   private sketchTool: SketchTool | null = null;
   private cameraPhotoTool: CameraPhotoTool | null = null;
   private researchPaper: ResearchPaper | null = null;
+  private nfcBridge: NfcBridge | null = null;
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
@@ -151,6 +153,10 @@ class App {
     // 绑定"重新开始"按钮事件
     const resetBtn = document.getElementById('reset-btn');
     resetBtn?.addEventListener('click', () => this.resetAllProgress());
+
+    // 初始化 NFC 桥接（接收手机 NFC 数据）
+    this.nfcBridge = new NfcBridge();
+    this.nfcBridge.connect();
 
     console.log('[App] 应用初始化完成');
   }
