@@ -3,6 +3,8 @@ import path from 'path';
 import { WebSocketServer, type WebSocket } from 'ws';
 import dgram from 'dgram';
 import os from 'os';
+import fs from 'fs/promises';
+import pathNode from 'path';
 
 // NFC Bridge 路径常量
 const NFC_WS_PATH = '/nfc-bridge';
@@ -98,11 +100,34 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
   const wss = new WebSocketServer({ noServer: true });
 
   wss.on('connection', (ws) => {
-    console.log('[NFC WS] 浏览器客户端已连接');
+    console.log('[NFC WS] 客户端已连接');
     wsClients.add(ws);
 
+    ws.on('message', async (data) => {
+      let message: NfcClientMessage;
+      try {
+        message = JSON.parse(data.toString()) as NfcClientMessage;
+      } catch {
+        console.warn('[NFC WS] 收到非 JSON 消息:', data.toString());
+        return;
+      }
+
+      if (message.event === 'nfc:list-papers') {
+        try {
+          const papersPath = pathNode.resolve(__dirname, 'data', 'papers.json');
+          const raw = await fs.readFile(papersPath, 'utf-8');
+          const json = JSON.parse(raw) as { researchPapers?: Array<{ id: string; title: string }> };
+          const papers = (json.researchPapers ?? []).map((p) => ({ id: p.id, title: p.title }));
+          ws.send(JSON.stringify({ event: 'nfc:paper-list', payload: { papers } }));
+        } catch (err) {
+          console.error('[NFC WS] 读取 papers.json 失败:', err);
+          ws.send(JSON.stringify({ event: 'nfc:paper-list', payload: { papers: [], error: '读取失败' } }));
+        }
+      }
+    });
+
     ws.on('close', () => {
-      console.log('[NFC WS] 浏览器客户端已断开');
+      console.log('[NFC WS] 客户端已断开');
       wsClients.delete(ws);
     });
 
