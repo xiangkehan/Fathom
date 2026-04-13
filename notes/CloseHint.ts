@@ -66,11 +66,11 @@ export class CloseHint {
       align-items: center;
       gap: 16px;
       padding: 24px 16px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(29, 78, 216, 0.9) 100%);
+      background: linear-gradient(135deg, rgba(74, 92, 102, 0.9) 0%, rgba(61, 79, 89, 0.9) 100%);
       border-radius: 16px;
       box-shadow: 
-        0 8px 32px rgba(37, 99, 235, 0.3),
-        0 2px 8px rgba(0, 0, 0, 0.1);
+        0 8px 32px rgba(74, 92, 102, 0.2),
+        0 2px 8px rgba(0, 0, 0, 0.08);
       backdrop-filter: blur(12px);
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       opacity: 0;
@@ -250,7 +250,7 @@ export class CloseHint {
     if (!this.hintElement) return;
     
     // 临时改变样式表示已检测到第一次捏合
-    this.hintElement.style.background = 'linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.9) 100%)';
+    this.hintElement.style.background = 'linear-gradient(135deg, rgba(74, 124, 89, 0.9) 0%, rgba(58, 102, 72, 0.9) 100%)';
     
     // 更新文字
     if (this.textElement) {
@@ -282,7 +282,7 @@ export class CloseHint {
     setTimeout(() => {
       if (this.hintElement) {
         this.hintElement.style.animation = '';
-        this.hintElement.style.background = 'linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(29, 78, 216, 0.9) 100%)';
+        this.hintElement.style.background = 'linear-gradient(135deg, rgba(74, 92, 102, 0.9) 0%, rgba(61, 79, 89, 0.9) 100%)';
       }
       if (this.textElement) {
         this.textElement.innerHTML = `

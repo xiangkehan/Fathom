@@ -71,17 +71,16 @@ export class CloseZone {
     this.hintElement.style.cssText = `
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      color: rgba(255,255,255,0.9);
+      color: #2c3e50;
       font-size: 14px;
       font-weight: 500;
       letter-spacing: 4px;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
       padding: 20px 10px;
-      background: rgba(0,0,0,0.2);
+      background: rgba(255,255,255,0.5);
       border-radius: 8px;
       backdrop-filter: blur(4px);
       transition: transform 0.2s ease, background 0.2s ease;
@@ -174,7 +173,7 @@ export class CloseZone {
         transparent 100%
       )`;
       this.zoneElement.style.width = `${this.config.width + 20}px`;
-      this.hintElement.style.background = 'rgba(239,68,68,0.4)';
+      this.hintElement.style.background = 'rgba(239,68,68,0.25)';
       this.hintElement.style.transform = 'scale(1.1)';
     } else {
       this.zoneElement.style.background = `linear-gradient(90deg, 
