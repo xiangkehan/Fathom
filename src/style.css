@@ -29,7 +29,7 @@ html, body {
   height: 100%;
   z-index: var(--z-base-scene, 0);
   overflow: hidden;
-  background-image: url('../../assets/bg-mountain.png');
+  background-image: url('/assets/bg-mountain.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
