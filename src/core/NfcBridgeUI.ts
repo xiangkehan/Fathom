@@ -24,40 +24,40 @@ export class NfcBridgeUI {
       top: 24px;
       right: 24px;
       width: 280px;
-      background: rgba(15, 23, 42, 0.95);
-      color: #f8fafc;
+      background: rgba(245, 242, 235, 0.96);
+      color: #2c3e50;
       padding: 20px;
       border-radius: 12px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
       line-height: 1.5;
       z-index: 9999;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(61, 90, 102, 0.12);
       animation: nfcSlideIn 0.3s ease;
     `;
 
     this.container.innerHTML = `
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-        <div style="width: 10px; height: 10px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);"></div>
-        <strong style="font-size: 15px;">检测到配对请求</strong>
+        <div style="width: 10px; height: 10px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15);"></div>
+        <strong style="font-size: 15px; color: #2c3e50;">检测到配对请求</strong>
       </div>
-      <p style="margin: 0 0 12px 0; color: #cbd5e1;">
+      <p style="margin: 0 0 12px 0; color: #5a737d;">
         请在手机上输入以下 IP 地址：
       </p>
       <div class="nfc-ip-box" style="
-        background: rgba(30, 41, 59, 0.8);
+        background: rgba(0, 0, 0, 0.06);
         padding: 12px 16px;
         border-radius: 8px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 16px;
         letter-spacing: 0.5px;
-        color: #38bdf8;
+        color: #4a5c66;
         margin-bottom: 12px;
         user-select: all;
       ">${ip}:${port}</div>
-      <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+      <p style="margin: 0; font-size: 12px; color: #5a737d;">
         提示：手机和电脑需在同一 WiFi / 热点下
       </p>
       <button class="nfc-close-btn" style="
@@ -68,7 +68,7 @@ export class NfcBridgeUI {
         height: 24px;
         border: none;
         background: transparent;
-        color: #94a3b8;
+        color: #6b7d87;
         cursor: pointer;
         font-size: 16px;
         line-height: 1;
@@ -83,8 +83,8 @@ export class NfcBridgeUI {
     // 绑定关闭事件
     const closeBtn = this.container.querySelector('.nfc-close-btn') as HTMLButtonElement;
     closeBtn.addEventListener('click', () => this.hide());
-    closeBtn.addEventListener('mouseenter', () => { closeBtn.style.color = '#f8fafc'; });
-    closeBtn.addEventListener('mouseleave', () => { closeBtn.style.color = '#94a3b8'; });
+    closeBtn.addEventListener('mouseenter', () => { closeBtn.style.color = '#2c3e50'; });
+    closeBtn.addEventListener('mouseleave', () => { closeBtn.style.color = '#6b7d87'; });
 
     document.body.appendChild(this.container);
     this.isVisible = true;

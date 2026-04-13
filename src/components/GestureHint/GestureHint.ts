@@ -118,11 +118,11 @@ export class GestureHint {
     this.centerCard.className = 'gesture-hint-center-card';
     this.centerCard.style.cssText = `
       width: ${this.CENTER_CARD_WIDTH}px;
-      background: rgba(26, 26, 46, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(245, 242, 235, 0.9);
+      border: 1px solid rgba(61, 90, 102, 0.15);
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
       backdrop-filter: blur(16px);
       display: flex; flex-direction: column; align-items: center; gap: 12px;
       opacity: 0;
@@ -141,13 +141,13 @@ export class GestureHint {
     this.centerTitle = document.createElement('div');
     this.centerTitle.className = 'hint-center-title';
     this.centerTitle.style.cssText = `
-      color: white; font-size: 18px; font-weight: 600; text-align: center;
+      color: #2c3e50; font-size: 18px; font-weight: 600; text-align: center;
     `;
 
     this.centerSubtitle = document.createElement('div');
     this.centerSubtitle.className = 'hint-center-subtitle';
     this.centerSubtitle.style.cssText = `
-      color: rgba(255,255,255,0.75); font-size: 13px; text-align: center; line-height: 1.5;
+      color: #5a737d; font-size: 13px; text-align: center; line-height: 1.5;
     `;
 
     this.centerCard.appendChild(this.centerMedia);
@@ -167,12 +167,12 @@ export class GestureHint {
       bottom: 140px; left: 20px;
       z-index: ${Z_LAYER_UI_HINTS};
       max-width: 280px;
-      background: rgba(26, 26, 46, 0.9);
+      background: rgba(245, 242, 235, 0.92);
       backdrop-filter: blur(12px);
       border-radius: 14px;
       padding: 12px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(61, 90, 102, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
       display: flex; align-items: center; gap: 12px;
       opacity: 0;
       transform: translateY(8px);
@@ -186,7 +186,7 @@ export class GestureHint {
       width: 68px; height: 68px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; border-radius: 10px;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.06);
     `;
 
     const cornerBody = document.createElement('div');
@@ -195,14 +195,14 @@ export class GestureHint {
     this.cornerTitle = document.createElement('span');
     this.cornerTitle.className = 'hint-corner-title';
     this.cornerTitle.style.cssText = `
-      color: rgba(255,255,255,0.95); font-size: 14px; font-weight: 600;
+      color: #2c3e50; font-size: 14px; font-weight: 600;
       line-height: 1.3;
     `;
 
     this.cornerSubtitle = document.createElement('span');
     this.cornerSubtitle.className = 'hint-corner-subtitle';
     this.cornerSubtitle.style.cssText = `
-      color: rgba(255,255,255,0.65); font-size: 12px;
+      color: #5a737d; font-size: 12px;
       line-height: 1.4;
     `;
 
