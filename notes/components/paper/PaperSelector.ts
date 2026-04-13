@@ -37,6 +37,15 @@ export class PaperSelector {
   // 热区扩展（像素）
   private readonly HOTZONE_PADDING = 20;
 
+  // 双指滚动状态
+  private isTwoFingerScrolling: boolean = false;
+  private lastScrollY: number = 0;
+  private scrollVelocity: number = 0;
+  private inertiaAnimationId: number | null = null;
+  private readonly SCROLL_ACCELERATION = 3; // 加速比例 1:3
+  private readonly INERTIA_DECAY = 0.9; // 惯性衰减系数
+  private readonly MIN_VELOCITY = 1; // 最小速度阈值
+
   constructor(options: PaperSelectorOptions) {
     this.container = options.container;
     this.papers = [...options.papers];
@@ -46,13 +55,32 @@ export class PaperSelector {
     
     this.root = document.createElement('div');
     this.root.className = 'paper-selector';
-    
+
     this.grid = document.createElement('div');
     this.grid.className = 'paper-grid';
-    
+
     this.root.appendChild(this.grid);
     this.container.appendChild(this.root);
-    
+
+    // 添加滚动条高亮样式
+    const scrollbarStyle = document.createElement('style');
+    scrollbarStyle.textContent = `
+      .paper-selector.scrollbar-highlight {
+        scrollbar-width: 12px !important;
+        scrollbar-color: #fbbf24 transparent !important;
+      }
+
+      .paper-selector.scrollbar-highlight::-webkit-scrollbar {
+        width: 12px;
+      }
+
+      .paper-selector.scrollbar-highlight::-webkit-scrollbar-thumb {
+        background: #fbbf24;
+        border-radius: 6px;
+      }
+    `;
+    document.head.appendChild(scrollbarStyle);
+
     this.renderCards();
     
     // 如果有eventBus，订阅手势事件
@@ -61,6 +89,80 @@ export class PaperSelector {
     }
   }
   
+  /**
+   * 开始双指滚动
+   */
+  startTwoFingerScroll(centerY: number): void {
+    if (!this.root) return;
+    this.isTwoFingerScrolling = true;
+    this.lastScrollY = centerY;
+    this.scrollVelocity = 0;
+    if (this.inertiaAnimationId !== null) {
+      cancelAnimationFrame(this.inertiaAnimationId);
+      this.inertiaAnimationId = null;
+    }
+    this.highlightScrollbar(true);
+  }
+
+  /**
+   * 更新双指滚动
+   */
+  updateTwoFingerScroll(centerY: number): void {
+    if (!this.root || !this.isTwoFingerScrolling) return;
+    const deltaY = centerY - this.lastScrollY;
+    const scrollDelta = -deltaY * this.SCROLL_ACCELERATION;
+    this.root.scrollTop += scrollDelta;
+    this.scrollVelocity = scrollDelta;
+    this.lastScrollY = centerY;
+  }
+
+  /**
+   * 结束双指滚动
+   */
+  endTwoFingerScroll(finalVelocity?: number): void {
+    if (!this.root || !this.isTwoFingerScrolling) return;
+    this.isTwoFingerScrolling = false;
+    if (finalVelocity !== undefined) {
+      this.scrollVelocity = finalVelocity;
+    }
+    if (Math.abs(this.scrollVelocity) > this.MIN_VELOCITY) {
+      this.startInertiaScroll();
+    } else {
+      this.highlightScrollbar(false);
+    }
+  }
+
+  /**
+   * 开始惯性滚动
+   */
+  private startInertiaScroll(): void {
+    const animate = () => {
+      if (!this.root) return;
+      this.scrollVelocity *= this.INERTIA_DECAY;
+      if (Math.abs(this.scrollVelocity) < this.MIN_VELOCITY) {
+        this.scrollVelocity = 0;
+        this.inertiaAnimationId = null;
+        this.highlightScrollbar(false);
+        return;
+      }
+      this.root.scrollTop += this.scrollVelocity;
+      this.inertiaAnimationId = requestAnimationFrame(animate);
+    };
+    this.inertiaAnimationId = requestAnimationFrame(animate);
+  }
+
+  /**
+   * 高亮/恢复滚动条
+   */
+  private highlightScrollbar(highlight: boolean): void {
+    if (!this.root) return;
+    if (highlight) {
+      this.root.classList.add('scrollbar-highlight');
+    } else {
+      this.root.classList.remove('scrollbar-highlight');
+    }
+  }
+
   /**
    * 设置手势监听
    */
@@ -329,7 +431,14 @@ export class PaperSelector {
     return this.root;
   }
 
+  /**
+   * 销毁组件
+   */
   destroy(): void {
+    if (this.inertiaAnimationId !== null) {
+      cancelAnimationFrame(this.inertiaAnimationId);
+      this.inertiaAnimationId = null;
+    }
     this.cards.clear();
     this.pinchHandMap.clear();
     this.root.remove();

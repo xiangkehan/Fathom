@@ -530,6 +530,18 @@ export class ToolManager {
           const screenY = peace.handCenter.y * window.innerHeight;
           researchPanel.startTwoFingerScroll(screenY);
         });
+      } else {
+        // 场景2b：在首页文献选择器时 → 开始双指滚动
+        const paperSelector = this.noteManager.getPaperSelector?.();
+        if (paperSelector && paperSelector.isVisible()) {
+          hands.forEach((gesture: any) => {
+            const peace = gesture.peace;
+            if (!peace) return;
+
+            const screenY = peace.handCenter.y * window.innerHeight;
+            paperSelector.startTwoFingerScroll(screenY);
+          });
+        }
       }
       return;
     }
@@ -559,6 +571,14 @@ export class ToolManager {
         hands.forEach((gesture: any) => {
           researchPanel.endTwoFingerScroll();
         });
+      } else {
+        // 场景2b：在首页文献选择器时 → 结束双指滚动
+        const paperSelector = this.noteManager.getPaperSelector?.();
+        if (paperSelector && paperSelector.isVisible()) {
+          hands.forEach((gesture: any) => {
+            paperSelector.endTwoFingerScroll();
+          });
+        }
       }
     }
   }
@@ -574,15 +594,28 @@ export class ToolManager {
     if (!this.noteManager?.getNotePanel?.()?.isShowing?.()) return;
 
     const researchPanel = this.noteManager.getResearchPanel?.();
-    if (!researchPanel) return;
+    if (researchPanel) {
+      gestures.forEach((gesture: any) => {
+        const peace = gesture.peace;
+        if (!peace) return;
 
-    gestures.forEach((gesture: any) => {
-      const peace = gesture.peace;
-      if (!peace) return;
+        const screenY = peace.handCenter.y * window.innerHeight;
+        researchPanel.updateTwoFingerScroll(screenY);
+      });
+      return;
+    }
 
-      const screenY = peace.handCenter.y * window.innerHeight;
-      researchPanel.updateTwoFingerScroll(screenY);
-    });
+    // 在首页文献选择器时 → 更新双指滚动
+    const paperSelector = this.noteManager.getPaperSelector?.();
+    if (paperSelector && paperSelector.isVisible()) {
+      gestures.forEach((gesture: any) => {
+        const peace = gesture.peace;
+        if (!peace) return;
+
+        const screenY = peace.handCenter.y * window.innerHeight;
+        paperSelector.updateTwoFingerScroll(screenY);
+      });
+    }
   }
 
   /**

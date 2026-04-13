@@ -735,6 +735,13 @@ export class ResearchNoteManager {
   }
 
   /**
+   * 获取文献选择器（首页）
+   */
+  getPaperSelector(): PaperSelector | null {
+    return this.paperSelector;
+  }
+
+  /**
    * 获取研究面板
    */
   getResearchPanel(): ResearchPaperPanel | null {
