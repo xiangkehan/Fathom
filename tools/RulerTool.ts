@@ -651,7 +651,7 @@ export class RulerTool {
     ctx.beginPath();
     ctx.moveTo(this.endpointA.position.x, this.endpointA.position.y);
     ctx.lineTo(this.endpointB.position.x, this.endpointB.position.y);
-    ctx.strokeStyle = '#4a5c66';
+    ctx.strokeStyle = '#f5f2eb';
     ctx.lineWidth = 2;
     ctx.stroke();
   }
