@@ -229,8 +229,8 @@ export class SketchTool {
     this.ctx.textAlign = 'center';
     this.ctx.textBaseline = 'bottom';
     
-    // 白色描边确保可读性
-    this.ctx.strokeStyle = '#fff';
+    // 深色描边确保在浅色背景上可读
+    this.ctx.strokeStyle = '#2c3e50';
     this.ctx.lineWidth = 3;
     this.ctx.lineJoin = 'round';
     this.ctx.strokeText(String(index + 1), x, y - 15);
@@ -245,7 +245,7 @@ export class SketchTool {
     this.ctx.arc(x, y, 8, 0, Math.PI * 2);
     this.ctx.fillStyle = visited ? '#22c55e' : '#f59e0b';
     this.ctx.fill();
-    this.ctx.strokeStyle = '#fff';
+    this.ctx.strokeStyle = '#2c3e50';
     this.ctx.lineWidth = 2;
     this.ctx.stroke();
 

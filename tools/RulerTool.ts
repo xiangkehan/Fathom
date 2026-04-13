@@ -651,7 +651,7 @@ export class RulerTool {
     ctx.beginPath();
     ctx.moveTo(this.endpointA.position.x, this.endpointA.position.y);
     ctx.lineTo(this.endpointB.position.x, this.endpointB.position.y);
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = '#4a5c66';
     ctx.lineWidth = 2;
     ctx.stroke();
   }
@@ -669,8 +669,8 @@ export class RulerTool {
     // 根据状态设置颜色
     switch (endpoint.state) {
       case EndpointState.FREE:
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#3498db';
+        ctx.fillStyle = '#4a5c66';
+        ctx.strokeStyle = '#ffffff';
         break;
       case EndpointState.SNAPPING:
         ctx.fillStyle = '#f39c12';

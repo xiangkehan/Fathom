@@ -101,11 +101,11 @@ export class CompassTool {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: linear-gradient(145deg, #2c3e50, #1a252f);
+      background: linear-gradient(145deg, #f8f5f0, #e8e4dc);
       border: 4px solid #f39c12;
       box-shadow: 
-        0 0 20px rgba(243, 156, 18, 0.3),
-        inset 0 0 30px rgba(0, 0, 0, 0.5);
+        0 0 20px rgba(243, 156, 18, 0.2),
+        inset 0 0 30px rgba(0, 0, 0, 0.06);
     `;
 
     // 添加方位标记
@@ -149,7 +149,7 @@ export class CompassTool {
       transform: translateX(-50%);
       border-left: 8px solid transparent;
       border-right: 8px solid transparent;
-      border-top: 60px solid #ecf0f1;
+      border-top: 60px solid #4a5c66;
     `;
 
     // 中心点
@@ -177,11 +177,11 @@ export class CompassTool {
       bottom: -40px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.8);
-      padding: 8px 12px;
-      border-radius: 6px;
-      color: #fff;
-      font-size: 14px;
+       background: rgba(245, 242, 235, 0.95);
+       padding: 8px 12px;
+       border-radius: 6px;
+       color: #2c3e50;
+       font-size: 14px;
       font-family: monospace;
       text-align: center;
       white-space: nowrap;
@@ -216,7 +216,7 @@ export class CompassTool {
         left: ${x}px;
         top: ${y}px;
         transform: translate(-50%, -50%);
-        color: ${dir.angle === 0 ? '#e74c3c' : 'rgba(255, 255, 255, 0.7)'};
+        color: ${dir.angle === 0 ? '#e74c3c' : 'rgba(44, 62, 80, 0.7)'};
         font-size: ${dir.angle === 0 ? '16px' : '12px'};
         font-weight: ${dir.angle === 0 ? 'bold' : 'normal'};
       `;

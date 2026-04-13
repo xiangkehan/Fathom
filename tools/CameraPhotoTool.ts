@@ -98,7 +98,7 @@ export class CameraPhotoTool {
       pointer-events: none;
       z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE};
       display: none;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(242, 239, 232, 0.85);
     `;
 
     // 候选图像容器
