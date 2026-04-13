@@ -9,7 +9,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #1a1a2e;
+  background-color: #f2efe8;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -29,7 +29,10 @@ html, body {
   height: 100%;
   z-index: var(--z-base-scene, 0);
   overflow: hidden;
-  background-color: #1a1a2e;
+  background-image: url('../../assets/bg-mountain.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* 工具轮盘层 - 使用CSS变量 --z-tool-wheel */
@@ -71,10 +74,10 @@ html, body {
   height: 120px;
   border-radius: 8px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  background-color: rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  background-color: rgba(0, 0, 0, 0.3);
   z-index: var(--z-ui-video-preview, 60);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 #video-preview video {
@@ -99,8 +102,8 @@ html, body {
 /* 按钮样式 */
 .control-btn {
   padding: 10px 20px;
-  background-color: rgba(52, 152, 219, 0.9);
-  color: white;
+  background-color: #4a5c66;
+  color: #f8f5f0;
   border: none;
   border-radius: 6px;
   font-size: 14px;
@@ -110,9 +113,9 @@ html, body {
 }
 
 .control-btn:hover {
-  background-color: rgba(52, 152, 219, 1);
+  background-color: #3d4f59;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+  box-shadow: 0 4px 12px rgba(74, 92, 102, 0.3);
 }
 
 .control-btn:active {
@@ -120,12 +123,12 @@ html, body {
 }
 
 .control-btn.secondary {
-  background-color: rgba(108, 117, 125, 0.9);
+  background-color: #6b7d87;
 }
 
 .control-btn.secondary:hover {
-  background-color: rgba(108, 117, 125, 1);
-  box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+  background-color: #5a6e79;
+  box-shadow: 0 4px 12px rgba(107, 125, 135, 0.3);
 }
 
 /* 标题
@@ -136,7 +139,7 @@ html, body {
   top: 20px;
   right: 20px;
   z-index: var(--z-ui-hints, 70);
-  color: rgba(255, 255, 255, 0.8);
+  color: #3d5a66;
   font-size: 14px;
   font-weight: 300;
   letter-spacing: 1px;
@@ -151,12 +154,12 @@ html, body {
   left: 20px;
   z-index: var(--z-ui-hints, 70);
   max-width: 280px;
-  background: rgba(26, 26, 46, 0.9);
+  background: rgba(245, 242, 235, 0.92);
   backdrop-filter: blur(12px);
   border-radius: 14px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(61, 90, 102, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -175,18 +178,18 @@ html, body {
   justify-content: center;
   overflow: hidden;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.06);
 }
 
 #gesture-status .hint-corner-title {
-  color: rgba(255, 255, 255, 0.95);
+  color: #2c3e50;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 #gesture-status .hint-corner-subtitle {
-  color: rgba(255, 255, 255, 0.65);
+  color: #5a737d;
   font-size: 12px;
   line-height: 1.4;
 }
@@ -199,7 +202,7 @@ html, body {
   bottom: 20px;
   left: 20px;
   z-index: var(--z-ui-hints, 70);
-  color: rgba(255, 255, 255, 0.5);
+  color: #5a737d;
   font-size: 12px;
   max-width: 300px;
   line-height: 1.5;

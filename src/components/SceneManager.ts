@@ -60,7 +60,6 @@ export class SceneManager {
       inset: 0;
       z-index: 0;
       overflow: hidden;
-      background-color: #1a1a2e;
     `;
   }
 
