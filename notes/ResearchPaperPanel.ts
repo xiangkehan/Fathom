@@ -37,9 +37,10 @@ export class ResearchPaperPanel {
   // 填空DOM元素映射 (blankId -> HTMLElement)
   private blankElements: Map<string, HTMLElement> = new Map();
   
-  // 图片DOM元素映射 (图片容器 -> { img, grayscaleSrc, colorSrc, relatedBlanks })
+  // 图片DOM元素映射 (图片容器 -> { img, colorImg, grayscaleSrc, colorSrc, relatedBlanks })
   private imageElements: Map<HTMLElement, {
     img: HTMLImageElement;
+    colorImg: HTMLImageElement;
     grayscaleSrc?: string;
     colorSrc: string;
     relatedBlanks?: string[];
@@ -362,7 +363,7 @@ export class ResearchPaperPanel {
         max-width: 100%;
       `;
       
-      // 创建彩色图片（底层）
+      // 创建彩色图片（底层，初始时根据完成状态显示）
       const colorImg = document.createElement('img');
       colorImg.src = config.candidates[config.correctIndex];
       colorImg.style.cssText = `
@@ -371,8 +372,10 @@ export class ResearchPaperPanel {
         border-radius: 8px;
         display: block;
         border: none;
+        opacity: ${isCompleted ? '1' : '0'};
+        transition: opacity 0.8s ease;
       `;
-      
+
       // 创建黑白图片（顶层）
       const grayscaleImg = document.createElement('img');
       grayscaleImg.src = grayscaleSrc;
@@ -388,11 +391,11 @@ export class ResearchPaperPanel {
         opacity: ${isCompleted ? '0' : '1'};
         filter: contrast(0.9);
       `;
-      
+
       imgContainer.appendChild(colorImg);
       imgContainer.appendChild(grayscaleImg);
       figure.appendChild(imgContainer);
-      
+
       // 添加说明文字
       if (config.description) {
         const caption = document.createElement('figcaption');
@@ -405,10 +408,11 @@ export class ResearchPaperPanel {
         `;
         figure.appendChild(caption);
       }
-      
+
       // 保存引用到统一的 imageElements（使用空白ID作为key）
       this.imageElements.set(figure, {
         img: grayscaleImg,
+        colorImg: colorImg,
         grayscaleSrc: grayscaleSrc,
         colorSrc: config.candidates[config.correctIndex],
         relatedBlanks: [blankId],
@@ -558,6 +562,12 @@ export class ResearchPaperPanel {
       position: relative;
     `;
 
+    // 预先判断图片状态
+    const hasGrayscale = !!segment.grayscaleSrc;
+    const allCompleted = hasGrayscale && segment.relatedBlanks
+      ? segment.relatedBlanks.every((blankId: string) => this.blankStates.get(blankId) === BlankState.COMPLETED)
+      : true;
+
     // 创建图片容器（用于叠层效果）
     const imgContainer = document.createElement('div');
     imgContainer.style.cssText = `
@@ -566,7 +576,7 @@ export class ResearchPaperPanel {
       max-width: 100%;
     `;
 
-    // 创建彩色图片（底层）
+    // 创建彩色图片（底层，根据完成状态设置初始透明度）
     const colorImg = document.createElement('img');
     colorImg.src = segment.src;
     colorImg.style.cssText = `
@@ -575,6 +585,8 @@ export class ResearchPaperPanel {
       border-radius: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
       display: block;
+      opacity: ${(!hasGrayscale || allCompleted) ? '1' : '0'};
+      transition: opacity 0.8s ease;
     `;
 
     // 创建黑白图片（顶层，初始显示）
@@ -638,23 +650,18 @@ export class ResearchPaperPanel {
     }
 
     // 存储图片元素信息
-    const hasGrayscale = !!segment.grayscaleSrc;
     this.imageElements.set(container, {
       img: grayscaleImg,
+      colorImg: colorImg,
       grayscaleSrc: segment.grayscaleSrc,
       colorSrc: segment.src,
       relatedBlanks: segment.relatedBlanks,
-      isRepaired: !hasGrayscale // 如果没有黑白图，默认为已修复
+      isRepaired: !hasGrayscale || allCompleted
     });
 
-    // 检查图片是否应该已修复（关联填空已完成）
-    if (hasGrayscale && segment.relatedBlanks) {
-      const allCompleted = segment.relatedBlanks.every((blankId: string) => {
-        return this.blankStates.get(blankId) === BlankState.COMPLETED;
-      });
-      if (allCompleted) {
-        this.repairImage(container);
-      }
+    // 若已修复但未被标记为修复过，直接显示标记
+    if (hasGrayscale && allCompleted) {
+      this.repairImage(container);
     }
 
     return container;
@@ -670,9 +677,12 @@ export class ResearchPaperPanel {
 
     imageData.isRepaired = true;
 
-    // 淡出黑白图，显示彩色图
+    // 淡出黑白图，同时淡入彩色图
     imageData.img.style.opacity = '0';
     imageData.img.style.filter = 'grayscale(0%) contrast(1)';
+    if (imageData.colorImg) {
+      imageData.colorImg.style.opacity = '1';
+    }
 
     // ImageSegment 特有的元素（勾选标记）
     const checkmark = container.querySelector('.image-repair-checkmark') as HTMLElement;
