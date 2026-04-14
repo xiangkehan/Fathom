@@ -99,16 +99,33 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
   // 创建 WebSocket server，挂载到指定 path
   const wss = new WebSocketServer({ noServer: true });
 
-  wss.on('connection', (ws) => {
-    console.log('[NFC WS] 客户端已连接');
+  wss.on('connection', (ws, request) => {
+    console.log('[NFC WS] 客户端已连接', request?.url ?? '');
     wsClients.add(ws);
 
     ws.on('message', async (data) => {
+      const rawText = data.toString();
+      console.log('[NFC WS] 收到消息:', rawText);
+
       let message: NfcClientMessage;
       try {
-        message = JSON.parse(data.toString()) as NfcClientMessage;
+        message = JSON.parse(rawText) as NfcClientMessage;
       } catch {
-        console.warn('[NFC WS] 收到非 JSON 消息:', data.toString());
+        console.warn('[NFC WS] 收到非 JSON 消息:', rawText);
+        return;
+      }
+
+      console.log('[NFC WS] 解析 event:', message.event);
+
+      if (message.event === 'nfc:discovered') {
+        let sent = 0;
+        wsClients.forEach((client) => {
+          if (client !== ws && client.readyState === 1) {
+            client.send(rawText);
+            sent++;
+          }
+        });
+        console.log(`[NFC WS] 转发 nfc:discovered 给 ${sent} 个浏览器客户端`);
         return;
       }
 
