@@ -409,6 +409,11 @@ export class ResearchNoteManager {
    * 设置事件监听
    */
   private setupEventListeners(): void {
+    // 监听 NFC 桥接打开的文献
+    this.eventBus.on('paper:open', ({ paper }) => {
+      this.loadPaper(paper.id);
+    });
+
     // 监听营造尺测量完成事件
     this.eventBus.on('tool:ruler:measurement:complete', (data: any) => {
       this.onRulerMeasurementComplete(data);
