@@ -259,6 +259,11 @@ export class ResearchNoteManager {
     // 更新标签选中状态
     this.paperTabs?.selectTab(paperId);
 
+    // 如果面板未显示，则主动弹出
+    if (!this.notePanel.isShowing()) {
+      this.noteManager.openNotes();
+    }
+
     // 发送事件
     this.eventBus.emit('paper:loaded', { paper });
   }
