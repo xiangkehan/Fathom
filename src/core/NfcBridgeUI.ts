@@ -1,7 +1,7 @@
 /**
  * NFC 桥接提示 UI
  *
- * 职责：在手机发送 UDP 广播后，弹出本机 IP 提示和二维码，方便用户连接
+ * 职责：在手机发送 UDP 广播后，在左上角显示配对按钮，点击后弹出本机 IP 提示和二维码
  */
 
 import QRCode from 'qrcode';
@@ -15,13 +15,20 @@ interface ToastContent {
 export class NfcBridgeUI {
   private container: HTMLDivElement | null = null;
   private isVisible = false;
+  private lastContent: ToastContent | null = null;
+  private pairBtn: HTMLButtonElement | null = null;
+
+  constructor() {
+    this.pairBtn = document.querySelector('#nfc-pair-btn') as HTMLButtonElement | null;
+    this.pairBtn?.addEventListener('click', () => this.openToast());
+  }
 
   /**
-   * 显示 IP 提示弹窗（含二维码）
+   * 显示 IP 提示（更新状态并展示按钮，不直接弹窗）
    */
   showIp(ip: string, port: number): void {
-    console.log('[NfcBridgeUI] 显示配对提示:', `${ip}:${port}`);
-    this.showToast({
+    console.log('[NfcBridgeUI] 收到配对信息:', `${ip}:${port}`);
+    this.lastContent = {
       titleHtml: '<strong style="font-size: 15px; color: #2c3e50;">检测到配对请求</strong>',
       bodyHtml: `
         <p style="margin: 0 0 12px 0; color: #5a737d;">请在手机上输入以下 IP 地址：</p>
@@ -39,15 +46,19 @@ export class NfcBridgeUI {
         <p style="margin: 0; font-size: 12px; color: #5a737d;">提示：手机和电脑需在同一 WiFi / 热点下</p>
       `,
       qrData: `ws://${ip}:${port}/nfc-bridge`,
-    });
+    };
+    this.showPairButton();
+    if (this.isVisible) {
+      this.updateContent(this.lastContent);
+    }
   }
 
   /**
-   * 显示 Relay 配对码弹窗（含二维码）
+   * 显示 Relay 配对码（更新状态并展示按钮，不直接弹窗）
    */
   showRelayInfo(roomId: string, ip: string, port: number): void {
-    console.log('[NfcBridgeUI] 显示 Relay 配对码:', roomId, `${ip}:${port}`);
-    this.showToast({
+    console.log('[NfcBridgeUI] 收到 Relay 配对码:', roomId, `${ip}:${port}`);
+    this.lastContent = {
       titleHtml: '<strong style="font-size: 15px; color: #2c3e50;">检测到配对请求</strong>',
       bodyHtml: `
         <p style="margin: 0 0 8px 0; color: #5a737d;">配对码：</p>
@@ -80,7 +91,11 @@ export class NfcBridgeUI {
         <p style="margin: 0; font-size: 12px; color: #5a737d;">提示：手机和电脑需在同一 WiFi / 热点下</p>
       `,
       qrData: `fathom://relay?roomId=${roomId}&ip=${ip}:${port}`,
-    });
+    };
+    this.showPairButton();
+    if (this.isVisible) {
+      this.updateContent(this.lastContent);
+    }
   }
 
   /**
@@ -95,6 +110,23 @@ export class NfcBridgeUI {
       this.container = null;
       this.isVisible = false;
     }, 250);
+  }
+
+  /**
+   * 显示左上角配对按钮
+   */
+  private showPairButton(): void {
+    if (this.pairBtn) {
+      this.pairBtn.style.display = '';
+    }
+  }
+
+  /**
+   * 点击按钮后打开弹窗
+   */
+  private openToast(): void {
+    if (!this.lastContent) return;
+    this.showToast(this.lastContent);
   }
 
   /**
