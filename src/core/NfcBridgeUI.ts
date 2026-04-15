@@ -12,6 +12,7 @@ export class NfcBridgeUI {
    * 显示 IP 提示弹窗
    */
   showIp(ip: string, port: number): void {
+    console.log('[NfcBridgeUI] 显示配对提示:', `${ip}:${port}`);
     if (this.isVisible) {
       this.updateIpText(ip, port);
       return;
@@ -94,6 +95,7 @@ export class NfcBridgeUI {
    * 隐藏弹窗
    */
   hide(): void {
+    console.log('[NfcBridgeUI] 隐藏配对提示');
     if (!this.container || !this.isVisible) return;
     this.container.style.animation = 'nfcSlideOut 0.25s ease forwards';
     setTimeout(() => {

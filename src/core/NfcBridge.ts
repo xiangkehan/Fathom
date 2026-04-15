@@ -73,6 +73,7 @@ export class NfcBridge {
     }
 
     if (type === 'client:connected') {
+      console.log('[NfcBridge] 收到 client:connected，准备隐藏配对提示');
       this.ui.hide();
       return;
     }

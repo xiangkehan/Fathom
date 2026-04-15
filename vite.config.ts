@@ -118,6 +118,7 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
       console.log('[NFC WS] 解析 event:', message.event);
 
       if (message.event === 'client:hello') {
+        console.log('[NFC WS] 收到 client:hello，当前浏览器客户端数:', wsClients.size - 1);
         let sent = 0;
         const response = JSON.stringify({ type: 'client:connected' });
         wsClients.forEach((client) => {
