@@ -1,20 +1,23 @@
 /**
  * NFC 桥接提示 UI
- * 
- * 职责：在手机发送 UDP 广播后，弹出本机 IP 提示，方便用户输入
+ *
+ * 职责：在手机发送 UDP 广播后，弹出本机 IP 提示和二维码，方便用户连接
  */
+
+import QRCode from 'qrcode';
 
 export class NfcBridgeUI {
   private container: HTMLDivElement | null = null;
   private isVisible = false;
 
   /**
-   * 显示 IP 提示弹窗
+   * 显示 IP 提示弹窗（含二维码）
    */
   showIp(ip: string, port: number): void {
     console.log('[NfcBridgeUI] 显示配对提示:', `${ip}:${port}`);
     if (this.isVisible) {
       this.updateIpText(ip, port);
+      this.updateQrCode(ip, port);
       return;
     }
 
@@ -58,6 +61,17 @@ export class NfcBridgeUI {
         margin-bottom: 12px;
         user-select: all;
       ">${ip}:${port}</div>
+      <div class="nfc-qr-wrapper" style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 12px;
+      ">
+        <canvas class="nfc-qr-canvas" style="border-radius: 8px;"></canvas>
+        <p style="margin: 8px 0 0 0; font-size: 12px; color: #5a737d;">
+          或使用手机扫描二维码连接
+        </p>
+      </div>
       <p style="margin: 0; font-size: 12px; color: #5a737d;">
         提示：手机和电脑需在同一 WiFi / 热点下
       </p>
@@ -89,6 +103,9 @@ export class NfcBridgeUI {
 
     document.body.appendChild(this.container);
     this.isVisible = true;
+
+    // 生成二维码
+    this.updateQrCode(ip, port);
   }
 
   /**
@@ -112,6 +129,20 @@ export class NfcBridgeUI {
     const box = this.container?.querySelector('.nfc-ip-box');
     if (box) {
       box.textContent = `${ip}:${port}`;
+    }
+  }
+
+  /**
+   * 更新二维码
+   */
+  private async updateQrCode(ip: string, port: number): Promise<void> {
+    const canvas = this.container?.querySelector('.nfc-qr-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const wsUrl = `ws://${ip}:${port}/nfc-bridge`;
+    try {
+      await QRCode.toCanvas(canvas, wsUrl, { width: 180, margin: 2 });
+    } catch (err) {
+      console.error('[NfcBridgeUI] 生成二维码失败:', err);
     }
   }
 
