@@ -72,6 +72,11 @@ export class NfcBridge {
       return;
     }
 
+    if (type === 'client:connected') {
+      this.ui.hide();
+      return;
+    }
+
     if (type === 'nfc:discovered') {
       const payload = message.payload as Record<string, unknown> | undefined;
       if (payload?.type === 'paper') {
