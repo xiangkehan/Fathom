@@ -11,6 +11,9 @@ const NFC_WS_PATH = '/nfc-bridge';
 const NFC_UDP_PORT = 5176;
 const NFC_UDP_BEACON_PORT = 5177;
 
+// Relay 服务配置
+const RELAY_BASE_URL = 'http://150.158.174.16:5178';
+
 // 客户端消息类型
 interface NfcClientMessage {
   event: string;
@@ -61,6 +64,52 @@ function getLanIp(): string {
     return first.address;
   }
   return '127.0.0.1';
+}
+
+/**
+ * 生成 6 位字母数字配对码（排除易混淆字符）
+ */
+function generateRoomId(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let result = '';
+  for (let i = 0; i < 6; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+let relayInterval: NodeJS.Timeout | null = null;
+
+/**
+ * 启动 Relay 心跳注册：定时向远端信令服务器上报本机 IP 和 roomId
+ */
+function startRelayHeartbeat(roomId: string): void {
+  if (relayInterval) {
+    console.log('[NFC Relay] 心跳注册已在运行');
+    return;
+  }
+
+  const sendHeartbeat = async () => {
+    const lanIp = getLanIp();
+    try {
+      const res = await fetch(`${RELAY_BASE_URL}/heartbeat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roomId, lanIp, port: 5175 }),
+      });
+      if (!res.ok) {
+        console.error('[NFC Relay] 心跳注册失败，状态码:', res.status);
+      } else {
+        console.log(`[NFC Relay] 心跳注册成功 roomId=${roomId} lanIp=${lanIp}`);
+      }
+    } catch (e) {
+      console.error('[NFC Relay] 心跳注册异常:', e);
+    }
+  };
+
+  sendHeartbeat();
+  relayInterval = setInterval(sendHeartbeat, 10_000);
+  console.log(`[NFC Relay] 心跳注册已启动，roomId=${roomId}`);
 }
 
 /**
@@ -210,6 +259,10 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
   }
 
   const wsClients = new Set<WebSocket>();
+  const roomId = generateRoomId();
+
+  // 启动 Relay 心跳注册
+  startRelayHeartbeat(roomId);
 
   // 创建 WebSocket server，挂载到指定 path
   const wss = new WebSocketServer({ noServer: true });
@@ -217,6 +270,10 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
   wss.on('connection', (ws, request) => {
     console.log('[NFC WS] 客户端已连接', request?.url ?? '');
     wsClients.add(ws);
+
+    // 连接建立后立即推送配对码信息
+    const lanIp = getLanIp();
+    ws.send(JSON.stringify({ type: 'relay:info', roomId, ip: lanIp, port: 5175 }));
 
     ws.on('message', async (data) => {
       const rawText = data.toString();
@@ -243,6 +300,8 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
           }
         });
         console.log(`[NFC WS] 转发 client:connected 给 ${sent} 个浏览器客户端`);
+        // 同时再次推送 relay 信息，确保浏览器端能显示配对码
+        ws.send(JSON.stringify({ type: 'relay:info', roomId, ip: lanIp, port: 5175 }));
         return;
       }
 

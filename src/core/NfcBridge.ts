@@ -72,6 +72,14 @@ export class NfcBridge {
       return;
     }
 
+    if (type === 'relay:info') {
+      const roomId = message.roomId as string;
+      const ip = message.ip as string;
+      const port = message.port as number;
+      this.ui.showRelayInfo(roomId, ip, port);
+      return;
+    }
+
     if (type === 'client:connected') {
       console.log('[NfcBridge] 收到 client:connected，准备隐藏配对提示');
       this.ui.hide();
