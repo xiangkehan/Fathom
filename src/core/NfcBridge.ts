@@ -1,17 +1,17 @@
 import { eventBus, type PaperOpenData } from './EventBus.js';
 import { NfcBridgeUI } from './NfcBridgeUI.js';
+import type { WsMessage } from '../../nfc-bridge/types.js';
 
 /**
  * NFC 桥接客户端
  *
- * 职责：通过 WebSocket 连接到 Vite 内嵌的 NFC Bridge Server，
+ * 职责：通过 WebSocket 连接到 NFC Bridge Server，
  * 接收手机端发送的 NFC 数据并触发对应事件
  */
 export class NfcBridge {
   private ws: WebSocket | null = null;
   private reconnectTimer: number | null = null;
   private ui = new NfcBridgeUI();
-  private paperCache: Map<string, PaperOpenData['paper']> | null = null;
 
   /**
    * 建立 WebSocket 连接
@@ -54,48 +54,50 @@ export class NfcBridge {
    * 处理服务器消息
    */
   private handleMessage(data: string): void {
-    let message: Record<string, unknown>;
+    let message: WsMessage;
     try {
-      message = JSON.parse(data);
+      message = JSON.parse(data) as WsMessage;
     } catch {
       console.warn('[NfcBridge] 收到非 JSON 消息:', data);
       return;
     }
 
-    const type = (message.type ?? message.event) as string | undefined;
-    console.log('[NfcBridge] 解析 type/event=', type);
+    const { type, payload } = message;
+    console.log('[NfcBridge] 解析 type:', type);
 
-    if (type === 'server:ip') {
-      const ip = message.ip as string;
-      const port = message.port as number;
-      this.ui.showIp(ip, port);
-      return;
-    }
-
-    if (type === 'relay:info') {
-      const roomId = message.roomId as string;
-      const ip = message.ip as string;
-      const port = message.port as number;
-      this.ui.showRelayInfo(roomId, ip, port);
-      return;
-    }
-
-    if (type === 'client:connected') {
-      console.log('[NfcBridge] 收到 client:connected，准备隐藏配对提示');
-      this.ui.hide();
-      return;
-    }
-
-    if (type === 'nfc:discovered') {
-      const payload = message.payload as Record<string, unknown> | undefined;
-      if (payload?.type === 'paper') {
-        const paperId = String(payload.id);
-        console.log('[NfcBridge] 触发打开文献:', paperId);
-        this.openPaperById(paperId);
-      } else {
-        console.log('[NfcBridge] 未知 payload 类型');
+    switch (type) {
+      case 'server:ip': {
+        const p = payload as { ip: string; port: number } | undefined;
+        if (p) this.ui.showIp(p.ip, p.port);
+        break;
       }
-      return;
+
+      case 'relay:info': {
+        const p = payload as { roomId: string; ip: string; port: number } | undefined;
+        if (p) this.ui.showRelayInfo(p.roomId, p.ip, p.port);
+        break;
+      }
+
+      case 'client:connected': {
+        console.log('[NfcBridge] 收到 client:connected，准备隐藏配对提示');
+        this.ui.hide();
+        break;
+      }
+
+      case 'nfc:discovered': {
+        const p = payload as Record<string, unknown> | undefined;
+        if (p?.type === 'paper') {
+          const paperId = String(p.id);
+          console.log('[NfcBridge] 触发打开文献:', paperId);
+          this.openPaperById(paperId);
+        } else {
+          console.log('[NfcBridge] 未知 payload 类型');
+        }
+        break;
+      }
+
+      default:
+        console.log('[NfcBridge] 未处理的消息类型:', type);
     }
   }
 
@@ -114,29 +116,25 @@ export class NfcBridge {
   }
 
   /**
-   * 从 papers.json 缓存中查找文献
+   * 从 papers.json 中查找文献
    */
   private async findPaperById(paperId: string): Promise<PaperOpenData['paper'] | null> {
-    if (!this.paperCache) {
-      try {
-        const response = await fetch('./data/papers.json');
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = (await response.json()) as { researchPapers?: PaperOpenData['paper'][] };
-        const list = data.researchPapers ?? [];
-        this.paperCache = new Map(list.map((p) => [String(p.id), p]));
-      } catch (err) {
-        console.error('[NfcBridge] 加载 papers.json 失败:', err);
-        return null;
+    try {
+      const response = await fetch('./data/papers.json');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
       }
+      const data = (await response.json()) as { researchPapers?: PaperOpenData['paper'][] };
+      const list = data.researchPapers ?? [];
+      return list.find((p) => String(p.id) === paperId) ?? null;
+    } catch (err) {
+      console.error('[NfcBridge] 加载 papers.json 失败:', err);
+      return null;
     }
-
-    return this.paperCache.get(paperId) ?? null;
   }
 
   /**
-   * scheduled reconnect
+   * 定时重连
    */
   private scheduleReconnect(): void {
     if (this.reconnectTimer !== null) return;
