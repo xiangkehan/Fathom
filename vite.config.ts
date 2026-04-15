@@ -137,6 +137,18 @@ function startReverseBeacon(): void {
     console.error('[NFC Beacon] 错误:', err.message);
   });
 
+  beaconSocket.on('listening', () => {
+    try {
+      beaconSocket!.setBroadcast(true);
+      console.log('[NFC Beacon] setBroadcast(true) 已启用');
+    } catch (e) {
+      console.error('[NFC Beacon] setBroadcast(true) 失败:', e);
+    }
+  });
+
+  // 绑定到任意可用端口
+  beaconSocket.bind(0);
+
   // 常见 Android 热点子网，.1 通常为手机自身 IP
   const hotspots = [
     { subnet: '192.168.43', ip: '192.168.43.1' },
@@ -163,7 +175,6 @@ function startReverseBeacon(): void {
     });
 
     // 同时广播到 255.255.255.255:5177 作为兜底
-    beaconSocket!.setBroadcast(true);
     beaconSocket!.send(buf, NFC_UDP_BEACON_PORT, '255.255.255.255', (err) => {
       if (err) {
         console.error('[NFC Beacon] 广播失败:', err.message);
