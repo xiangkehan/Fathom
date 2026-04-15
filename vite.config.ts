@@ -41,26 +41,21 @@ function getLanIp(): string {
       }
     }
   }
-  console.log('[NFC UDP] 本机所有 IPv4 接口:', candidates.map((c) => `${c.name}=${c.address}`).join(', '));
-
   // 优先尝试无线网卡
   const wireless = candidates.find((c) => /wlan|wi-fi|wireless/i.test(c.name));
   if (wireless) {
-    console.log('[NFC UDP] 选中无线接口 IP:', wireless.address);
     return wireless.address;
   }
 
   // 排除常见虚拟网卡
   const physical = candidates.find((c) => !/vmware|virtualbox|hyper-v|vEthernet/i.test(c.name) && !c.address.startsWith('127.'));
   if (physical) {
-    console.log('[NFC UDP] 选中物理接口 IP:', physical.address);
     return physical.address;
   }
 
   // 兜底
   const first = candidates.find((c) => !c.address.startsWith('127.'));
   if (first) {
-    console.log('[NFC UDP] 选中首个非回环 IP:', first.address);
     return first.address;
   }
   return '127.0.0.1';
@@ -137,7 +132,8 @@ function startUdpDiscovery(wsClients: Set<WebSocket>): void {
 
   udpSocket.on('message', (msg, rinfo) => {
     const message = msg.toString();
-    console.log(`[NFC UDP] 收到来自 ${rinfo.address}:${rinfo.port} (family=${rinfo.family}, size=${msg.length}) 的消息: ${message}`);
+    // 忽略本机 Beacon 发出的反向发现消息，避免自发自收刷屏
+    if (message.startsWith('fathom-here:')) return;
 
     if (message.includes('fathom-find')) {
       const lanIp = getLanIp();
@@ -158,7 +154,6 @@ function startUdpDiscovery(wsClients: Set<WebSocket>): void {
       const udpResponse = JSON.stringify({ type: 'server:hello', ip: lanIp, port: 5175 });
       udpSocket!.send(udpResponse, rinfo.port, rinfo.address, (err) => {
         if (err) console.error('[NFC UDP] 回包失败:', err);
-        else console.log(`[NFC UDP] 已回包给 ${rinfo.address}:${rinfo.port}`);
       });
     }
   });
@@ -214,33 +209,21 @@ function startReverseBeacon(): void {
     hotspots.forEach((h) => {
       if (lanIp.startsWith(h.subnet + '.')) {
         beaconSocket!.send(buf, NFC_UDP_BEACON_PORT, h.ip, (err) => {
-          if (err) {
-            console.error(`[NFC Beacon] 单播到 ${h.ip}:${NFC_UDP_BEACON_PORT} 失败:`, err.message);
-          } else {
-            console.log(`[NFC Beacon] 已单播到 ${h.ip}:${NFC_UDP_BEACON_PORT} -> ${message}`);
-          }
+          if (err) console.error(`[NFC Beacon] 单播到 ${h.ip}:${NFC_UDP_BEACON_PORT} 失败:`, err.message);
         });
       }
     });
 
     // 同时广播到 255.255.255.255:5177 作为兜底
     beaconSocket!.send(buf, NFC_UDP_BEACON_PORT, '255.255.255.255', (err) => {
-      if (err) {
-        console.error('[NFC Beacon] 广播失败:', err.message);
-      } else {
-        console.log(`[NFC Beacon] 已广播 255.255.255.255:${NFC_UDP_BEACON_PORT} -> ${message}`);
-      }
+      if (err) console.error('[NFC Beacon] 广播失败:', err.message);
     });
 
     // 阶段2：向常见热点子网的定向广播地址(5176)发送，供手机原发现端口接收
     const directedBroadcasts = ['192.168.43.255', '192.168.173.255', '192.168.1.255'];
     directedBroadcasts.forEach((addr) => {
       beaconSocket!.send(buf, NFC_UDP_PORT, addr, (err) => {
-        if (err) {
-          console.error(`[NFC Beacon] 定向广播到 ${addr}:5176 失败:`, err.message);
-        } else {
-          console.log(`[NFC Beacon] 已定向广播 ${addr}:5176 -> ${message}`);
-        }
+        if (err) console.error(`[NFC Beacon] 定向广播到 ${addr}:5176 失败:`, err.message);
       });
     });
   }, 2000);
