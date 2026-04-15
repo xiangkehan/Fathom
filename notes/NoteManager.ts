@@ -271,21 +271,37 @@ export class NoteManager {
     if (this.state === NoteState.OPEN || this.state === NoteState.CLOSING || this.isAnimating) {
       return;
     }
-    
+
     this.isAnimating = true;
-    
+
+    // 触发笔记打开事件，通知外部系统状态已变更
+    this.eventBus.emit('notes:open');
+
+    // 防御性清理：隐藏拖拽把手并重置手势相关状态
+    this.pullHandle.hide();
+    this.activeHandIndex = null;
+    this.holdThresholdMet = false;
+    this.holdStartTime = 0;
+
     // 确保关闭提示先显示
     this.closeHint.show();
     this.closeHint.updateByProgress(1);
-    
+
     // 执行面板打开动画
     await this.notePanel.animateOpen(300);
-    
+
     // 更新状态
     this.state = NoteState.OPEN;
     this.isAnimating = false;
-    
+
     console.log('[NoteManager] 笔记已通过外部调用打开');
+  }
+
+  /**
+   * 获取当前笔记状态
+   */
+  getState(): NoteState {
+    return this.state;
   }
 
   /**

@@ -16,6 +16,7 @@ import type { Events } from '../src/core/EventBus.js';
 import type { NotePanel } from './NotePanel.js';
 import { PaperTabs } from './components/tabs/PaperTabs.js';
 import type { TabData, PaperProgress, PaperSession, PaperProgressDetails } from './types.js';
+import { NoteState } from './types.js';
 import { PaperSelector } from './components/paper/PaperSelector.js';
 import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 import { ValueBubble, BubbleState } from './ValueBubble.js';
@@ -259,8 +260,8 @@ export class ResearchNoteManager {
     // 更新标签选中状态
     this.paperTabs?.selectTab(paperId);
 
-    // 如果面板未显示，则主动弹出
-    if (!this.notePanel.isShowing()) {
+    // 如果笔记处于完全关闭状态，则主动弹出
+    if (this.noteManager.getState() === NoteState.CLOSED) {
       this.noteManager.openNotes();
     }
 
@@ -602,7 +603,7 @@ export class ResearchNoteManager {
     console.log(`[ResearchNoteManager] showValueBubble: ${value} ${unit}`);
 
     // 显示研究笔记面板（以便用户看到数值气泡和填空区域）
-    if (!this.notePanel?.isShowing()) {
+    if (this.noteManager.getState() === NoteState.CLOSED) {
       this.noteManager.openNotes();
     }
 
