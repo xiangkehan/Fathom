@@ -40,9 +40,15 @@ export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
     });
 
     const startServices = () => {
-      relayClient = new NfcRelayClient(roomId, options, (data) => {
-        // Relay 收到手机消息后，转发给本地 WebSocket 客户端
-        bridgeServer?.broadcastToBrowsers(JSON.parse(data) as WsMessage);
+      relayClient = new NfcRelayClient(roomId, options, async (data) => {
+        // 先尝试让服务端处理 Relay 来源的请求（如 nfc:list-papers）
+        const handled = await bridgeServer?.handleRelayMessage(data, (msg) => {
+          relayClient?.send(JSON.stringify(msg));
+        });
+        // 如果服务端未处理，则作为事件广播给浏览器
+        if (!handled) {
+          bridgeServer?.broadcastToBrowsers(JSON.parse(data) as WsMessage);
+        }
       });
       relayClient.start();
 

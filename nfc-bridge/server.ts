@@ -132,21 +132,57 @@ export class NfcBridgeServer {
   }
 
   private async handleListPapers(ws: WebSocket): Promise<void> {
+    const message = await this.buildPaperListMessage();
+    this.send(ws, message);
+  }
+
+  /**
+   * 构建论文列表消息（供 WS 客户端和 Relay 客户端共用）
+   */
+  private async buildPaperListMessage(): Promise<WsMessage> {
     try {
       const papersPath = path.resolve(this.options.dataDir, 'data', 'papers.json');
       const raw = await fs.readFile(papersPath, 'utf-8');
       const json = JSON.parse(raw) as { researchPapers?: PaperItem[] };
       const papers = (json.researchPapers ?? []).map((p) => ({ id: p.id, title: p.title }));
-      this.send(ws, {
+      return {
         type: 'nfc:paper-list',
         payload: { papers },
-      });
+      };
     } catch (err) {
       console.error('[NFC WS] 读取 papers.json 失败:', err);
-      this.send(ws, {
+      return {
         type: 'nfc:paper-list',
         payload: { papers: [], error: '读取失败' },
-      });
+      };
+    }
+  }
+
+  /**
+   * 处理从 Relay 转发来的消息。
+   * 如果消息是需要服务端响应的请求（如 list-papers），则通过 reply 回调直接回复，并返回 true。
+   * 如果是需要广播给浏览器的事件，返回 false，由调用方决定广播。
+   */
+  async handleRelayMessage(rawText: string, reply: (msg: WsMessage) => void): Promise<boolean> {
+    let message: WsMessage;
+    try {
+      message = JSON.parse(rawText) as WsMessage;
+    } catch {
+      console.warn('[NFC WS] 收到非 JSON 消息:', rawText);
+      return false;
+    }
+
+    const { type } = message;
+    console.log('[NFC WS] Relay 消息 type:', type);
+
+    switch (type) {
+      case 'nfc:list-papers': {
+        const response = await this.buildPaperListMessage();
+        reply(response);
+        return true;
+      }
+      default:
+        return false;
     }
   }
 }
