@@ -25,14 +25,37 @@ let udpSocket: dgram.Socket | null = null;
  */
 function getLanIp(): string {
   const interfaces = os.networkInterfaces();
+  const candidates: { name: string; address: string }[] = [];
   for (const name of Object.keys(interfaces)) {
     const ifaceList = interfaces[name];
     if (!ifaceList) continue;
     for (const iface of ifaceList) {
-      if (iface.family === 'IPv4' && !iface.internal) {
-        return iface.address;
+      if (iface.family === 'IPv4') {
+        candidates.push({ name, address: iface.address });
       }
     }
+  }
+  console.log('[NFC UDP] 本机所有 IPv4 接口:', candidates.map((c) => `${c.name}=${c.address}`).join(', '));
+
+  // 优先尝试无线网卡
+  const wireless = candidates.find((c) => /wlan|wi-fi|wireless/i.test(c.name));
+  if (wireless) {
+    console.log('[NFC UDP] 选中无线接口 IP:', wireless.address);
+    return wireless.address;
+  }
+
+  // 排除常见虚拟网卡
+  const physical = candidates.find((c) => !/vmware|virtualbox|hyper-v|vEthernet/i.test(c.name) && !c.address.startsWith('127.'));
+  if (physical) {
+    console.log('[NFC UDP] 选中物理接口 IP:', physical.address);
+    return physical.address;
+  }
+
+  // 兜底
+  const first = candidates.find((c) => !c.address.startsWith('127.'));
+  if (first) {
+    console.log('[NFC UDP] 选中首个非回环 IP:', first.address);
+    return first.address;
   }
   return '127.0.0.1';
 }
@@ -52,13 +75,17 @@ function startUdpDiscovery(wsClients: Set<WebSocket>): void {
   udpSocket.on('listening', () => {
     const address = udpSocket!.address();
     console.log(`[NFC UDP] 发现服务监听 ${address.address}:${address.port}`);
-    // 允许接收广播
-    udpSocket!.setBroadcast(true);
+    try {
+      udpSocket!.setBroadcast(true);
+      console.log('[NFC UDP] setBroadcast(true) 已启用');
+    } catch (e) {
+      console.error('[NFC UDP] setBroadcast(true) 失败:', e);
+    }
   });
 
   udpSocket.on('message', (msg, rinfo) => {
     const message = msg.toString();
-    console.log(`[NFC UDP] 收到来自 ${rinfo.address}:${rinfo.port} 的消息: ${message}`);
+    console.log(`[NFC UDP] 收到来自 ${rinfo.address}:${rinfo.port} (family=${rinfo.family}, size=${msg.length}) 的消息: ${message}`);
 
     if (message.includes('fathom-find')) {
       const lanIp = getLanIp();
