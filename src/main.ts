@@ -158,6 +158,13 @@ class App {
     this.nfcBridge = new NfcBridge();
     this.nfcBridge.connect();
 
+    // NFC 打开文献时若未开始追踪，自动启动
+    eventBus.on('nfc:paper:opened', () => {
+      if (this.handTracker && !this.handTracker.getIsRunning()) {
+        this.toggleTracking();
+      }
+    });
+
     console.log('[App] 应用初始化完成');
   }
 

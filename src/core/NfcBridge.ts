@@ -98,6 +98,7 @@ export class NfcBridge {
     const paper = await this.findPaperById(paperId);
     if (paper) {
       eventBus.emit('paper:open', { paper });
+      eventBus.emit('nfc:paper:opened', { paperId });
       console.log('[NfcBridge] 已触发 paper:open', paperId);
     } else {
       console.warn('[NfcBridge] 未找到对应文献:', paperId);

@@ -237,6 +237,8 @@ type Events = {
   'paper:complete': PaperCompleteData;
   'paper:marker:snap': PaperMarkerSnapData;
   'paper:chapter:unlocked': PaperChapterUnlockedData;
+  // NFC 系统事件
+  'nfc:paper:opened': { paperId: string };
   // 研究笔记系统事件
   'tool:sketch:activate': SketchActivateData;
   'tool:sketch:completed': { blankId: string };
