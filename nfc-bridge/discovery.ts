@@ -11,9 +11,11 @@ import type { NfcBridgeOptions } from './types.js';
 export class NfcDiscoveryService {
   private socket: dgram.Socket | null = null;
   private udpPort: number;
+  private wsPort: number;
 
-  constructor(options: Pick<NfcBridgeOptions, 'udpPort'>) {
+  constructor(options: Pick<NfcBridgeOptions, 'udpPort' | 'wsPort'>) {
     this.udpPort = options.udpPort ?? 5176;
+    this.wsPort = options.wsPort ?? 5175;
   }
 
   /**
@@ -45,7 +47,7 @@ export class NfcDiscoveryService {
       }
 
       const lanIp = getLanIp();
-      const port = 5175;
+      const port = this.wsPort;
 
       // 向所有 WebSocket 浏览器客户端广播 IP 信息
       const broadcast = JSON.stringify({ type: 'server:ip', payload: { ip: lanIp, port } });

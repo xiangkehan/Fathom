@@ -31,12 +31,13 @@ export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
     const roomId = generateRoomId();
     const lanIp = getLanIp();
     // 使用 Vite 实际监听的端口，避免自动换端口后不一致
-    const port = (server as ViteDevServer).config?.server?.port ?? options.wsPort ?? 5175;
+    const actualPort = (httpServer.address() as { port: number }).port;
+    const port = actualPort ?? options.wsPort ?? 5175;
 
     bridgeServer = new NfcBridgeServer(options);
     bridgeServer.attach(httpServer, NFC_WS_PATH);
 
-    discoveryService = new NfcDiscoveryService(options);
+    discoveryService = new NfcDiscoveryService({ udpPort: options.udpPort, wsPort: port });
     discoveryService.start(bridgeServer.getClients());
 
     relayClient = new NfcRelayClient(roomId, options, (data) => {

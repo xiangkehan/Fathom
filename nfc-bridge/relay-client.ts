@@ -15,6 +15,8 @@ export class NfcRelayClient {
   private heartbeatTimer: NodeJS.Timeout | null = null;
   private relayWs: WebSocket | null = null;
   private onRelayMessage: ((data: string) => void) | null = null;
+  private reconnectAttempts = 0;
+  private reconnectTimer: NodeJS.Timeout | null = null;
 
   constructor(
     roomId: string,
@@ -48,10 +50,15 @@ export class NfcRelayClient {
       clearInterval(this.heartbeatTimer);
       this.heartbeatTimer = null;
     }
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     if (this.relayWs) {
       this.relayWs.close();
       this.relayWs = null;
     }
+    this.reconnectAttempts = 0;
     console.log('[NFC Relay] 已停止');
   }
 
@@ -94,6 +101,7 @@ export class NfcRelayClient {
 
     ws.on('open', () => {
       console.log('[NFC Relay] WS 中继连接成功');
+      this.reconnectAttempts = 0;
     });
 
     ws.on('message', (data) => {
@@ -103,9 +111,15 @@ export class NfcRelayClient {
     });
 
     ws.on('close', () => {
-      console.warn('[NFC Relay] WS 中继连接断开，3秒后重连...');
       this.relayWs = null;
-      setTimeout(() => this.connectRelayWebSocket(), 3000);
+      if (this.reconnectTimer) return;
+      const delay = Math.min(3000 * 2 ** this.reconnectAttempts, 60000);
+      this.reconnectAttempts++;
+      console.warn(`[NFC Relay] WS 中继连接断开，${delay}ms后重连...`);
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
+        this.connectRelayWebSocket();
+      }, delay);
     });
 
     ws.on('error', (err) => {
