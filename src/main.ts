@@ -146,9 +146,12 @@ class App {
     // 加载并初始化文献系统
     await this.initPaperSystem();
 
+    // 初始化摄像头预览按钮文案（默认显示）
+    this.updateButtonText('toggle-camera-btn', '隐藏摄像头');
+
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());
-    toggleCameraBtn?.addEventListener('click', () => this.toggleCamera());
+    toggleCameraBtn?.addEventListener('click', () => this.toggleCameraPreview());
     
     // 绑定"重新开始"按钮事件
     const resetBtn = document.getElementById('reset-btn');
@@ -188,9 +191,11 @@ class App {
   /**
    * 切换摄像头显示
    */
-  private toggleCamera(): void {
+  private toggleCameraPreview(): void {
     const isVisible = this.videoPreview?.getIsVisible() ?? true;
-    eventBus.emit('camera:toggle', !isVisible);
+    const newVisible = !isVisible;
+    eventBus.emit('camera:preview:toggle', newVisible);
+    this.updateButtonText('toggle-camera-btn', newVisible ? '隐藏摄像头' : '显示摄像头');
   }
 
   /**

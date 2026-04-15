@@ -199,7 +199,7 @@ type Events = {
   'hand:landmarks:empty': void;  // 没有检测到手势时触发（用于淡出效果）
   'hand:start': void;
   'hand:stop': void;
-  'camera:toggle': boolean;
+  'camera:preview:toggle': boolean; // 切换摄像头预览画面的显示/隐藏
   // 捏合手势事件（三元模型：start/持续/end）
   'gesture:pinch': GestureData;
   'gesture:pinch:start': GestureStartData;

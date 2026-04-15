@@ -28,7 +28,7 @@ export class VideoPreview {
     this.videoElement = video as HTMLVideoElement;
 
     // 订阅显示/隐藏事件
-    this.eventBus.on('camera:toggle', (visible) => {
+    this.eventBus.on('camera:preview:toggle', (visible) => {
       this.setVisible(visible);
     });
 
