@@ -74,6 +74,13 @@ function startUdpDiscovery(wsClients: Set<WebSocket>): void {
           client.send(response);
         }
       });
+
+      // 新增：直接 UDP 单播回复手机
+      const udpResponse = JSON.stringify({ type: 'server:hello', ip: lanIp, port: 5175 });
+      udpSocket!.send(udpResponse, rinfo.port, rinfo.address, (err) => {
+        if (err) console.error('[NFC UDP] 回包失败:', err);
+        else console.log(`[NFC UDP] 已回包给 ${rinfo.address}:${rinfo.port}`);
+      });
     }
   });
 
