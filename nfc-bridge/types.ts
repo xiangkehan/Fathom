@@ -15,7 +15,6 @@ export type WsMessageType =
   | 'nfc:discovered'
   | 'nfc:list-papers'
   | 'nfc:paper-list'
-  | 'server:ip'
   | 'relay:info';
 
 /** NFC Bridge 插件配置选项 */
@@ -24,8 +23,6 @@ export interface NfcBridgeOptions {
   relayUrl?: string;
   /** WebSocket 服务端口 */
   wsPort?: number;
-  /** UDP 发现服务端口 */
-  udpPort?: number;
   /** papers.json 所在目录，默认当前工作目录 */
   dataDir?: string;
 }

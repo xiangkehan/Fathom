@@ -24,7 +24,6 @@ export default defineConfig({
     createNfcBridgePlugin({
       relayUrl: 'http://150.158.174.16:5178',
       wsPort: 5175,
-      udpPort: 5176,
     }),
   ]
 });

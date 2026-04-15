@@ -66,12 +66,6 @@ export class NfcBridge {
     console.log('[NfcBridge] 解析 type:', type);
 
     switch (type) {
-      case 'server:ip': {
-        const p = payload as { ip: string; port: number } | undefined;
-        if (p) this.ui.showIp(p.ip, p.port);
-        break;
-      }
-
       case 'relay:info': {
         const p = payload as { roomId: string; ip: string; port: number } | undefined;
         if (p) this.ui.showRelayInfo(p.roomId, p.ip, p.port);

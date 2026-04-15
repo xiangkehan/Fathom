@@ -6,7 +6,6 @@
 import type { Plugin } from 'vite';
 import type { ViteDevServer, PreviewServer } from 'vite';
 import { NfcBridgeServer } from './server.js';
-import { NfcDiscoveryService } from './discovery.js';
 import { NfcRelayClient } from './relay-client.js';
 import { generateRoomId, getLanIp } from './utils.js';
 import type { NfcBridgeOptions, WsMessage } from './types.js';
@@ -18,7 +17,6 @@ const NFC_WS_PATH = '/nfc-bridge';
  */
 export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
   let bridgeServer: NfcBridgeServer | null = null;
-  let discoveryService: NfcDiscoveryService | null = null;
   let relayClient: NfcRelayClient | null = null;
 
   function setup(server: ViteDevServer | PreviewServer): void {
@@ -48,9 +46,6 @@ export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
 
     const startServices = (port: number) => {
       actualPort = port;
-
-      discoveryService = new NfcDiscoveryService({ udpPort: options.udpPort, wsPort: port });
-      discoveryService.start(bridgeServer.getClients());
 
       relayClient = new NfcRelayClient(roomId, { ...options, wsPort: port }, (data) => {
         // Relay 收到手机消息后，转发给本地 WebSocket 客户端
@@ -83,7 +78,6 @@ export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
       setup(server);
     },
     closeBundle() {
-      discoveryService?.stop();
       relayClient?.stop();
     },
   };
@@ -92,5 +86,4 @@ export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
 export * from './types.js';
 export * from './utils.js';
 export { NfcBridgeServer } from './server.js';
-export { NfcDiscoveryService } from './discovery.js';
 export { NfcRelayClient } from './relay-client.js';

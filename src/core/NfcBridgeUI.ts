@@ -24,36 +24,6 @@ export class NfcBridgeUI {
   }
 
   /**
-   * 显示 IP 提示（更新状态并展示按钮，不直接弹窗）
-   */
-  showIp(ip: string, port: number): void {
-    console.log('[NfcBridgeUI] 收到配对信息:', `${ip}:${port}`);
-    this.lastContent = {
-      titleHtml: '<strong style="font-size: 15px; color: #2c3e50;">检测到配对请求</strong>',
-      bodyHtml: `
-        <p style="margin: 0 0 12px 0; color: #5a737d;">请在手机上输入以下 IP 地址：</p>
-        <div class="nfc-ip-box" style="
-          background: rgba(0, 0, 0, 0.06);
-          padding: 12px 16px;
-          border-radius: 8px;
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-          font-size: 16px;
-          letter-spacing: 0.5px;
-          color: #4a5c66;
-          margin-bottom: 12px;
-          user-select: all;
-        ">${ip}:${port}</div>
-        <p style="margin: 0; font-size: 12px; color: #5a737d;">提示：手机和电脑需在同一 WiFi / 热点下</p>
-      `,
-      qrData: `ws://${ip}:${port}/nfc-bridge`,
-    };
-    this.showPairButton();
-    if (this.isVisible) {
-      this.updateContent(this.lastContent);
-    }
-  }
-
-  /**
    * 显示 Relay 配对码（更新状态并展示按钮，不直接弹窗）
    */
   showRelayInfo(roomId: string, ip: string, port: number): void {
