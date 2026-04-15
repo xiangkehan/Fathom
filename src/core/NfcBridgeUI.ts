@@ -1,7 +1,7 @@
 /**
  * NFC 桥接提示 UI
  *
- * 职责：在手机发送 UDP 广播后，在左上角显示配对按钮，点击后弹出本机 IP 提示和二维码
+ * 职责：在收到 Relay 配对码后，在左上角显示配对按钮，点击后弹出配对码和二维码
  */
 
 import QRCode from 'qrcode';
@@ -26,8 +26,8 @@ export class NfcBridgeUI {
   /**
    * 显示 Relay 配对码（更新状态并展示按钮，不直接弹窗）
    */
-  showRelayInfo(roomId: string, ip: string, port: number): void {
-    console.log('[NfcBridgeUI] 收到 Relay 配对码:', roomId, `${ip}:${port}`);
+  showRelayInfo(roomId: string): void {
+    console.log('[NfcBridgeUI] 收到 Relay 配对码:', roomId);
     this.lastContent = {
       titleHtml: '<strong style="font-size: 15px; color: #2c3e50;">检测到配对请求</strong>',
       bodyHtml: `
@@ -46,21 +46,9 @@ export class NfcBridgeUI {
           text-align: center;
           border: 1px solid rgba(34, 197, 94, 0.2);
         ">${roomId}</div>
-        <p style="margin: 0 0 8px 0; font-size: 12px; color: #5a737d;">手动输入 IP：</p>
-        <div class="nfc-ip-box" style="
-          background: rgba(0, 0, 0, 0.06);
-          padding: 8px 12px;
-          border-radius: 6px;
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-          font-size: 14px;
-          letter-spacing: 0.5px;
-          color: #4a5c66;
-          margin-bottom: 12px;
-          user-select: all;
-        ">${ip}:${port}</div>
         <p style="margin: 0; font-size: 12px; color: #5a737d;">提示：手机和电脑需在同一 WiFi / 热点下</p>
       `,
-      qrData: `fathom://relay?roomId=${roomId}&ip=${ip}:${port}`,
+      qrData: `fathom://relay?roomId=${roomId}`,
     };
     this.showPairButton();
     if (this.isVisible) {

@@ -21,8 +21,6 @@ export type WsMessageType =
 export interface NfcBridgeOptions {
   /** Relay 服务器基础 URL */
   relayUrl?: string;
-  /** WebSocket 服务端口 */
-  wsPort?: number;
   /** papers.json 所在目录，默认当前工作目录 */
   dataDir?: string;
 }
@@ -30,14 +28,10 @@ export interface NfcBridgeOptions {
 /** Relay 心跳请求体 */
 export interface RelayHeartbeatBody {
   roomId: string;
-  lanIp: string;
-  port: number;
 }
 
 /** Relay 发现响应体 */
 export interface RelayDiscoverResponse {
-  lanIp: string;
-  port: number;
   relayAvailable?: boolean;
 }
 

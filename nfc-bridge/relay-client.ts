@@ -5,12 +5,10 @@
 
 import type { WebSocket } from 'ws';
 import WebSocketClient from 'ws';
-import { getLanIp } from './utils.js';
 import type { NfcBridgeOptions, RelayHeartbeatBody } from './types.js';
 
 export class NfcRelayClient {
   private relayUrl: string;
-  private wsPort: number;
   private roomId: string;
   private heartbeatTimer: NodeJS.Timeout | null = null;
   private relayWs: WebSocket | null = null;
@@ -20,12 +18,11 @@ export class NfcRelayClient {
 
   constructor(
     roomId: string,
-    options: Pick<NfcBridgeOptions, 'relayUrl' | 'wsPort'>,
+    options: Pick<NfcBridgeOptions, 'relayUrl'>,
     onRelayMessage?: (data: string) => void
   ) {
     this.roomId = roomId;
     this.relayUrl = options.relayUrl ?? 'http://150.158.174.16:5178';
-    this.wsPort = options.wsPort ?? 5175;
     this.onRelayMessage = onRelayMessage ?? null;
   }
 
@@ -64,11 +61,8 @@ export class NfcRelayClient {
 
   private startHeartbeat(): void {
     const sendHeartbeat = async () => {
-      const lanIp = getLanIp();
       const body: RelayHeartbeatBody = {
         roomId: this.roomId,
-        lanIp,
-        port: this.wsPort,
       };
 
       try {
@@ -80,7 +74,7 @@ export class NfcRelayClient {
         if (!res.ok) {
           console.error('[NFC Relay] 心跳注册失败，状态码:', res.status);
         } else {
-          console.log(`[NFC Relay] 心跳注册成功 roomId=${this.roomId} lanIp=${lanIp}`);
+          console.log(`[NFC Relay] 心跳注册成功 roomId=${this.roomId}`);
         }
       } catch (e) {
         console.error('[NFC Relay] 心跳注册异常:', e);
