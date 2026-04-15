@@ -48,7 +48,7 @@ export class NfcDiscoveryService {
       const port = 5175;
 
       // 向所有 WebSocket 浏览器客户端广播 IP 信息
-      const broadcast = JSON.stringify({ type: 'server:ip', ip: lanIp, port });
+      const broadcast = JSON.stringify({ type: 'server:ip', payload: { ip: lanIp, port } });
       wsClients.forEach((client) => {
         if (client.readyState === 1) {
           client.send(broadcast);
