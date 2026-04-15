@@ -182,6 +182,18 @@ function startReverseBeacon(): void {
         console.log(`[NFC Beacon] 已广播 255.255.255.255:${NFC_UDP_BEACON_PORT} -> ${message}`);
       }
     });
+
+    // 阶段2：向常见热点子网的定向广播地址(5176)发送，供手机原发现端口接收
+    const directedBroadcasts = ['192.168.43.255', '192.168.173.255', '192.168.1.255'];
+    directedBroadcasts.forEach((addr) => {
+      beaconSocket!.send(buf, NFC_UDP_PORT, addr, (err) => {
+        if (err) {
+          console.error(`[NFC Beacon] 定向广播到 ${addr}:5176 失败:`, err.message);
+        } else {
+          console.log(`[NFC Beacon] 已定向广播 ${addr}:5176 -> ${message}`);
+        }
+      });
+    });
   }, 2000);
 
   console.log('[NFC Beacon] 反向发现已启动，每 2 秒发送一次');
