@@ -9,6 +9,7 @@ import pathNode from 'path';
 // NFC Bridge 路径常量
 const NFC_WS_PATH = '/nfc-bridge';
 const NFC_UDP_PORT = 5176;
+const NFC_UDP_BEACON_PORT = 5177;
 
 // 客户端消息类型
 interface NfcClientMessage {
@@ -18,6 +19,8 @@ interface NfcClientMessage {
 
 // UDP socket 缓存，防止重复创建
 let udpSocket: dgram.Socket | null = null;
+let beaconSocket: dgram.Socket | null = null;
+let beaconInterval: NodeJS.Timeout | null = null;
 
 /**
  * 获取本机局域网 IPv4 地址
@@ -119,6 +122,61 @@ function startUdpDiscovery(wsClients: Set<WebSocket>): void {
 }
 
 /**
+ * 启动反向发现 Beacon：电脑定时向手机热点固定 IP 发送 UDP 单播，并广播到 5177
+ * 手机端监听 5177 端口即可自动发现电脑 IP
+ */
+function startReverseBeacon(): void {
+  if (beaconSocket) {
+    console.log('[NFC Beacon] 反向发现已在运行');
+    return;
+  }
+
+  beaconSocket = dgram.createSocket('udp4');
+
+  beaconSocket.on('error', (err) => {
+    console.error('[NFC Beacon] 错误:', err.message);
+  });
+
+  // 常见 Android 热点子网，.1 通常为手机自身 IP
+  const hotspots = [
+    { subnet: '192.168.43', ip: '192.168.43.1' },
+    { subnet: '192.168.173', ip: '192.168.173.1' },
+    { subnet: '192.168.1', ip: '192.168.1.1' },
+  ];
+
+  beaconInterval = setInterval(() => {
+    const lanIp = getLanIp();
+    const message = `fathom-here:${lanIp}:5175`;
+    const buf = Buffer.from(message);
+
+    // 若本机 IP 属于某个热点子网，则向该子网的 .1 发送单播
+    hotspots.forEach((h) => {
+      if (lanIp.startsWith(h.subnet + '.')) {
+        beaconSocket!.send(buf, NFC_UDP_BEACON_PORT, h.ip, (err) => {
+          if (err) {
+            console.error(`[NFC Beacon] 单播到 ${h.ip}:${NFC_UDP_BEACON_PORT} 失败:`, err.message);
+          } else {
+            console.log(`[NFC Beacon] 已单播到 ${h.ip}:${NFC_UDP_BEACON_PORT} -> ${message}`);
+          }
+        });
+      }
+    });
+
+    // 同时广播到 255.255.255.255:5177 作为兜底
+    beaconSocket!.setBroadcast(true);
+    beaconSocket!.send(buf, NFC_UDP_BEACON_PORT, '255.255.255.255', (err) => {
+      if (err) {
+        console.error('[NFC Beacon] 广播失败:', err.message);
+      } else {
+        console.log(`[NFC Beacon] 已广播 255.255.255.255:${NFC_UDP_BEACON_PORT} -> ${message}`);
+      }
+    });
+  }, 2000);
+
+  console.log('[NFC Beacon] 反向发现已启动，每 2 秒发送一次');
+}
+
+/**
  * 在 Vite server 上挂载 WebSocket + UDP 发现服务
  */
 function setupNfcServer(server: ViteDevServer | PreviewServer): void {
@@ -212,6 +270,8 @@ function setupNfcServer(server: ViteDevServer | PreviewServer): void {
 
   // 启动 UDP 发现服务
   startUdpDiscovery(wsClients);
+  // 启动反向发现 Beacon
+  startReverseBeacon();
 }
 
 export default defineConfig({
