@@ -30,7 +30,8 @@ export function createNfcBridgePlugin(options: NfcBridgeOptions = {}): Plugin {
 
     const roomId = generateRoomId();
     const lanIp = getLanIp();
-    const port = options.wsPort ?? 5175;
+    // 使用 Vite 实际监听的端口，避免自动换端口后不一致
+    const port = (server as ViteDevServer).config?.server?.port ?? options.wsPort ?? 5175;
 
     bridgeServer = new NfcBridgeServer(options);
     bridgeServer.attach(httpServer, NFC_WS_PATH);
