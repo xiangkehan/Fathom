@@ -46,7 +46,7 @@ export class NfcBridgeUI {
           text-align: center;
           border: 1px solid rgba(34, 197, 94, 0.2);
         ">${roomId}</div>
-        <p style="margin: 0; font-size: 12px; color: #5a737d;">提示：手机和电脑需在同一 WiFi / 热点下</p>
+        <p style="margin: 0; font-size: 12px; color: #5a737d;">提示：电脑和手机都需要连接网络</p>
       `,
       qrData: `fathom://relay?roomId=${roomId}`,
     };
