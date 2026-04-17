@@ -13,7 +13,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     mediaSrc: `${ASSETS_BASE}/intro.svg`,
     mediaType: 'svg',
     title: '开始追踪',
-    subtitle: '用鼠标点击左上角「开始追踪」按钮启动摄像头',
+    subtitle: '用鼠标点击左上角「停止追踪」按钮可以关闭追踪，再次点击可以打开',
     cornerText: '点击开始追踪',
     supportSink: false,
     maxDisplayMs: 6000,

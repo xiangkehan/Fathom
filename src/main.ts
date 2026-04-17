@@ -168,6 +168,9 @@ class App {
       }
     });
 
+    // 页面加载后默认开启追踪
+    await this.toggleTracking();
+
     console.log('[App] 应用初始化完成');
   }
 
