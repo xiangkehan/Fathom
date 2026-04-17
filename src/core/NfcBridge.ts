@@ -72,8 +72,9 @@ export class NfcBridge {
         break;
       }
 
+      case 'client:hello':
       case 'client:connected': {
-        console.log('[NfcBridge] 收到 client:connected，准备隐藏配对提示');
+        console.log('[NfcBridge] 收到 client 连接消息，准备隐藏配对提示');
         this.ui.hide();
         break;
       }
