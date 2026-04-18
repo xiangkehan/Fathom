@@ -72,6 +72,9 @@ export const Z_LAYER_UI_VIDEO_PREVIEW = 60;
 /** 提示文字 (标题、状态、说明) */
 export const Z_LAYER_UI_HINTS = 70;
 
+/** 音频播放器 */
+export const Z_LAYER_UI_AUDIO = 68;
+
 // =====================================================
 // 面板层 (75-85)
 // =====================================================
@@ -119,6 +122,7 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_HAND_PINCH_INDICATOR,
     Z_LAYER_HAND_VIRTUAL,
     Z_LAYER_UI_VIDEO_PREVIEW,
+    Z_LAYER_UI_AUDIO,
     Z_LAYER_UI_HINTS,
     Z_LAYER_PANEL_CLOSE_ZONE,
     Z_LAYER_PANEL_PHOTO_OPTIONS,
