@@ -88,6 +88,11 @@ export class VirtualHand2D {
       this.onHandLandmarksEmpty();
     });
 
+    // 订阅追踪停止事件（用户手动关闭追踪时触发淡出）
+    this.eventBus.on('hand:stop', () => {
+      this.onHandLandmarksEmpty();
+    });
+
     // 监听窗口大小变化
     window.addEventListener('resize', () => this.onResize());
 
