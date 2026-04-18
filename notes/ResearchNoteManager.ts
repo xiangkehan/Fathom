@@ -855,6 +855,35 @@ export class ResearchNoteManager {
   }
 
   /**
+   * 热更新文献数据（保留用户进度）
+   */
+  reloadPapers(papers: ResearchPaper[]): void {
+    // 更新内部文献映射
+    this.papers.clear();
+    papers.forEach(paper => this.papers.set(paper.id, paper));
+
+    // 更新文献选择器
+    this.paperSelector?.updatePapers(papers);
+
+    console.log('[ResearchNoteManager] 文献数据已热更新，数量:', papers.length);
+  }
+
+  /**
+   * 获取当前打开的文献ID
+   */
+  getCurrentPaperId(): string | null {
+    return this.currentPaperId;
+  }
+
+  /**
+   * 跳转到文献选择器（首页）
+   * 供外部调用，如文献被删除时自动跳转
+   */
+  goToHome(): void {
+    this.onTabChanged('home', true);
+  }
+
+  /**
    * 销毁管理器
    */
   destroy(): void {

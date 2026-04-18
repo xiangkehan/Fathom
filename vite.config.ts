@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import path from 'path';
 import { createNfcBridgePlugin } from './nfc-bridge/index.js';
+import { createPaperReloadPlugin } from './vite-plugins/paper-reload.js';
 
 export default defineConfig({
   server: {
@@ -24,5 +25,6 @@ export default defineConfig({
     createNfcBridgePlugin({
       relayUrl: 'http://150.158.174.16:5178',
     }),
+    createPaperReloadPlugin(),
   ]
 });

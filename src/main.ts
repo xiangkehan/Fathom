@@ -171,7 +171,67 @@ class App {
     // 页面加载后默认开启追踪
     await this.toggleTracking();
 
+    // 设置文献数据热更新监听（仅在开发模式）
+    this.setupPaperReload();
+
     console.log('[App] 应用初始化完成');
+  }
+
+  /**
+   * 设置文献数据热更新监听
+   */
+  private setupPaperReload(): void {
+    if (!import.meta.hot) return;
+
+    import.meta.hot.on('paper:data-changed', async () => {
+      console.log('[App] 检测到文献数据变更，执行热更新...');
+      await this.reloadPaperSystem();
+    });
+
+    console.log('[App] 文献热更新监听已启用');
+  }
+
+  /**
+   * 热重新加载文献系统（保留用户答题进度）
+   */
+  private async reloadPaperSystem(): Promise<void> {
+    try {
+      // 记录当前打开的文献ID
+      const currentPaperId = this.researchNoteManager?.getCurrentPaperId?.() ?? null;
+
+      // 重新加载 papers.json
+      const response = await fetch('./data/papers.json');
+      if (!response.ok) {
+        console.error(`[App] 重新加载papers.json失败: ${response.status}`);
+        return;
+      }
+
+      const data = await response.json();
+      if (!data.researchPapers || data.researchPapers.length === 0) {
+        console.warn('[App] 热更新: papers.json 无文献数据');
+        return;
+      }
+
+      // 更新 ResearchNoteManager 中的文献数据
+      this.researchNoteManager?.reloadPapers(data.researchPapers);
+
+      // 如果当前有打开的文献，检查是否仍然存在
+      if (currentPaperId) {
+        const paperStillExists = data.researchPapers.some((p: any) => p.id === currentPaperId);
+        if (paperStillExists) {
+          // 刷新当前文献面板（保留进度）
+          this.researchNoteManager?.loadPaper(currentPaperId);
+        } else {
+          // 文献已被删除，自动跳转首页
+          console.log(`[App] 文献 ${currentPaperId} 已被删除，自动跳转首页`);
+          this.researchNoteManager?.goToHome();
+        }
+      }
+
+      console.log('[App] 文献系统热更新完成');
+    } catch (error) {
+      console.error('[App] 文献热更新失败:', error);
+    }
   }
 
   /**
