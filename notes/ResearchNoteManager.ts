@@ -869,13 +869,6 @@ export class ResearchNoteManager {
   }
 
   /**
-   * 获取当前打开的文献ID
-   */
-  getCurrentPaperId(): string | null {
-    return this.currentPaperId;
-  }
-
-  /**
    * 跳转到文献选择器（首页）
    * 供外部调用，如文献被删除时自动跳转
    */
