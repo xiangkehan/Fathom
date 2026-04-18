@@ -28,8 +28,14 @@
                     "answer": 37.0,
                     "unit": "米",
                     "points": [
-                      {"x": 0.15, "y": 0.5},
-                      {"x": 0.85, "y": 0.5}
+                      {
+                        "x": 0.0925,
+                        "y": 0.5433
+                      },
+                      {
+                        "x": 0.7962,
+                        "y": 0.5833
+                      }
                     ],
                     "tolerance": 1.0,
                     "targetImage": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
@@ -50,7 +56,9 @@
                   "src": "assets/papers/zhaozhou-bridge/side-color.png",
                   "grayscaleSrc": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
                   "caption": "赵州桥侧面全景",
-                  "relatedBlanks": ["blank-1-1"]
+                  "relatedBlanks": [
+                    "blank-1-1"
+                  ]
                 }
               ]
             },
@@ -70,8 +78,14 @@
                     "answer": 3.8,
                     "unit": "米",
                     "points": [
-                      {"x": 0.25, "y": 0.4},
-                      {"x": 0.75, "y": 0.4}
+                      {
+                        "x": 0.2523,
+                        "y": 0.3967
+                      },
+                      {
+                        "x": 0.7508,
+                        "y": 0.38
+                      }
                     ],
                     "tolerance": 0.5,
                     "targetImage": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",
@@ -92,7 +106,9 @@
                   "src": "assets/papers/zhaozhou-bridge/arch-color.png",
                   "grayscaleSrc": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",
                   "caption": "安济桥北端两小券",
-                  "relatedBlanks": ["blank-1-2"]
+                  "relatedBlanks": [
+                    "blank-1-2"
+                  ]
                 }
               ]
             },
@@ -113,9 +129,26 @@
                     "prompt": "单孔敞肩拱结构",
                     "targetImage": "assets/papers/zhaozhou-bridge/arch-sketch-target.png",
                     "keyPoints": [
-                      {"x": 0.2, "y": 0.8},
-                      {"x": 0.5, "y": 0.2},
-                      {"x": 0.8, "y": 0.8}
+                      {
+                        "x": 0.29,
+                        "y": 0.68
+                      },
+                      {
+                        "x": 0.2767,
+                        "y": 0.5567
+                      },
+                      {
+                        "x": 0.33,
+                        "y": 0.4467
+                      },
+                      {
+                        "x": 0.4667,
+                        "y": 0.42
+                      },
+                      {
+                        "x": 0.5267,
+                        "y": 0.53
+                      }
                     ],
                     "resultImage": "assets/papers/zhaozhou-bridge/arch-sketch-result.png"
                   }
@@ -151,8 +184,8 @@
                     "description": "需包含完整的门楼建筑和周边环境",
                     "candidates": [
                       "assets/papers/zhaozhou-bridge/gatehouse-color.png",
-                      "assets/papers/zhaozhou-bridge/wrong-1.jpeg",
-                      "assets/papers/zhaozhou-bridge/wrong-2.jpeg"
+                      "assets/papers/zhaozhou-bridge/arch-color.png",
+                      "assets/papers/zhaozhou-bridge/side-color.png"
                     ],
                     "correctIndex": 0,
                     "grayscaleImage": "assets/papers/zhaozhou-bridge/gatehouse-bw.jpeg"
@@ -205,8 +238,14 @@
                     "answer": 2.4,
                     "unit": "米",
                     "points": [
-                      {"x": 0.45, "y": 0.35},
-                      {"x": 0.55, "y": 0.08}
+                      {
+                        "x": 0.45,
+                        "y": 0.35
+                      },
+                      {
+                        "x": 0.55,
+                        "y": 0.08
+                      }
                     ],
                     "tolerance": 0.2,
                     "targetImage": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
@@ -227,7 +266,9 @@
                   "src": "assets/papers/wenyuan-pavilion/shanhua-color.png",
                   "grayscaleSrc": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
                   "caption": "文渊阁山花上檐彩色恢复图",
-                  "relatedBlanks": ["blank-1-1"]
+                  "relatedBlanks": [
+                    "blank-1-1"
+                  ]
                 }
               ]
             }
@@ -254,8 +295,14 @@
                     "answer": 2.4,
                     "unit": "米",
                     "points": [
-                      {"x": 0.25, "y": 0.95},
-                      {"x": 0.25, "y": 0.05}
+                      {
+                        "x": 0.25,
+                        "y": 0.95
+                      },
+                      {
+                        "x": 0.25,
+                        "y": 0.05
+                      }
                     ],
                     "tolerance": 0.15,
                     "targetImage": "assets/papers/wenyuan-pavilion/zoulang-bw.jpeg",
@@ -276,7 +323,9 @@
                   "src": "assets/papers/wenyuan-pavilion/zoulang-color.png",
                   "grayscaleSrc": "assets/papers/wenyuan-pavilion/zoulang-bw.jpeg",
                   "caption": "文渊阁走廊彩色恢复图",
-                  "relatedBlanks": ["blank-2-1"]
+                  "relatedBlanks": [
+                    "blank-2-1"
+                  ]
                 }
               ]
             }
@@ -303,8 +352,14 @@
                     "answer": 3.2,
                     "unit": "米",
                     "points": [
-                      {"x": 0.12, "y": 0.2},
-                      {"x": 0.12, "y": 0.88}
+                      {
+                        "x": 0.12,
+                        "y": 0.2
+                      },
+                      {
+                        "x": 0.12,
+                        "y": 0.88
+                      }
                     ],
                     "tolerance": 0.2,
                     "targetImage": "assets/papers/wenyuan-pavilion/neibu-bw.jpeg",
@@ -325,7 +380,9 @@
                   "src": "assets/papers/wenyuan-pavilion/neibu-color.png",
                   "grayscaleSrc": "assets/papers/wenyuan-pavilion/neibu-bw.jpeg",
                   "caption": "文渊阁内部彩色恢复图",
-                  "relatedBlanks": ["blank-3-1"]
+                  "relatedBlanks": [
+                    "blank-3-1"
+                  ]
                 }
               ]
             },
@@ -346,9 +403,30 @@
                     "prompt": "梁架斗拱结构",
                     "targetImage": "assets/papers/wenyuan-pavilion/dougong-sketch-target.png",
                     "keyPoints": [
-                      {"x": 0.2, "y": 0.35},
-                      {"x": 0.5, "y": 0.15},
-                      {"x": 0.8, "y": 0.35}
+                      {
+                        "x": 0.2045,
+                        "y": 0.3467
+                      },
+                      {
+                        "x": 0.1951,
+                        "y": 0.1633
+                      },
+                      {
+                        "x": 0.3246,
+                        "y": 0.1233
+                      },
+                      {
+                        "x": 0.5047,
+                        "y": 0.1233
+                      },
+                      {
+                        "x": 0.6473,
+                        "y": 0.1133
+                      },
+                      {
+                        "x": 0.6698,
+                        "y": 0.29
+                      }
                     ],
                     "resultImage": "assets/papers/wenyuan-pavilion/dougong-sketch-result.png"
                   }
