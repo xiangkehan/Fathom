@@ -163,7 +163,7 @@ class App {
     // 初始化音频播放器
     const audioPlayerContainer = document.getElementById('audio-player') as HTMLDivElement;
     if (audioPlayerContainer) {
-      new AudioPlayer(audioPlayerContainer);
+      new AudioPlayer(audioPlayerContainer, eventBus);
     }
 
     // 初始化 NFC 桥接（接收手机 NFC 数据）
