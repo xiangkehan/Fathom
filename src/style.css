@@ -218,6 +218,99 @@ html, body {
   height: 100%;
 }
 
+/* 音频播放器 */
+#audio-player {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-ui-audio, 68);
+  height: 28px;
+  padding: 0 10px;
+  background: rgba(45, 55, 65, 0.8);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+#audio-player:hover {
+  background: rgba(55, 68, 80, 0.9);
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+#audio-player:active {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 播放图标 */
+.audio-icon {
+  width: 10px;
+  height: 10px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.audio-icon::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 8px solid #93c5fd;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.audio-icon.playing::before {
+  width: 3px;
+  height: 10px;
+  border: none;
+  background: #93c5fd;
+  left: 0;
+}
+
+.audio-icon.playing::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 0;
+  width: 3px;
+  height: 10px;
+  background: #93c5fd;
+}
+
+/* 提示文字 */
+.audio-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: rgba(45, 55, 65, 0.9);
+  color: #f8f5f0;
+  font-size: 11px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+#audio-player:hover .audio-tooltip {
+  opacity: 1;
+}
+
 /* 响应式调整 */
 @media (max-width: 768px) {
   #video-preview {
