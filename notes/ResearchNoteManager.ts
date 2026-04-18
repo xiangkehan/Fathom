@@ -590,7 +590,8 @@ export class ResearchNoteManager {
     if (!blankConfig || blankConfig.config.tool !== ToolType.RULER) return;
 
     const rulerConfig = blankConfig.config as RulerBlankConfig;
-    const measuredValue = data.value;
+    // 显示配置中的标准答案
+    const measuredValue = rulerConfig.answer;
 
     // 无论答案是否正确，都显示数值气泡
     this.showValueBubble(measuredValue, rulerConfig.unit);
