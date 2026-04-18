@@ -18,7 +18,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: false,
     maxDisplayMs: 6000,
     minDisplayMs: 1500,
-    loopDurationMs: 3000,
+    animationDurationMs: 3000,
   },
   [FeatureType.OPEN_NOTES]: {
     mediaSrc: `${ASSETS_BASE}/open_notes.svg`,
@@ -29,7 +29,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: true,
     maxDisplayMs: 6000,
     minDisplayMs: 1500,
-    loopDurationMs: 3000,
+    animationDurationMs: 3500,
   },
   [FeatureType.CLOSE_NOTES]: {
     mediaSrc: `${ASSETS_BASE}/close_notes.svg`,
@@ -40,7 +40,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: true,
     maxDisplayMs: 4000,
     minDisplayMs: 1000,
-    loopDurationMs: 2500,
+    animationDurationMs: 2000,
   },
   [FeatureType.SELECT_NOTES]: {
     mediaSrc: `${ASSETS_BASE}/select_notes.svg`,
@@ -51,7 +51,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: true,
     maxDisplayMs: 6000,
     minDisplayMs: 1500,
-    loopDurationMs: 3000,
+    animationDurationMs: 3000,
   },
   [FeatureType.MEASUREMENT]: {
     mediaSrc: `${ASSETS_BASE}/measurement.svg`,
@@ -62,7 +62,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: true,
     maxDisplayMs: 8000,
     minDisplayMs: 2000,
-    loopDurationMs: 4000,
+    animationDurationMs: 4000,
   },
   [FeatureType.SKETCH]: {
     mediaSrc: `${ASSETS_BASE}/sketch.svg`,
@@ -73,7 +73,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: true,
     maxDisplayMs: 8000,
     minDisplayMs: 2000,
-    loopDurationMs: 4000,
+    animationDurationMs: 4500,
   },
   [FeatureType.CAMERA]: {
     mediaSrc: `${ASSETS_BASE}/camera.svg`,
@@ -84,7 +84,7 @@ export const HINT_CONTENTS: Record<FeatureType, HintContent> = {
     supportSink: true,
     maxDisplayMs: 8000,
     minDisplayMs: 2000,
-    loopDurationMs: 4000,
+    animationDurationMs: 4000,
   },
 };
 

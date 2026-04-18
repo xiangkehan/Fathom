@@ -54,8 +54,8 @@ export interface HintContent {
   maxDisplayMs: number;
   /** 最少停留时长 (ms)，防止过早下沉 */
   minDisplayMs: number;
-  /** 动画循环周期 (ms)，用于 SVG 动画计算循环次数 */
-  loopDurationMs: number;
+  /** SVG 动画实际播放时长 (ms)，播完一遍后自动下沉 */
+  animationDurationMs: number;
 }
 
 /** 构造参数 */

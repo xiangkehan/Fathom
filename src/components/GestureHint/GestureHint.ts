@@ -50,8 +50,7 @@ export class GestureHint {
   private sinkDelayTimeoutId: number | null = null;
   private hasMouseMoved: boolean = false;
 
-  // 中央提示进入时间，用于判断是否至少播放完一遍动画
-  private centerEntryTime: number = 0;
+  // 动画播完自动下沉，不再需要记录进入时间
 
   // 动画
   private sinkingAbortController: AbortController | null = null;
@@ -362,6 +361,7 @@ export class GestureHint {
 
   /**
    * 用户尝试操作
+   * 动画播完一遍后自动下沉，用户操作不再触发下沉
    */
   private action(feature: FeatureType): void {
     const state = this.featureStates.get(feature)!;
@@ -369,32 +369,13 @@ export class GestureHint {
 
     if (this.layoutState === LayoutState.CENTER && this.currentFeature === feature) {
       const content = HINT_CONTENTS[feature];
-      if (content.supportSink) {
-        const elapsed = performance.now() - this.centerEntryTime;
-        const hasPlayedOneLoop = state.loopCount >= 1 || elapsed >= content.loopDurationMs;
-        if (hasPlayedOneLoop) {
-          this.startSinking(feature);
-        } else {
-          // 延迟到至少播放完一遍再下沉
-          const remaining = Math.max(content.loopDurationMs - elapsed, 50);
-          if (this.sinkDelayTimeoutId !== null) {
-            window.clearTimeout(this.sinkDelayTimeoutId);
-          }
-          this.sinkDelayTimeoutId = window.setTimeout(() => {
-            this.sinkDelayTimeoutId = null;
-            if (this.layoutState === LayoutState.CENTER && this.currentFeature === feature) {
-              const ftState = this.featureStates.get(feature)!;
-              if (ftState.isActive) {
-                this.startSinking(feature);
-              }
-            }
-          }, remaining);
-        }
-      } else {
+      if (!content.supportSink) {
+        // 不支持下沉的提示，用户操作后立即隐藏
         this.hideCenter();
         this.layoutState = LayoutState.IDLE;
         state.isActive = false;
       }
+      // supportSink 为 true 的由定时器自动下沉，用户操作不干预
     }
   }
 
@@ -407,6 +388,8 @@ export class GestureHint {
     state.isActive = false;
 
     if (this.currentFeature !== feature) return;
+
+    this.clearTimers();
 
     if (this.layoutState === LayoutState.CENTER) {
       this.hideCenter();
@@ -437,7 +420,6 @@ export class GestureHint {
     this.centerOverlay.style.opacity = '1';
     this.centerCard.style.opacity = '1';
     this.centerCard.style.transform = 'scale(1)';
-    this.centerEntryTime = performance.now();
 
     // 启动计时器
     this.startTimers(feature);
@@ -485,32 +467,31 @@ export class GestureHint {
 
   /**
    * 启动中央提示的计时器
+   * 动画播完一遍后自动下沉，maxDisplayMs 作为兜底
    */
   private startTimers(feature: FeatureType): void {
     this.clearTimers();
     const content = HINT_CONTENTS[feature];
     const state = this.featureStates.get(feature)!;
 
-    // loop 计数器（用于 SVG 动画）
+    // loop 计数器（仅记录，不再触发 action）
     state.loopCount = 0;
-    if (content.loopDurationMs > 0) {
+    if (content.animationDurationMs > 0) {
       this.loopIntervalId = window.setInterval(() => {
         state.loopCount++;
-        if (state.loopCount >= 3) {
-          this.action(feature);
-        }
-      }, content.loopDurationMs);
+      }, content.animationDurationMs);
     }
 
-    // 最少停留时间
-    this.minTimeoutId = window.setTimeout(() => {
-      // 到达最小停留时间，但不做任何事，仅作为 action 的前置条件之一
-      // 实际上 action 时会检查是否已满足最小停留时间
-    }, content.minDisplayMs);
-
-    // 最大停留时间
+    // 动画播完一遍后自动下沉（核心变更）
     this.maxTimeoutId = window.setTimeout(() => {
-      this.action(feature);
+      this.startSinking(feature);
+    }, content.animationDurationMs);
+
+    // 最大停留时间兜底（保留）
+    this.sinkDelayTimeoutId = window.setTimeout(() => {
+      if (this.layoutState === LayoutState.CENTER && this.currentFeature === feature) {
+        this.startSinking(feature);
+      }
     }, content.maxDisplayMs);
   }
 
