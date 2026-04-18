@@ -67,7 +67,7 @@
                   "width": 60,
                   "config": {
                     "tool": "ruler",
-                    "answer": 18.0,
+                    "answer": 3.8,
                     "unit": "米",
                     "points": [
                       {"x": 0.25, "y": 0.4},
@@ -251,7 +251,7 @@
                   "width": 60,
                   "config": {
                     "tool": "ruler",
-                    "answer": 2.6,
+                    "answer": 2.4,
                     "unit": "米",
                     "points": [
                       {"x": 0.25, "y": 0.95},
@@ -300,7 +300,7 @@
                   "width": 60,
                   "config": {
                     "tool": "ruler",
-                    "answer": 4.0,
+                    "answer": 3.2,
                     "unit": "米",
                     "points": [
                       {"x": 0.12, "y": 0.2},
