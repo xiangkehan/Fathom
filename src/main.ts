@@ -21,6 +21,7 @@ import {
   Z_LAYER_TOOL_SNAP_INDICATOR,
   Z_LAYER_HAND_VIRTUAL,
   Z_LAYER_UI_VIDEO_PREVIEW,
+  Z_LAYER_UI_AUDIO,
   Z_LAYER_UI_HINTS,
   Z_LAYER_UI_TOOLTIP,
   Z_LAYER_PANEL_CLOSE_ZONE,
@@ -29,6 +30,7 @@ import {
   Z_LAYER_CONTROL_BUTTONS,
   Z_LAYER_EFFECT_FLASH,
 } from './config/index.js';
+import { AudioPlayer } from './components/AudioPlayer.js';
 
 /**
  * 注入CSS变量 - 将z-index配置同步到CSS
@@ -61,6 +63,7 @@ function injectZIndexVariables(): void {
 
   // UI层
   root.style.setProperty('--z-ui-video-preview', String(Z_LAYER_UI_VIDEO_PREVIEW));
+  root.style.setProperty('--z-ui-audio', String(Z_LAYER_UI_AUDIO));
   root.style.setProperty('--z-ui-hints', String(Z_LAYER_UI_HINTS));
   root.style.setProperty('--z-ui-tooltip', String(Z_LAYER_UI_TOOLTIP));
 
@@ -156,6 +159,12 @@ class App {
     // 绑定"重新开始"按钮事件
     const resetBtn = document.getElementById('reset-btn');
     resetBtn?.addEventListener('click', () => this.resetAllProgress());
+
+    // 初始化音频播放器
+    const audioPlayerContainer = document.getElementById('audio-player') as HTMLDivElement;
+    if (audioPlayerContainer) {
+      new AudioPlayer(audioPlayerContainer);
+    }
 
     // 初始化 NFC 桥接（接收手机 NFC 数据）
     this.nfcBridge = new NfcBridge();
