@@ -1,8 +1,11 @@
 /**
  * 音频播放器组件
- * 
- * 全局BGM播放器，底部可视化波形，点击切换播放/暂停
+ *
+ * 全局BGM播放器，底部可视化波形，点击/捏合切换播放和暂停
  */
+
+import type { Emitter } from 'mitt';
+import type { Events, GestureStartData } from '../core/EventBus.js';
 
 export class AudioPlayer {
   private container: HTMLElement;
@@ -18,8 +21,15 @@ export class AudioPlayer {
   private iconEl: HTMLElement;
   private tooltipEl: HTMLElement;
 
-  constructor(container: HTMLElement) {
+  // 手势相关
+  private eventBus: Emitter<Events>;
+  private gestureCooldown = false;
+  private readonly GESTURE_COOLDOWN_MS = 800;
+  private isHovering = false;
+
+  constructor(container: HTMLElement, eventBus: Emitter<Events>) {
     this.container = container;
+    this.eventBus = eventBus;
 
     // 创建音频元素
     this.audio = document.createElement('audio');
@@ -52,8 +62,138 @@ export class AudioPlayer {
     // 绑定点击
     this.container.addEventListener('click', () => this.toggle());
 
+    // 绑定手势事件
+    this.bindGestureEvents();
+
     // 初始绘制静止状态
     this.drawStatic();
+  }
+
+  /**
+   * 绑定捏合手势事件
+   * 参考测量题/拍摄题/素描题的手势交互模式
+   */
+  private bindGestureEvents(): void {
+    // 监听捏合开始事件，检测是否命中播放器区域
+    this.eventBus.on('gesture:pinch:start', (data: GestureStartData) => {
+      this.onGesturePinchStart(data);
+    });
+
+    // 监听捏合持续事件，用于悬停高亮提示
+    this.eventBus.on('gesture:pinch', (data) => {
+      this.onGesturePinchHover(data);
+    });
+
+    // 监听捏合结束事件，清除悬停状态
+    this.eventBus.on('gesture:pinch:end', () => {
+      this.clearHoverState();
+    });
+  }
+
+  /**
+   * 处理捏合开始手势
+   * 将归一化坐标转换为屏幕坐标，检测是否命中播放器
+   */
+  private onGesturePinchStart(data: GestureStartData): void {
+    if (this.gestureCooldown) return;
+
+    const hands = data.hands || [];
+
+    for (const gesture of hands) {
+      const pinch = gesture.pinch;
+      if (!pinch || !pinch.isPinched) continue;
+
+      // 将归一化坐标转为屏幕坐标
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+
+      // 检测是否命中播放器区域
+      if (this.isHit(screenX, screenY)) {
+        this.toggle();
+        this.showGestureFeedback();
+        this.startCooldown();
+        break; // 一只手命中即可，避免双手同时触发
+      }
+    }
+  }
+
+  /**
+   * 检测坐标是否命中播放器区域
+   * 命中区域比视觉尺寸稍大，便于手势操作
+   */
+  private isHit(x: number, y: number): boolean {
+    const rect = this.container.getBoundingClientRect();
+    // 扩展命中区域：上下左右各增加12px的容错
+    const padding = 12;
+    return (
+      x >= rect.left - padding &&
+      x <= rect.right + padding &&
+      y >= rect.top - padding &&
+      y <= rect.bottom + padding
+    );
+  }
+
+  /**
+   * 手势命中时的视觉反馈
+   */
+  private showGestureFeedback(): void {
+    this.container.style.transform = 'translateX(-50%) scale(1.15)';
+    this.container.style.boxShadow = '0 0 16px rgba(96, 165, 250, 0.6)';
+
+    setTimeout(() => {
+      this.container.style.transform = '';
+      this.container.style.boxShadow = '';
+    }, 250);
+  }
+
+  /**
+   * 处理捏合持续悬停
+   * 当捏合位置靠近播放器时给出视觉提示
+   */
+  private onGesturePinchHover(data: { gestures: any[] }): void {
+    const gestures = data.gestures || [];
+    let anyHovering = false;
+
+    for (const gesture of gestures) {
+      const pinch = gesture.pinch;
+      if (!pinch || !pinch.isPinched) continue;
+
+      const screenX = pinch.center.x * window.innerWidth;
+      const screenY = pinch.center.y * window.innerHeight;
+
+      if (this.isHit(screenX, screenY)) {
+        anyHovering = true;
+        break;
+      }
+    }
+
+    if (anyHovering && !this.isHovering) {
+      this.isHovering = true;
+      this.container.classList.add('audio-hover');
+    } else if (!anyHovering && this.isHovering) {
+      this.isHovering = false;
+      this.container.classList.remove('audio-hover');
+    }
+  }
+
+  /**
+   * 清除悬停高亮状态
+   */
+  private clearHoverState(): void {
+    if (this.isHovering) {
+      this.isHovering = false;
+      this.container.classList.remove('audio-hover');
+    }
+  }
+
+  /**
+   * 启动手势冷却，防止快速重复触发
+   */
+  private startCooldown(): void {
+    this.gestureCooldown = true;
+    setTimeout(() => {
+      this.gestureCooldown = false;
+    }, this.GESTURE_COOLDOWN_MS);
   }
 
   /**
@@ -173,5 +313,19 @@ export class AudioPlayer {
       ctx.fillStyle = 'rgba(96, 165, 250, 0.35)';
       ctx.fillRect(x, y, barWidth, barHeight);
     }
+  }
+
+  /**
+   * 销毁资源
+   */
+  dispose(): void {
+    if (this.animationId) {
+      cancelAnimationFrame(this.animationId);
+    }
+    this.audio.pause();
+    this.audio.src = '';
+    this.audio.remove();
+    this.audioCtx?.close();
+    this.eventBus.off('gesture:pinch:start');
   }
 }
