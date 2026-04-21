@@ -50,6 +50,11 @@ export class ResearchNoteManager {
   // 目标建筑图像元素（测量题用）
   private targetImageElement: HTMLImageElement | null = null;
 
+  // 当前测量题配置（用于实时计算和评分）
+  private currentRulerConfig: RulerBlankConfig | null = null;
+  // 转换比例（主答案距离 / 主答案相对距离）
+  private rulerScale: number | null = null;
+
   // 进度存储key前缀（v2格式支持详细进度）
   private static readonly PROGRESS_KEY_PREFIX = 'fathom_paper_v2_progress_';
   // 会话状态存储key
@@ -349,8 +354,8 @@ export class ResearchNoteManager {
    */
   private initValueBubble(): void {
     this.valueBubble = new ValueBubble({
-      onSubmit: (blankId: string, value: number) => {
-        this.submitAnswer(blankId, value);
+      onSubmit: (blankId: string, value: number): boolean => {
+        return this.handleMeasurementSubmit(blankId, value);
       },
       onCancel: () => {
         console.log('[ResearchNoteManager] 数值气泡取消');
@@ -420,9 +425,9 @@ export class ResearchNoteManager {
       this.loadPaper(paper.id);
     });
 
-    // 监听营造尺测量完成事件
-    this.eventBus.on('tool:ruler:measurement:complete', (data: any) => {
-      this.onRulerMeasurementComplete(data);
+    // 监听营造尺实时测量更新事件
+    this.eventBus.on('tool:ruler:measurement:update', (data: any) => {
+      this.onRulerMeasurementUpdate(data);
     });
 
     // 监听文献完成事件
@@ -484,18 +489,21 @@ export class ResearchNoteManager {
 
     // 1. 显示建筑图片覆盖层
     this.showTargetImage(config.targetImage);
-    this.showTargetImage(config.targetImage);
 
-    // 2. 将相对坐标(0-1)转换为屏幕坐标
+    // 2. 存储当前测量题配置并计算转换比例
+    this.currentRulerConfig = config;
+    this.rulerScale = this.calculateScale(config);
+
+    // 3. 将相对坐标(0-1)转换为屏幕坐标
     const screenPoints = this.convertPointsToScreen(config.points);
 
-    // 3. 发射事件通知 ToolManager 激活尺子
+    // 4. 发射事件通知 ToolManager 激活尺子
     this.eventBus.emit('tool:ruler:activate', {
       blankId,
       snapPoints: screenPoints
     });
 
-    console.log('[ResearchNoteManager] 尺子激活事件已发送:', blankId);
+    console.log('[ResearchNoteManager] 尺子激活事件已发送:', blankId, 'scale:', this.rulerScale);
   }
 
   /**
@@ -535,7 +543,7 @@ export class ResearchNoteManager {
   /**
    * 将相对坐标(0-1)转换为屏幕坐标
    */
-  private convertPointsToScreen(points: [Point, Point]): { x: number; y: number }[] {
+  private convertPointsToScreen(points: Point[]): { x: number; y: number }[] {
     const screenWidth = window.innerWidth;
     const screenHeight = window.innerHeight;
 
@@ -581,20 +589,111 @@ export class ResearchNoteManager {
   }
 
   /**
-   * 营造尺测量完成
+   * 计算转换比例（主答案距离 / 主答案相对距离）
    */
-  private onRulerMeasurementComplete(data: any): void {
-    if (!this.selectedBlankId) return;
+  private calculateScale(config: RulerBlankConfig): number {
+    const primaryAnswer = config.answers[0];
+    const p1 = config.points[primaryAnswer.pointIndices[0]];
+    const p2 = config.points[primaryAnswer.pointIndices[1]];
+    const relativeDistance = Math.sqrt(
+      Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2)
+    );
+    return primaryAnswer.distance / relativeDistance;
+  }
 
-    const blankConfig = this.findBlankConfig(this.selectedBlankId);
-    if (!blankConfig || blankConfig.config.tool !== ToolType.RULER) return;
+  /**
+   * 屏幕坐标转相对坐标
+   */
+  private screenToRelative(screenPos: { x: number; y: number }): Point | null {
+    if (!this.targetImageElement) return null;
+    const rect = this.targetImageElement.getBoundingClientRect();
+    return {
+      x: (screenPos.x - rect.left) / rect.width,
+      y: (screenPos.y - rect.top) / rect.height
+    };
+  }
 
-    const rulerConfig = blankConfig.config as RulerBlankConfig;
-    // 显示配置中的标准答案
-    const measuredValue = rulerConfig.answer;
+  /**
+   * 查找匹配的答案配置
+   */
+  private findMatchingAnswer(idxA: number, idxB: number): import('../paper/types.js').RulerAnswerConfig | null {
+    if (!this.currentRulerConfig) return null;
+    for (const answer of this.currentRulerConfig.answers) {
+      const indices = answer.pointIndices;
+      if ((indices[0] === idxA && indices[1] === idxB) ||
+          (indices[0] === idxB && indices[1] === idxA)) {
+        return answer;
+      }
+    }
+    return null;
+  }
 
-    // 无论答案是否正确，都显示数值气泡
-    this.showValueBubble(measuredValue, rulerConfig.unit);
+  /**
+   * 评估测量结果
+   */
+  private evaluateMeasurement(
+    endpointA: { x: number; y: number },
+    endpointB: { x: number; y: number },
+    answer: import('../paper/types.js').RulerAnswerConfig
+  ): { valid: boolean; score: number; displayValue: number } {
+    if (!this.currentRulerConfig || !this.targetImageElement || this.rulerScale === null) {
+      return { valid: false, score: 0, displayValue: 0 };
+    }
+
+    const tolerance = this.currentRulerConfig.tolerance ?? 30;
+    const upperToleranceRatio = this.currentRulerConfig.upperToleranceRatio ?? 0.2;
+
+    // 获取目标点屏幕坐标
+    const screenPoints = this.convertPointsToScreen(this.currentRulerConfig.points);
+    const targetA = screenPoints[answer.pointIndices[0]];
+    const targetB = screenPoints[answer.pointIndices[1]];
+
+    // 检查端点容差
+    const distA = Math.sqrt(Math.pow(endpointA.x - targetA.x, 2) + Math.pow(endpointA.y - targetA.y, 2));
+    const distB = Math.sqrt(Math.pow(endpointB.x - targetB.x, 2) + Math.pow(endpointB.y - targetB.y, 2));
+    if (distA > tolerance || distB > tolerance) {
+      return { valid: false, score: 0, displayValue: 0 };
+    }
+
+    // 计算显示值
+    const relA = this.screenToRelative(endpointA);
+    const relB = this.screenToRelative(endpointB);
+    if (!relA || !relB) {
+      return { valid: false, score: 0, displayValue: 0 };
+    }
+    const relativeDistance = Math.sqrt(Math.pow(relB.x - relA.x, 2) + Math.pow(relB.y - relA.y, 2));
+    const displayValue = relativeDistance * this.rulerScale;
+
+    // 计算得分
+    const deviation = Math.abs(displayValue - answer.distance);
+    const upperTolerance = answer.distance * upperToleranceRatio;
+    const score = Math.max(0, 100 * (1 - deviation / upperTolerance));
+
+    return { valid: true, score, displayValue };
+  }
+
+  /**
+   * 营造尺实时测量更新
+   */
+  private onRulerMeasurementUpdate(data: any): void {
+    if (!this.selectedBlankId || !this.currentRulerConfig || this.rulerScale === null) return;
+
+    const relA = this.screenToRelative(data.endpointA);
+    const relB = this.screenToRelative(data.endpointB);
+    if (!relA || !relB) return;
+
+    const relativeDistance = Math.sqrt(
+      Math.pow(relB.x - relA.x, 2) + Math.pow(relB.y - relA.y, 2)
+    );
+    const displayValue = relativeDistance * this.rulerScale;
+
+    // 如果气泡未显示，先显示它（使用当前实际位置计算的值）
+    if (!this.valueBubble || !this.valueBubble.isVisible()) {
+      this.showValueBubble(displayValue, this.currentRulerConfig.unit);
+    } else {
+      // 更新气泡数值
+      this.valueBubble.updateValue(displayValue);
+    }
   }
 
   /**
@@ -652,6 +751,55 @@ export class ResearchNoteManager {
     this.selectedBlankId = null;
     
     console.log(`[ResearchNoteManager] 测量题任务已清理: ${blankId}`);
+  }
+
+  /**
+   * 处理测量题提交（由 ValueBubble 调用）
+   * 返回 true 表示提交成功，false 表示提交失败（触发弹回）
+   */
+  private handleMeasurementSubmit(blankId: string, _value: number): boolean {
+    // 获取当前尺子端点的吸附信息
+    // 需要从 ToolManager 获取当前尺子状态
+    // 这里通过事件总线获取最新的尺子状态
+    const toolState = this.toolManager.getRulerToolState?.();
+    if (!toolState || !this.currentRulerConfig) return false;
+
+    const snappedToA = toolState.snappedToA;
+    const snappedToB = toolState.snappedToB;
+
+    // 检查是否吸附到预定义点
+    if (!snappedToA || !snappedToB) {
+      console.log('[ResearchNoteManager] 端点未吸附到预定义点，提交失败');
+      return false;
+    }
+
+    // 解析 markerId 获取点索引（格式：marker-{index}）
+    const idxA = parseInt(snappedToA.replace('marker-', ''), 10);
+    const idxB = parseInt(snappedToB.replace('marker-', ''), 10);
+    if (isNaN(idxA) || isNaN(idxB)) return false;
+
+    // 查找匹配的答案
+    const matchedAnswer = this.findMatchingAnswer(idxA, idxB);
+    if (!matchedAnswer) {
+      console.log('[ResearchNoteManager] 未找到匹配的答案配置');
+      return false;
+    }
+
+    // 评估测量结果
+    const result = this.evaluateMeasurement(
+      toolState.endpointA,
+      toolState.endpointB,
+      matchedAnswer
+    );
+
+    if (!result.valid) {
+      console.log('[ResearchNoteManager] 测量结果不合格');
+      return false;
+    }
+
+    // 提交答案
+    this.submitAnswer(blankId, result.displayValue);
+    return true;
   }
 
   /**

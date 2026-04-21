@@ -1324,6 +1324,22 @@ export class ToolManager {
   }
 
   /**
+   * 获取营造尺端点状态
+   */
+  getRulerToolState(): {
+    endpointA: { x: number; y: number };
+    endpointB: { x: number; y: number };
+    snappedToA?: string;
+    snappedToB?: string;
+  } | null {
+    const rulerTool = this.tools.get(ToolType.RULER);
+    if (rulerTool && rulerTool instanceof RulerTool) {
+      return rulerTool.getEndpointState();
+    }
+    return null;
+  }
+
+  /**
    * 获取轮盘状态
    */
   getWheelState(): ToolWheelState {

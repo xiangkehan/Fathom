@@ -70,19 +70,31 @@ export interface TextSegment extends BaseSegment {
 }
 
 /**
+ * 测量题答案配置
+ */
+export interface RulerAnswerConfig {
+  /** 答案距离（米） */
+  distance: number;
+  /** 对应可选点索引对 */
+  pointIndices: [number, number];
+}
+
+/**
  * 测量题填空配置
  */
 export interface RulerBlankConfig {
   /** 工具类型 */
   tool: ToolType.RULER;
-  /** 正确答案（营造尺总分） */
-  answer: number;
+  /** 可选测量点坐标（相对图片比例 0-1） */
+  points: Point[];
+  /** 答案配置列表（第一个为主答案，用于计算转换比例） */
+  answers: RulerAnswerConfig[];
   /** 单位 */
   unit: string;
-  /** 测量点坐标（相对图片比例 0-1） */
-  points: [Point, Point];
-  /** 误差容忍度（分） */
+  /** 端点容差（像素，默认30） */
   tolerance?: number;
+  /** 上容差比例（默认0.2，即20%） */
+  upperToleranceRatio?: number;
   /** 目标建筑图像路径 */
   targetImage: string;
   /** 图片描述（可选） */

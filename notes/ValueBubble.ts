@@ -46,7 +46,8 @@ export interface Rect {
 
 /** 事件回调 */
 export interface ValueBubbleCallbacks {
-  onSubmit?: (blankId: string, value: number) => void;
+  /** 提交回调，返回 true 表示提交成功，false 表示提交失败（触发弹回） */
+  onSubmit?: (blankId: string, value: number) => boolean;
   onCancel?: () => void;
   onStateChange?: (from: BubbleState, to: BubbleState) => void;
   onCheckTarget?: (blankId: string, position: Point) => boolean;
@@ -180,6 +181,14 @@ export class ValueBubble {
     this.transitionTo(BubbleState.DISAPPEARING);
   }
   
+  /**
+   * 更新显示数值
+   */
+  updateValue(value: number): void {
+    this.value = value;
+    this.updateContent();
+  }
+
   /**
    * 返回到指定位置（弹回动画）
    */
@@ -510,11 +519,36 @@ export class ValueBubble {
     this.position = targetCenter;
     this.updatePosition();
 
-    // 触发提交回调
+    // 触发提交回调，根据返回值决定成功或弹回
     this.animationTimer = window.setTimeout(() => {
-      this.callbacks.onSubmit?.(this.blankId, this.value);
-      this.transitionTo(BubbleState.HIDDEN);
+      const success = this.callbacks.onSubmit?.(this.blankId, this.value) ?? false;
+      if (success) {
+        this.transitionTo(BubbleState.HIDDEN);
+      } else {
+        // 提交失败，触发红色闪烁并弹回
+        this.flashRed();
+        this.transitionTo(BubbleState.RETURNING);
+      }
     }, 300);
+  }
+
+  /**
+   * 红色闪烁动画
+   */
+  private flashRed(): void {
+    if (!this.element) return;
+
+    const content = this.element.querySelector('.value-bubble-content') as HTMLElement;
+    if (!content) return;
+
+    content.style.transition = 'background-color 0.15s ease';
+    content.style.backgroundColor = '#ef4444';
+
+    window.setTimeout(() => {
+      if (content) {
+        content.style.backgroundColor = '';
+      }
+    }, 200);
   }
   
   /**

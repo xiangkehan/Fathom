@@ -23,24 +23,30 @@
                   "type": "blank",
                   "id": "blank-1-1",
                   "width": 60,
-                  "config": {
-                    "tool": "ruler",
-                    "answer": 37.0,
-                    "unit": "米",
-                    "points": [
-                      {
-                        "x": 0.0925,
-                        "y": 0.5433
-                      },
-                      {
-                        "x": 0.7962,
-                        "y": 0.5833
-                      }
-                    ],
-                    "tolerance": 1.0,
-                    "targetImage": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
-                    "description": "赵州桥侧面全景图"
-                  }
+                    "config": {
+                      "tool": "ruler",
+                      "points": [
+                        {
+                          "x": 0.0925,
+                          "y": 0.5433
+                        },
+                        {
+                          "x": 0.7962,
+                          "y": 0.5833
+                        }
+                      ],
+                      "answers": [
+                        {
+                          "distance": 37.0,
+                          "pointIndices": [0, 1]
+                        }
+                      ],
+                      "tolerance": 30,
+                      "upperToleranceRatio": 0.2,
+                      "unit": "米",
+                      "targetImage": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
+                      "description": "赵州桥侧面全景图"
+                    }
                 },
                 {
                   "type": "text",
@@ -73,24 +79,30 @@
                   "type": "blank",
                   "id": "blank-1-2",
                   "width": 60,
-                  "config": {
-                    "tool": "ruler",
-                    "answer": 3.8,
-                    "unit": "米",
-                    "points": [
-                      {
-                        "x": 0.2523,
-                        "y": 0.3967
-                      },
-                      {
-                        "x": 0.7508,
-                        "y": 0.38
-                      }
-                    ],
-                    "tolerance": 0.5,
-                    "targetImage": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",
-                    "description": "安济桥北端小券特写图"
-                  }
+                    "config": {
+                      "tool": "ruler",
+                      "points": [
+                        {
+                          "x": 0.2523,
+                          "y": 0.3967
+                        },
+                        {
+                          "x": 0.7508,
+                          "y": 0.38
+                        }
+                      ],
+                      "answers": [
+                        {
+                          "distance": 3.8,
+                          "pointIndices": [0, 1]
+                        }
+                      ],
+                      "tolerance": 30,
+                      "upperToleranceRatio": 0.2,
+                      "unit": "米",
+                      "targetImage": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",
+                      "description": "安济桥北端小券特写图"
+                    }
                 },
                 {
                   "type": "text",

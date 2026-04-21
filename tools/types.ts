@@ -202,8 +202,6 @@ export interface ToolEventHandlers {
 export enum EndpointState {
   /** 自由移动 */
   FREE = 'free',
-  /** 正在吸附（加载中） */
-  SNAPPING = 'snapping',
   /** 已固定 */
   FIXED = 'fixed'
 }
@@ -230,8 +228,6 @@ export interface Endpoint {
   state: EndpointState;
   /** 吸附到的标记点（如果已吸附） */
   snappedTo?: SnapPoint;
-  /** 加载进度 (0-1)，用于吸附时的圆形加载条 */
-  loadingProgress: number;
 }
 
 /**

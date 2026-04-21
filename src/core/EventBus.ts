@@ -57,6 +57,19 @@ type MeasurementData = {
   [key: string]: unknown;
 };
 
+type RulerMeasurementUpdateData = {
+  /** 像素距离 */
+  pixelDistance: number;
+  /** 端点A屏幕坐标 */
+  endpointA: { x: number; y: number };
+  /** 端点B屏幕坐标 */
+  endpointB: { x: number; y: number };
+  /** 端点A吸附的标记点ID */
+  snappedToA?: string;
+  /** 端点B吸附的标记点ID */
+  snappedToB?: string;
+};
+
 // 文献加载事件数据
 type PaperLoadedData = {
   paper: ResearchPaper;
@@ -227,6 +240,7 @@ type Events = {
   'measure:compass': MeasurementData;
   'measure:photo': MeasurementData;
   'tool:ruler:measurement:complete': MeasurementData;
+  'tool:ruler:measurement:update': RulerMeasurementUpdateData;
   // Paper 文献系统事件
   'paper:select': PaperSelectData;
   'paper:open': PaperOpenData;
@@ -281,6 +295,7 @@ export type {
   RulerActivateData,
   ResearchCompleteData,
   MeasurementCompletedData,
+  RulerMeasurementUpdateData,
   PaperTabHoverData,
   PaperCardHoverData,
   BlankHoverData,

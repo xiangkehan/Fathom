@@ -12,7 +12,7 @@
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../src/core/EventBus.js';
-import { Z_LAYER_TOOL_MEASUREMENT, Z_LAYER_TOOL_LOADING } from '../src/config/index.js';
+import { Z_LAYER_TOOL_MEASUREMENT } from '../src/config/index.js';
 import {
   ToolType,
   RulerToolState,
@@ -31,16 +31,14 @@ import { YINGZAO_UNITS } from './config.js';
 const CONFIG = {
   /** 端点半径 */
   ENDPOINT_RADIUS: 12,
-  /** 加载条半径 */
-  LOADING_RADIUS: 16,
   /** 吸附检测半径 */
   SNAP_RADIUS: 30,
-  /** 加载时间 (ms) */
-  LOADING_DURATION: 1000,
   /** 初始长度比例 (屏幕宽度的百分比) */
   INITIAL_LENGTH_RATIO: 0.2,
   /** 端点选择距离阈值 */
-  ENDPOINT_SELECT_DISTANCE: 50
+  ENDPOINT_SELECT_DISTANCE: 50,
+  /** 实时更新节流间隔 (ms) */
+  UPDATE_THROTTLE: 50
 };
 
 /**
@@ -88,11 +86,8 @@ export class RulerTool {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   
-  // 加载动画 - 每个端点独立
-  private endpointAnimations: {
-    A: number | null;
-    B: number | null;
-  } = { A: null, B: null };
+  // 实时更新节流
+  private lastUpdateTime: number = 0;
   
   constructor(config: RulerToolConfig) {
     this.config = config;
@@ -112,8 +107,7 @@ export class RulerTool {
     return {
       id,
       position: { x: 0, y: 0 },
-      state: EndpointState.FREE,
-      loadingProgress: 0
+      state: EndpointState.FREE
     };
   }
   
@@ -160,7 +154,7 @@ export class RulerTool {
   deactivate(): void {
     this.state = RulerToolState.IDLE;
     this.hideUI();
-    this.stopLoadingAnimation();
+    this.lastUpdateTime = 0;
     console.log('[RulerTool] 工具停用');
   }
   
@@ -175,15 +169,13 @@ export class RulerTool {
     this.endpointA = {
       id: 'A',
       position: { x: centerX - halfLength, y: centerY },
-      state: EndpointState.FREE,
-      loadingProgress: 0
+      state: EndpointState.FREE
     };
     
     this.endpointB = {
       id: 'B',
       position: { x: centerX + halfLength, y: centerY },
-      state: EndpointState.FREE,
-      loadingProgress: 0
+      state: EndpointState.FREE
     };
   }
   
@@ -319,6 +311,9 @@ export class RulerTool {
     // 检查吸附
     this.checkSnapping(endpoint);
     
+    // 发射实时更新事件
+    this.emitMeasurementUpdate();
+    
     this.render();
   }
   
@@ -330,13 +325,6 @@ export class RulerTool {
     const endpointId = handState.owningEndpoint;
     
     if (endpointId) {
-      const endpoint = endpointId === 'A' ? this.endpointA : this.endpointB;
-      
-      // 如果正在吸附中，开始加载
-      if (endpoint.state === EndpointState.SNAPPING) {
-        this.startLoadingAnimation(endpoint);
-      }
-      
       console.log(`[RulerTool] 手 ${handIndex} 释放端点 ${endpointId}`);
     }
     
@@ -412,11 +400,10 @@ export class RulerTool {
       const distance = this.getDistance(endpoint.position, snapPoint.position);
       
       if (distance <= CONFIG.SNAP_RADIUS) {
-        // 吸附到标记点
+        // 吸附到标记点并直接固定
         endpoint.position = { ...snapPoint.position };
-        endpoint.state = EndpointState.SNAPPING;
+        endpoint.state = EndpointState.FIXED;
         endpoint.snappedTo = snapPoint;
-        endpoint.loadingProgress = 0;
         
         // 发送吸附事件
         this.config.eventBus.emit('paper:marker:snap', {
@@ -424,97 +411,32 @@ export class RulerTool {
           position: snapPoint.position
         });
         
-        console.log(`[RulerTool] 端点 ${endpoint.id} 吸附到标记点 ${snapPoint.markerId}`);
+        console.log(`[RulerTool] 端点 ${endpoint.id} 吸附并固定到标记点 ${snapPoint.markerId}`);
         return;
       }
     }
   }
   
   /**
-   * 开始加载动画
+   * 发射实时测量更新事件（节流控制）
    */
-  private startLoadingAnimation(endpoint: Endpoint): void {
-    // 取消该端点之前的动画（如果有）
-    const currentAnimationId = this.endpointAnimations[endpoint.id];
-    if (currentAnimationId) {
-      cancelAnimationFrame(currentAnimationId);
-    }
+  private emitMeasurementUpdate(): void {
+    const now = Date.now();
+    if (now - this.lastUpdateTime < CONFIG.UPDATE_THROTTLE) return;
+    this.lastUpdateTime = now;
     
-    const startTime = Date.now();
+    const pixelDistance = this.getDistance(
+      this.endpointA.position,
+      this.endpointB.position
+    );
     
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / CONFIG.LOADING_DURATION, 1);
-      
-      endpoint.loadingProgress = progress;
-      this.render();
-      
-      if (progress < 1) {
-        this.endpointAnimations[endpoint.id] = requestAnimationFrame(animate);
-      } else {
-        // 加载完成，清除动画ID并固定端点
-        this.endpointAnimations[endpoint.id] = null;
-        endpoint.state = EndpointState.FIXED;
-        console.log(`[RulerTool] 端点 ${endpoint.id} 已固定`);
-        
-        // 检查是否两端都已固定
-        this.checkBothEndpointsFixed();
-      }
-    };
-    
-    this.endpointAnimations[endpoint.id] = requestAnimationFrame(animate);
-  }
-  
-  /**
-   * 停止加载动画
-   * @param endpoint 可选，指定要停止的端点。如果不传，则停止所有端点的动画
-   */
-  private stopLoadingAnimation(endpoint?: Endpoint): void {
-    if (endpoint) {
-      // 停止指定端点的动画
-      const animationId = this.endpointAnimations[endpoint.id];
-      if (animationId) {
-        cancelAnimationFrame(animationId);
-        this.endpointAnimations[endpoint.id] = null;
-      }
-    } else {
-      // 停止所有端点的动画
-      (['A', 'B'] as const).forEach((id) => {
-        const animationId = this.endpointAnimations[id];
-        if (animationId) {
-          cancelAnimationFrame(animationId);
-          this.endpointAnimations[id] = null;
-        }
-      });
-    }
-  }
-  
-  /**
-   * 检查是否两端都已固定
-   */
-  private checkBothEndpointsFixed(): void {
-    if (this.endpointA.state === EndpointState.FIXED && 
-        this.endpointB.state === EndpointState.FIXED) {
-      this.state = RulerToolState.READY;
-      console.log('[RulerTool] 两端都已固定，显示刻度');
-      
-      // 重置引导吸附机会（验证成功后）
-      this.resetHandStates();
-      
-      // 计算测量值并触发事件
-      const measurement = this.calculateMeasurement();
-      console.log('[RulerTool] 测量完成:', measurement);
-      
-      // 触发测量完成事件
-      this.config.eventBus.emit('tool:ruler:measurement:complete', {
-        tool: 'ruler',
-        value: measurement.yingzaoDistance.totalFen,
-        measurement: measurement
-      });
-      console.log('[RulerTool] 已触发 tool:ruler:measurement:complete 事件');
-      
-      this.render();
-    }
+    this.config.eventBus.emit('tool:ruler:measurement:update', {
+      pixelDistance,
+      endpointA: { ...this.endpointA.position },
+      endpointB: { ...this.endpointB.position },
+      snappedToA: this.endpointA.snappedTo?.markerId,
+      snappedToB: this.endpointB.snappedTo?.markerId
+    });
   }
   
   /**
@@ -604,14 +526,6 @@ export class RulerTool {
     this.drawEndpoint(ctx, this.endpointA);
     this.drawEndpoint(ctx, this.endpointB);
     
-    // 4. 绘制加载条
-    if (this.endpointA.state === EndpointState.SNAPPING) {
-      this.drawLoadingRing(ctx, this.endpointA);
-    }
-    if (this.endpointB.state === EndpointState.SNAPPING) {
-      this.drawLoadingRing(ctx, this.endpointB);
-    }
-    
   }
 
   /**
@@ -672,10 +586,6 @@ export class RulerTool {
         ctx.fillStyle = '#4a5c66';
         ctx.strokeStyle = '#ffffff';
         break;
-      case EndpointState.SNAPPING:
-        ctx.fillStyle = '#f39c12';
-        ctx.strokeStyle = '#e67e22';
-        break;
       case EndpointState.FIXED:
         ctx.fillStyle = '#27ae60';
         ctx.strokeStyle = '#2ecc71';
@@ -686,32 +596,6 @@ export class RulerTool {
     ctx.lineWidth = 2;
     ctx.stroke();
   }
-  
-  /**
-   * 绘制加载环
-   */
-  private drawLoadingRing(ctx: CanvasRenderingContext2D, endpoint: Endpoint): void {
-    const { x, y } = endpoint.position;
-    const radius = CONFIG.LOADING_RADIUS;
-    const progress = endpoint.loadingProgress;
-    
-    // 背景环
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(52, 152, 219, 0.3)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    
-    // 进度环
-    if (progress > 0) {
-      ctx.beginPath();
-      ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-      ctx.strokeStyle = '#3498db';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-  }
-  
   
   /**
    * 获取工具类型
@@ -726,7 +610,24 @@ export class RulerTool {
   getState(): RulerToolState {
     return this.state;
   }
-  
+
+  /**
+   * 获取端点状态（供 ToolManager 查询）
+   */
+  getEndpointState(): {
+    endpointA: { x: number; y: number };
+    endpointB: { x: number; y: number };
+    snappedToA?: string;
+    snappedToB?: string;
+  } {
+    return {
+      endpointA: { ...this.endpointA.position },
+      endpointB: { ...this.endpointB.position },
+      snappedToA: this.endpointA.snappedTo?.markerId,
+      snappedToB: this.endpointB.snappedTo?.markerId
+    };
+  }
+
   /**
    * 销毁工具
    */

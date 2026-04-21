@@ -39,6 +39,7 @@ export type {
   ImageSegment,
   // 填空配置
   RulerBlankConfig,
+  RulerAnswerConfig,
   SketchBlankConfig,
   CameraBlankConfig
 } from './types.js';
