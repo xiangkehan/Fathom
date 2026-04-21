@@ -54,6 +54,8 @@ export class ResearchNoteManager {
   private currentRulerConfig: RulerBlankConfig | null = null;
   // 转换比例（主答案距离 / 主答案相对距离）
   private rulerScale: number | null = null;
+  // 当前尺子端点位置（用于提交时匹配最近点）
+  private currentEndpointPositions: { endpointA: Point; endpointB: Point } | null = null;
 
   // 进度存储key前缀（v2格式支持详细进度）
   private static readonly PROGRESS_KEY_PREFIX = 'fathom_paper_v2_progress_';
@@ -398,6 +400,16 @@ export class ResearchNoteManager {
       this.highlightBlank(blankId, highlight);
     });
 
+    // 监听数值气泡拖动开始事件，自动打开研究笔记面板
+    document.addEventListener('valuebubble:drag:start', (event: Event) => {
+      const customEvent = event as CustomEvent;
+      const { blankId } = customEvent.detail;
+      if (this.noteManager.getState() === NoteState.CLOSED) {
+        this.noteManager.openNotes();
+        console.log(`[ResearchNoteManager] 用户开始拖动气泡，自动打开笔记: ${blankId}`);
+      }
+    });
+
     // 将数值气泡实例注册到 ToolManager
     this.toolManager.setValueBubble(this.valueBubble);
   }
@@ -678,6 +690,12 @@ export class ResearchNoteManager {
   private onRulerMeasurementUpdate(data: any): void {
     if (!this.selectedBlankId || !this.currentRulerConfig || this.rulerScale === null) return;
 
+    // 保存当前端点位置（用于提交时匹配最近点）
+    this.currentEndpointPositions = {
+      endpointA: data.endpointA,
+      endpointB: data.endpointB
+    };
+
     const relA = this.screenToRelative(data.endpointA);
     const relB = this.screenToRelative(data.endpointB);
     if (!relA || !relB) return;
@@ -701,11 +719,6 @@ export class ResearchNoteManager {
    */
   private showValueBubble(value: number, unit: string): void {
     console.log(`[ResearchNoteManager] showValueBubble: ${value} ${unit}`);
-
-    // 显示研究笔记面板（以便用户看到数值气泡和填空区域）
-    if (this.noteManager.getState() === NoteState.CLOSED) {
-      this.noteManager.openNotes();
-    }
 
     if (!this.valueBubble) return;
 
@@ -747,8 +760,9 @@ export class ResearchNoteManager {
       value
     });
     
-    // 3. 重置选中状态
+    // 3. 重置选中状态和端点位置
     this.selectedBlankId = null;
+    this.currentEndpointPositions = null;
     
     console.log(`[ResearchNoteManager] 测量题任务已清理: ${blankId}`);
   }
@@ -758,25 +772,24 @@ export class ResearchNoteManager {
    * 返回 true 表示提交成功，false 表示提交失败（触发弹回）
    */
   private handleMeasurementSubmit(blankId: string, _value: number): boolean {
-    // 获取当前尺子端点的吸附信息
-    // 需要从 ToolManager 获取当前尺子状态
-    // 这里通过事件总线获取最新的尺子状态
-    const toolState = this.toolManager.getRulerToolState?.();
-    if (!toolState || !this.currentRulerConfig) return false;
+    if (!this.currentRulerConfig || !this.currentEndpointPositions) return false;
 
-    const snappedToA = toolState.snappedToA;
-    const snappedToB = toolState.snappedToB;
+    const { endpointA, endpointB } = this.currentEndpointPositions;
+    const points = this.currentRulerConfig.points;
+    const tolerance = this.currentRulerConfig.tolerance || 30;
 
-    // 检查是否吸附到预定义点
-    if (!snappedToA || !snappedToB) {
-      console.log('[ResearchNoteManager] 端点未吸附到预定义点，提交失败');
+    // 找到距离端点A、B最近的预定义点
+    const nearestA = this.findNearestPoint(endpointA, points);
+    const nearestB = this.findNearestPoint(endpointB, points);
+
+    // 检查是否在容差内
+    if (nearestA.distance > tolerance || nearestB.distance > tolerance) {
+      console.log('[ResearchNoteManager] 端点距离预定义点超过容差，提交失败');
       return false;
     }
 
-    // 解析 markerId 获取点索引（格式：marker-{index}）
-    const idxA = parseInt(snappedToA.replace('marker-', ''), 10);
-    const idxB = parseInt(snappedToB.replace('marker-', ''), 10);
-    if (isNaN(idxA) || isNaN(idxB)) return false;
+    const idxA = nearestA.index;
+    const idxB = nearestB.index;
 
     // 查找匹配的答案
     const matchedAnswer = this.findMatchingAnswer(idxA, idxB);
@@ -787,8 +800,8 @@ export class ResearchNoteManager {
 
     // 评估测量结果
     const result = this.evaluateMeasurement(
-      toolState.endpointA,
-      toolState.endpointB,
+      endpointA,
+      endpointB,
       matchedAnswer
     );
 
@@ -800,6 +813,30 @@ export class ResearchNoteManager {
     // 提交答案
     this.submitAnswer(blankId, result.displayValue);
     return true;
+  }
+
+  /**
+   * 查找距离指定位置最近的预定义点
+   */
+  private findNearestPoint(
+    position: Point,
+    points: Point[]
+  ): { index: number; distance: number } {
+    let nearestIndex = -1;
+    let nearestDistance = Infinity;
+
+    for (let i = 0; i < points.length; i++) {
+      const dx = position.x - points[i].x;
+      const dy = position.y - points[i].y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = i;
+      }
+    }
+
+    return { index: nearestIndex, distance: nearestDistance };
   }
 
   /**

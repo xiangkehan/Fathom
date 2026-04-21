@@ -481,6 +481,12 @@ export class ValueBubble {
     this.element.style.transform = 'translate(-50%, -50%) scale(1.15)';
     this.element.style.boxShadow = '0 8px 24px rgba(245, 158, 11, 0.6)';
     this.element.style.transition = 'none';
+    
+    // 发射拖动开始事件，通知外部系统（如研究笔记管理器）
+    const event = new CustomEvent('valuebubble:drag:start', {
+      detail: { blankId: this.blankId, value: this.value }
+    });
+    document.dispatchEvent(event);
   }
   
   /**
@@ -593,7 +599,7 @@ export class ValueBubble {
    */
   private updateContent(): void {
     if (this.valueElement) {
-      this.valueElement.textContent = String(this.value);
+      this.valueElement.textContent = this.value.toFixed(1);
     }
     if (this.unitElement) {
       this.unitElement.textContent = this.unit;

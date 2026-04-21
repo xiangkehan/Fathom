@@ -226,8 +226,6 @@ export interface Endpoint {
   position: { x: number; y: number };
   /** 端点状态 */
   state: EndpointState;
-  /** 吸附到的标记点（如果已吸附） */
-  snappedTo?: SnapPoint;
 }
 
 /**

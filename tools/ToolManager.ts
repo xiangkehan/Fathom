@@ -11,8 +11,7 @@ import {
   ToolType,
   ToolState,
   ToolWheelState,
-  ToolManagerDeps,
-  type SnapPoint
+  ToolManagerDeps
 } from './types.js';
 import { TOOLS, STATE_DEBOUNCE_MS, WHEEL_CONFIRM_DEBOUNCE, TOOL_CLOSE_DEBOUNCE, YINGZAO_UNITS } from './config.js';
 import { ToolWheel } from './ToolWheel.js';
@@ -28,7 +27,6 @@ export class ToolManager {
   // 依赖
   private eventBus: Emitter<Events>;
   private wheel: ToolWheel;
-  private getRulerTaskData?: () => { snapPoints: SnapPoint[] } | null;
 
   // 状态
   private state: ToolState = ToolState.IDLE;
@@ -91,7 +89,6 @@ export class ToolManager {
    */
   constructor(deps: ToolManagerDeps) {
     this.eventBus = deps.eventBus;
-    this.getRulerTaskData = deps.getRulerTaskData;
 
     // 初始化工具轮盘
     this.wheel = new ToolWheel({
@@ -1025,15 +1022,6 @@ export class ToolManager {
       this.currentTool = tool;
       tool.activate();
 
-      // 营造尺工具：设置吸附点和正确答案
-      if (toolType === ToolType.RULER && this.getRulerTaskData) {
-        const taskData = this.getRulerTaskData();
-        if (taskData) {
-          (tool as RulerTool).setSnapPoints(taskData.snapPoints);
-          console.log('[ToolManager] 营造尺任务数据已设置');
-        }
-      }
-
       console.log(`[ToolManager] 工具激活: ${toolType}`);
     }
   }
@@ -1056,12 +1044,6 @@ export class ToolManager {
     if (tool) {
       this.currentTool = tool;
       tool.activate();
-
-      // 营造尺工具：设置吸附点和正确答案
-      if (toolType === ToolType.RULER) {
-        (tool as RulerTool).setSnapPoints(taskData.snapPoints);
-        console.log('[ToolManager] 营造尺任务数据已设置（通过数据激活）');
-      }
 
       console.log(`[ToolManager] 工具通过数据激活: ${toolType}`);
     }
@@ -1128,16 +1110,10 @@ export class ToolManager {
     if (rulerTool && rulerTool instanceof RulerTool) {
       this.currentTool = rulerTool;
 
-      // 设置吸附点
-      rulerTool.setSnapPoints(data.snapPoints.map((p, i) => ({
-        markerId: `marker-${i}`,
-        position: p
-      })));
-
       // 激活尺子（使用基础 activate，图像已由 ResearchNoteManager 显示）
       rulerTool.activate();
 
-      console.log('[ToolManager] 营造尺已从测量题激活并设置数据');
+      console.log('[ToolManager] 营造尺已从测量题激活');
     }
   }
 
@@ -1321,22 +1297,6 @@ export class ToolManager {
    */
   getTool(type: ToolType): RulerTool | CameraPhotoTool | CompassTool | SketchTool | undefined {
     return this.tools.get(type);
-  }
-
-  /**
-   * 获取营造尺端点状态
-   */
-  getRulerToolState(): {
-    endpointA: { x: number; y: number };
-    endpointB: { x: number; y: number };
-    snappedToA?: string;
-    snappedToB?: string;
-  } | null {
-    const rulerTool = this.tools.get(ToolType.RULER);
-    if (rulerTool && rulerTool instanceof RulerTool) {
-      return rulerTool.getEndpointState();
-    }
-    return null;
   }
 
   /**

@@ -18,7 +18,6 @@ import {
   RulerToolState,
   EndpointState,
   type Endpoint,
-  type SnapPoint,
   type HandToolState,
   type RulerMeasurement,
   type YingzaoValue,
@@ -78,9 +77,6 @@ export class RulerTool {
     1: { fallbackChance: true, owningEndpoint: null }
   };
   
-  // 吸附点（从 PaperManager 获取）
-  private snapPoints: SnapPoint[] = [];
-
   // DOM 元素
   private container: HTMLElement | null = null;
   private canvas: HTMLCanvasElement | null = null;
@@ -109,21 +105,6 @@ export class RulerTool {
       position: { x: 0, y: 0 },
       state: EndpointState.FREE
     };
-  }
-  
-  /**
-   * 设置吸附点
-   */
-  setSnapPoints(points: SnapPoint[]): void {
-    this.snapPoints = points;
-    console.log('[RulerTool] 吸附点已设置:', points.length, '个点');
-  }
-  
-  /**
-   * 清除吸附点
-   */
-  clearSnapPoints(): void {
-    this.snapPoints = [];
   }
   
   /**
@@ -308,9 +289,6 @@ export class RulerTool {
     // 更新位置
     endpoint.position = { ...position };
     
-    // 检查吸附
-    this.checkSnapping(endpoint);
-    
     // 发射实时更新事件
     this.emitMeasurementUpdate();
     
@@ -391,33 +369,6 @@ export class RulerTool {
   }
   
   /**
-   * 检查吸附
-   */
-  private checkSnapping(endpoint: Endpoint): void {
-    if (endpoint.state !== EndpointState.FREE) return;
-    
-    for (const snapPoint of this.snapPoints) {
-      const distance = this.getDistance(endpoint.position, snapPoint.position);
-      
-      if (distance <= CONFIG.SNAP_RADIUS) {
-        // 吸附到标记点并直接固定
-        endpoint.position = { ...snapPoint.position };
-        endpoint.state = EndpointState.FIXED;
-        endpoint.snappedTo = snapPoint;
-        
-        // 发送吸附事件
-        this.config.eventBus.emit('paper:marker:snap', {
-          markerId: snapPoint.markerId,
-          position: snapPoint.position
-        });
-        
-        console.log(`[RulerTool] 端点 ${endpoint.id} 吸附并固定到标记点 ${snapPoint.markerId}`);
-        return;
-      }
-    }
-  }
-  
-  /**
    * 发射实时测量更新事件（节流控制）
    */
   private emitMeasurementUpdate(): void {
@@ -433,9 +384,7 @@ export class RulerTool {
     this.config.eventBus.emit('tool:ruler:measurement:update', {
       pixelDistance,
       endpointA: { ...this.endpointA.position },
-      endpointB: { ...this.endpointB.position },
-      snappedToA: this.endpointA.snappedTo?.markerId,
-      snappedToB: this.endpointB.snappedTo?.markerId
+      endpointB: { ...this.endpointB.position }
     });
   }
   
@@ -516,48 +465,15 @@ export class RulerTool {
     
     if (this.state === RulerToolState.IDLE) return;
     
-    // 1. 绘制吸附点标记（红色脉冲）
-    this.drawSnapMarkers(ctx);
-    
-    // 2. 绘制连接线
+    // 1. 绘制连接线
     this.drawLine(ctx);
     
-    // 3. 绘制端点
+    // 2. 绘制端点
     this.drawEndpoint(ctx, this.endpointA);
     this.drawEndpoint(ctx, this.endpointB);
     
   }
 
-  /**
-   * 绘制吸附点标记（红色脉冲）
-   */
-  private drawSnapMarkers(ctx: CanvasRenderingContext2D): void {
-    for (const snapPoint of this.snapPoints) {
-      const { x, y } = snapPoint.position;
-      
-      // 外圈脉冲效果
-      ctx.beginPath();
-      ctx.arc(x, y, 16, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(196, 30, 58, 0.2)';
-      ctx.fill();
-      
-      // 主标记点
-      ctx.beginPath();
-      ctx.arc(x, y, 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#c41e3a'; // 朱砂红
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      
-      // 内圈
-      ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-    }
-  }
-  
   /**
    * 绘制连接线
    */
@@ -617,14 +533,10 @@ export class RulerTool {
   getEndpointState(): {
     endpointA: { x: number; y: number };
     endpointB: { x: number; y: number };
-    snappedToA?: string;
-    snappedToB?: string;
   } {
     return {
       endpointA: { ...this.endpointA.position },
-      endpointB: { ...this.endpointB.position },
-      snappedToA: this.endpointA.snappedTo?.markerId,
-      snappedToB: this.endpointB.snappedTo?.markerId
+      endpointB: { ...this.endpointB.position }
     };
   }
 
