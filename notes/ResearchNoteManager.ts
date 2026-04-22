@@ -49,6 +49,8 @@ export class ResearchNoteManager {
 
   // 目标建筑图像元素（测量题用）
   private targetImageElement: HTMLImageElement | null = null;
+  // 目标点 sparkle 标记元素数组
+  private sparkleMarkers: HTMLImageElement[] = [];
 
   // 当前测量题配置（用于实时计算和评分）
   private currentRulerConfig: RulerBlankConfig | null = null;
@@ -509,7 +511,10 @@ export class ResearchNoteManager {
     // 3. 将相对坐标(0-1)转换为屏幕坐标
     const screenPoints = this.convertPointsToScreen(config.points);
 
-    // 4. 发射事件通知 ToolManager 激活尺子
+    // 4. 显示目标点 sparkle 标记
+    this.showSparkleMarkers(screenPoints);
+
+    // 5. 发射事件通知 ToolManager 激活尺子
     this.eventBus.emit('tool:ruler:activate', {
       blankId,
       snapPoints: screenPoints
@@ -550,6 +555,46 @@ export class ResearchNoteManager {
     if (this.targetImageElement) {
       this.targetImageElement.style.display = 'none';
     }
+    this.hideSparkleMarkers();
+  }
+
+  /**
+   * 显示目标点 sparkle 标记
+   */
+  private showSparkleMarkers(screenPoints: { x: number; y: number }[]): void {
+    // 先清除旧的标记
+    this.hideSparkleMarkers();
+
+    for (const point of screenPoints) {
+      const marker = document.createElement('img');
+      marker.src = '/assets/animations/sparkle.svg';
+      marker.style.cssText = `
+        position: fixed;
+        left: ${point.x}px;
+        top: ${point.y}px;
+        width: 40px;
+        height: 40px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE + 1};
+      `;
+      document.body.appendChild(marker);
+      this.sparkleMarkers.push(marker);
+    }
+
+    console.log('[ResearchNoteManager] 目标点 sparkle 标记已显示:', screenPoints.length, '个');
+  }
+
+  /**
+   * 隐藏目标点 sparkle 标记
+   */
+  private hideSparkleMarkers(): void {
+    for (const marker of this.sparkleMarkers) {
+      if (marker.parentNode) {
+        marker.parentNode.removeChild(marker);
+      }
+    }
+    this.sparkleMarkers = [];
   }
 
   /**
