@@ -823,9 +823,12 @@ export class ResearchNoteManager {
     const points = this.currentRulerConfig.points;
     const tolerance = this.currentRulerConfig.tolerance || 150;
 
+    // 将相对坐标转换为屏幕坐标
+    const screenPoints = this.convertPointsToScreen(points);
+
     // 找到距离端点A、B最近的预定义点
-    const nearestA = this.findNearestPoint(endpointA, points);
-    const nearestB = this.findNearestPoint(endpointB, points);
+    const nearestA = this.findNearestPoint(endpointA, screenPoints);
+    const nearestB = this.findNearestPoint(endpointB, screenPoints);
 
     // 检查是否在容差内
     if (nearestA.distance > tolerance || nearestB.distance > tolerance) {
