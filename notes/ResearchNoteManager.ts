@@ -606,27 +606,24 @@ export class ResearchNoteManager {
    * 将相对坐标(0-1)转换为屏幕坐标
    */
   private convertPointsToScreen(points: Point[]): { x: number; y: number }[] {
-    const screenWidth = window.innerWidth;
-    const screenHeight = window.innerHeight;
-
-    // 获取图片实际显示尺寸（考虑自然宽高比）
-    let imgWidth: number;
-    let imgHeight: number;
-    
-    if (this.targetImageElement && this.targetImageElement.naturalWidth > 0) {
-      const naturalWidth = this.targetImageElement.naturalWidth;
-      const naturalHeight = this.targetImageElement.naturalHeight;
-      const maxWidth = Math.min(screenWidth * 0.6, 600);
-      const maxHeight = screenHeight * 0.6;
-      const scale = Math.min(maxWidth / naturalWidth, maxHeight / naturalHeight, 1);
-      imgWidth = naturalWidth * scale;
-      imgHeight = naturalHeight * scale;
-    } else {
-      const maxWidth = Math.min(screenWidth * 0.6, 600);
-      imgWidth = maxWidth;
-      imgHeight = imgWidth;
+    // 优先使用图片实际渲染尺寸（与CSS完全一致）
+    if (this.targetImageElement) {
+      const rect = this.targetImageElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        return points.map(point => ({
+          x: rect.left + point.x * rect.width,
+          y: rect.top + point.y * rect.height
+        }));
+      }
     }
 
+    // Fallback：图片未渲染时手动计算（保持与CSS逻辑一致）
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
+    const maxWidth = Math.min(screenWidth * 0.6, 600);
+    const maxHeight = screenHeight * 0.6;
+    const imgWidth = maxWidth;
+    const imgHeight = maxHeight;
     const imgX = (screenWidth - imgWidth) / 2;
     const imgY = (screenHeight - imgHeight) / 2;
 
