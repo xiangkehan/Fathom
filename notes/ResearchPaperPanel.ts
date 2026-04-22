@@ -278,7 +278,7 @@ export class ResearchPaperPanel {
       if (isCompleted && userAnswer !== undefined) {
         // 已完成：显示实线下划线文字
         container.style.borderBottom = '2px solid #292524';
-        container.textContent = `${userAnswer}${segment.config.unit}`;
+        container.textContent = `${userAnswer.toFixed(1)}${segment.config.unit}`;
       } else {
         // 未完成：显示虚线下划线
         container.style.borderBottom = '2px dashed #a8a29e';
