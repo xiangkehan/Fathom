@@ -562,17 +562,21 @@ export class ValueBubble {
    */
   private enterReturningState(): void {
     if (!this.element) return;
-    
+
     // 弹回初始位置
     this.position = { ...this.homePosition };
     this.updatePosition();
-    
+
+    // 重置透明度和可见性（提交时可能被设为 opacity: 0）
+    this.element.style.opacity = '1';
+    this.element.style.visibility = 'visible';
+
     this.element.style.transition = 'all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
     this.element.style.transform = 'translate(-50%, -50%) scale(1)';
-    
+
     // 恢复默认阴影
     this.element.style.boxShadow = '0 4px 12px rgba(245, 158, 11, 0.3)';
-    
+
     this.animationTimer = window.setTimeout(() => {
       this.transitionTo(BubbleState.IDLE);
     }, 400);
