@@ -41,7 +41,7 @@
                           "pointIndices": [0, 1]
                         }
                       ],
-                      "tolerance": 30,
+                      "tolerance": 150,
                       "upperToleranceRatio": 0.2,
                       "unit": "米",
                       "targetImage": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
@@ -97,7 +97,7 @@
                           "pointIndices": [0, 1]
                         }
                       ],
-                      "tolerance": 30,
+                      "tolerance": 150,
                       "upperToleranceRatio": 0.2,
                       "unit": "米",
                       "targetImage": "assets/papers/zhaozhou-bridge/arch-bw.jpeg",

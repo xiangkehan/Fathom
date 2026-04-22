@@ -697,7 +697,7 @@ export class ResearchNoteManager {
       return { valid: false, score: 0, displayValue: 0 };
     }
 
-    const tolerance = this.currentRulerConfig.tolerance ?? 30;
+    const tolerance = this.currentRulerConfig.tolerance ?? 150;
     const upperToleranceRatio = this.currentRulerConfig.upperToleranceRatio ?? 0.2;
 
     // 获取目标点屏幕坐标
@@ -821,7 +821,7 @@ export class ResearchNoteManager {
 
     const { endpointA, endpointB } = this.currentEndpointPositions;
     const points = this.currentRulerConfig.points;
-    const tolerance = this.currentRulerConfig.tolerance || 30;
+    const tolerance = this.currentRulerConfig.tolerance || 150;
 
     // 找到距离端点A、B最近的预定义点
     const nearestA = this.findNearestPoint(endpointA, points);
