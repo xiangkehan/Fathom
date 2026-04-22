@@ -604,17 +604,40 @@ export class ResearchNoteManager {
     const screenWidth = window.innerWidth;
     const screenHeight = window.innerHeight;
 
-    const maxWidth = Math.min(screenWidth * 0.6, 600);
-    const imgWidth = maxWidth;
-    const imgHeight = imgWidth;
+    // 获取图片实际显示尺寸（考虑自然宽高比）
+    let imgWidth: number;
+    let imgHeight: number;
+    
+    if (this.targetImageElement && this.targetImageElement.naturalWidth > 0) {
+      const naturalWidth = this.targetImageElement.naturalWidth;
+      const naturalHeight = this.targetImageElement.naturalHeight;
+      const maxWidth = Math.min(screenWidth * 0.6, 600);
+      const maxHeight = screenHeight * 0.6;
+      const scale = Math.min(maxWidth / naturalWidth, maxHeight / naturalHeight, 1);
+      imgWidth = naturalWidth * scale;
+      imgHeight = naturalHeight * scale;
+      console.log('[ResearchNoteManager] convertPointsToScreen 使用图片实际尺寸:', 
+        { naturalWidth, naturalHeight, imgWidth, imgHeight, scale, maxWidth, maxHeight });
+    } else {
+      const maxWidth = Math.min(screenWidth * 0.6, 600);
+      imgWidth = maxWidth;
+      imgHeight = imgWidth;
+      console.warn('[ResearchNoteManager] convertPointsToScreen 图片未加载，使用默认正方形尺寸:', 
+        { imgWidth, imgHeight });
+    }
 
     const imgX = (screenWidth - imgWidth) / 2;
     const imgY = (screenHeight - imgHeight) / 2;
 
-    return points.map(point => ({
+    const result = points.map(point => ({
       x: imgX + point.x * imgWidth,
       y: imgY + point.y * imgHeight
     }));
+    
+    console.log('[ResearchNoteManager] convertPointsToScreen 结果:', 
+      { points, result, imgX, imgY });
+    
+    return result;
   }
 
   /**
@@ -655,7 +678,15 @@ export class ResearchNoteManager {
     const relativeDistance = Math.sqrt(
       Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2)
     );
-    return primaryAnswer.distance / relativeDistance;
+    const scale = primaryAnswer.distance / relativeDistance;
+    console.log('[ResearchNoteManager] calculateScale:', {
+      p1,
+      p2,
+      relativeDistance,
+      answerDistance: primaryAnswer.distance,
+      scale
+    });
+    return scale;
   }
 
   /**
@@ -664,10 +695,13 @@ export class ResearchNoteManager {
   private screenToRelative(screenPos: { x: number; y: number }): Point | null {
     if (!this.targetImageElement) return null;
     const rect = this.targetImageElement.getBoundingClientRect();
-    return {
+    const result = {
       x: (screenPos.x - rect.left) / rect.width,
       y: (screenPos.y - rect.top) / rect.height
     };
+    console.log('[ResearchNoteManager] screenToRelative:', 
+      { screenPos, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, result });
+    return result;
   }
 
   /**
@@ -750,6 +784,16 @@ export class ResearchNoteManager {
     );
     const displayValue = relativeDistance * this.rulerScale;
 
+    console.log('[ResearchNoteManager] onRulerMeasurementUpdate:', {
+      endpointA: data.endpointA,
+      endpointB: data.endpointB,
+      relA,
+      relB,
+      relativeDistance,
+      rulerScale: this.rulerScale,
+      displayValue
+    });
+
     // 如果气泡未显示，先显示它（使用当前实际位置计算的值）
     if (!this.valueBubble || !this.valueBubble.isVisible()) {
       this.showValueBubble(displayValue, this.currentRulerConfig.unit);
@@ -823,12 +867,26 @@ export class ResearchNoteManager {
     const points = this.currentRulerConfig.points;
     const tolerance = this.currentRulerConfig.tolerance || 150;
 
+    console.log('[ResearchNoteManager] handleMeasurementSubmit:', {
+      blankId,
+      endpointA,
+      endpointB,
+      points,
+      tolerance
+    });
+
     // 将相对坐标转换为屏幕坐标
     const screenPoints = this.convertPointsToScreen(points);
 
     // 找到距离端点A、B最近的预定义点
     const nearestA = this.findNearestPoint(endpointA, screenPoints);
     const nearestB = this.findNearestPoint(endpointB, screenPoints);
+
+    console.log('[ResearchNoteManager] 最近点匹配结果:', {
+      nearestA,
+      nearestB,
+      tolerance
+    });
 
     // 检查是否在容差内
     if (nearestA.distance > tolerance || nearestB.distance > tolerance) {
