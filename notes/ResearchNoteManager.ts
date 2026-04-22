@@ -59,6 +59,11 @@ export class ResearchNoteManager {
   // 当前尺子端点位置（用于提交时匹配最近点）
   private currentEndpointPositions: { endpointA: Point; endpointB: Point } | null = null;
 
+  // 调试控制：限制日志输出频率
+  private lastDebugLogTime: number = 0;
+  private readonly DEBUG_LOG_INTERVAL = 500; // 毫秒
+  private lastDisplayValue: number = 0;
+
   // 进度存储key前缀（v2格式支持详细进度）
   private static readonly PROGRESS_KEY_PREFIX = 'fathom_paper_v2_progress_';
   // 会话状态存储key
@@ -616,28 +621,19 @@ export class ResearchNoteManager {
       const scale = Math.min(maxWidth / naturalWidth, maxHeight / naturalHeight, 1);
       imgWidth = naturalWidth * scale;
       imgHeight = naturalHeight * scale;
-      console.log('[ResearchNoteManager] convertPointsToScreen 使用图片实际尺寸:', 
-        { naturalWidth, naturalHeight, imgWidth, imgHeight, scale, maxWidth, maxHeight });
     } else {
       const maxWidth = Math.min(screenWidth * 0.6, 600);
       imgWidth = maxWidth;
       imgHeight = imgWidth;
-      console.warn('[ResearchNoteManager] convertPointsToScreen 图片未加载，使用默认正方形尺寸:', 
-        { imgWidth, imgHeight });
     }
 
     const imgX = (screenWidth - imgWidth) / 2;
     const imgY = (screenHeight - imgHeight) / 2;
 
-    const result = points.map(point => ({
+    return points.map(point => ({
       x: imgX + point.x * imgWidth,
       y: imgY + point.y * imgHeight
     }));
-    
-    console.log('[ResearchNoteManager] convertPointsToScreen 结果:', 
-      { points, result, imgX, imgY });
-    
-    return result;
   }
 
   /**
@@ -680,11 +676,9 @@ export class ResearchNoteManager {
     );
     const scale = primaryAnswer.distance / relativeDistance;
     console.log('[ResearchNoteManager] calculateScale:', {
-      p1,
-      p2,
-      relativeDistance,
+      relativeDistance: relativeDistance.toFixed(4),
       answerDistance: primaryAnswer.distance,
-      scale
+      scale: scale.toFixed(2)
     });
     return scale;
   }
@@ -695,13 +689,10 @@ export class ResearchNoteManager {
   private screenToRelative(screenPos: { x: number; y: number }): Point | null {
     if (!this.targetImageElement) return null;
     const rect = this.targetImageElement.getBoundingClientRect();
-    const result = {
+    return {
       x: (screenPos.x - rect.left) / rect.width,
       y: (screenPos.y - rect.top) / rect.height
     };
-    console.log('[ResearchNoteManager] screenToRelative:', 
-      { screenPos, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, result });
-    return result;
   }
 
   /**
@@ -755,6 +746,21 @@ export class ResearchNoteManager {
     const relativeDistance = Math.sqrt(Math.pow(relB.x - relA.x, 2) + Math.pow(relB.y - relA.y, 2));
     const displayValue = relativeDistance * this.rulerScale;
 
+    console.log('[ResearchNoteManager] evaluateMeasurement:', {
+      endpointA,
+      endpointB,
+      targetA,
+      targetB,
+      distA,
+      distB,
+      relA,
+      relB,
+      relativeDistance,
+      rulerScale: this.rulerScale,
+      displayValue,
+      answerDistance: answer.distance
+    });
+
     // 计算得分
     const deviation = Math.abs(displayValue - answer.distance);
     const upperTolerance = answer.distance * upperToleranceRatio;
@@ -784,15 +790,23 @@ export class ResearchNoteManager {
     );
     const displayValue = relativeDistance * this.rulerScale;
 
-    console.log('[ResearchNoteManager] onRulerMeasurementUpdate:', {
-      endpointA: data.endpointA,
-      endpointB: data.endpointB,
-      relA,
-      relB,
-      relativeDistance,
-      rulerScale: this.rulerScale,
-      displayValue
-    });
+    // 限制调试日志频率，只在值变化超过1或超过时间间隔时输出
+    const now = Date.now();
+    const valueChanged = Math.abs(displayValue - this.lastDisplayValue) > 1;
+    const timeElapsed = now - this.lastDebugLogTime > this.DEBUG_LOG_INTERVAL;
+    if (valueChanged || timeElapsed) {
+      console.log('[ResearchNoteManager] onRulerMeasurementUpdate:', {
+        endpointA: data.endpointA,
+        endpointB: data.endpointB,
+        relA,
+        relB,
+        relativeDistance,
+        rulerScale: this.rulerScale,
+        displayValue
+      });
+      this.lastDisplayValue = displayValue;
+      this.lastDebugLogTime = now;
+    }
 
     // 如果气泡未显示，先显示它（使用当前实际位置计算的值）
     if (!this.valueBubble || !this.valueBubble.isVisible()) {
@@ -867,14 +881,6 @@ export class ResearchNoteManager {
     const points = this.currentRulerConfig.points;
     const tolerance = this.currentRulerConfig.tolerance || 150;
 
-    console.log('[ResearchNoteManager] handleMeasurementSubmit:', {
-      blankId,
-      endpointA,
-      endpointB,
-      points,
-      tolerance
-    });
-
     // 将相对坐标转换为屏幕坐标
     const screenPoints = this.convertPointsToScreen(points);
 
@@ -882,7 +888,11 @@ export class ResearchNoteManager {
     const nearestA = this.findNearestPoint(endpointA, screenPoints);
     const nearestB = this.findNearestPoint(endpointB, screenPoints);
 
-    console.log('[ResearchNoteManager] 最近点匹配结果:', {
+    console.log('[ResearchNoteManager] handleMeasurementSubmit:', {
+      blankId,
+      endpointA,
+      endpointB,
+      screenPoints,
       nearestA,
       nearestB,
       tolerance
