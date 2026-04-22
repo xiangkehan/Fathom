@@ -491,6 +491,11 @@ export class ResearchPaperPanel {
    * 选中填空
    */
   private selectBlank(blankId: string): void {
+    // 如果该填空已经是选中状态，不再重复触发
+    if (this.blankStates.get(blankId) === BlankState.SELECTED) {
+      return;
+    }
+    
     // 重置所有填空的选中状态
     this.blankStates.forEach((state, id) => {
       if (state === BlankState.SELECTED) {
