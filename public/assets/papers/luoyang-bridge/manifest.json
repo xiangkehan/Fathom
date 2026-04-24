@@ -1,0 +1,154 @@
+{
+  "literature_id": "luoyang-bridge",
+  "literature_name": "洛阳桥",
+  "type": "桥梁",
+  "difficulty": "学徒",
+  "output_directory": "/mnt/agents/output/assets/papers/luoyang-bridge/",
+  "total_assets": 14,
+  "assets": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "format": "png",
+      "type": "photo",
+      "variant": "color",
+      "group": "cover",
+      "description": "洛阳桥全景，显示筏形基础桥墩",
+      "keywords": ["洛阳桥 全景", "Luoyang Bridge Quanzhou", "洛阳桥 万安桥"]
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "format": "jpg",
+      "type": "photo",
+      "variant": "grayscale",
+      "group": "cover",
+      "description": "洛阳桥全景（灰度版）",
+      "source_from": "cover-color.png"
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "format": "png",
+      "type": "photo",
+      "variant": "color",
+      "group": "chapter1",
+      "description": "桥墩筏形基础特写（水下或低潮时拍摄）",
+      "keywords": ["洛阳桥 筏形基础", "Luoyang Bridge raft foundation"]
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "format": "jpg",
+      "type": "photo",
+      "variant": "grayscale",
+      "group": "chapter1",
+      "description": "筏形基础特写（灰度版）",
+      "source_from": "ch1-color.png"
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "format": "png",
+      "type": "photo",
+      "variant": "color",
+      "group": "chapter2",
+      "description": "桥身石梁结构",
+      "keywords": ["洛阳桥 石梁", "Luoyang Bridge stone beams"]
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "format": "jpg",
+      "type": "photo",
+      "variant": "grayscale",
+      "group": "chapter2",
+      "description": "石梁结构（灰度版）",
+      "source_from": "ch2-color.png"
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "format": "png",
+      "type": "photo",
+      "variant": "color",
+      "group": "chapter3",
+      "description": "月光菩萨塔（桥中亭）",
+      "keywords": ["洛阳桥 月光菩萨塔", "Luoyang Bridge pagoda", "洛阳桥 中亭"]
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "format": "jpg",
+      "type": "photo",
+      "variant": "grayscale",
+      "group": "chapter3",
+      "description": "月光菩萨塔（灰度版）",
+      "source_from": "ch3-color.png"
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "format": "png",
+      "type": "photo",
+      "variant": "color",
+      "group": "chapter4",
+      "description": "桥侧碑刻（蔡襄书法）",
+      "keywords": ["洛阳桥 碑刻", "Luoyang Bridge stele", "洛阳桥 海内第一桥"]
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "format": "jpg",
+      "type": "photo",
+      "variant": "grayscale",
+      "group": "chapter4",
+      "description": "碑刻（灰度版）",
+      "source_from": "ch4-color.png"
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "format": "png",
+      "type": "photo",
+      "variant": "color",
+      "group": "chapter5",
+      "description": "洛阳桥与洛阳江景观",
+      "keywords": ["洛阳桥 洛阳江", "Luoyang River Bridge", "洛阳桥 江景"]
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "format": "jpg",
+      "type": "photo",
+      "variant": "grayscale",
+      "group": "chapter5",
+      "description": "洛阳江景观（灰度版）",
+      "source_from": "ch5-color.png"
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "format": "png",
+      "type": "ai_sketch",
+      "variant": "line_drawing",
+      "group": "sketch",
+      "description": "洛阳桥侧立面线稿图，建筑蓝图风格，展示筏形石桥墩",
+      "prompt": "Line drawing of Luoyang Bridge, side elevation, showing raft-shaped stone piers in water, architectural blueprint style, white background, black lines, ancient Chinese bridge engineering diagram",
+      "ratio": "1:1",
+      "resolution": "1K"
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "format": "png",
+      "type": "ai_sketch",
+      "variant": "technical_illustration",
+      "group": "sketch",
+      "description": "洛阳桥建造方法完整技术图解，展示石梁放置与桥墩结构",
+      "prompt": "Completed technical illustration of Luoyang Bridge construction method, showing stone beam placement and pier structure with annotations, white background, black lines",
+      "ratio": "1:1",
+      "resolution": "1K"
+    }
+  ]
+}

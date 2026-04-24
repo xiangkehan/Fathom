@@ -1,0 +1,136 @@
+{
+  "literature_id": "fujian-tulou",
+  "literature_name": "福建土楼",
+  "category": "民居",
+  "difficulty": "业余",
+  "total_images": 14,
+  "output_directory": "/mnt/agents/output/assets/papers/fujian-tulou/",
+  "images": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "format": "PNG",
+      "type": "实拍彩色",
+      "group": "cover",
+      "description": "承启楼航拍全景，展示同心圆环形土楼结构",
+      "size_kb": 4300
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "format": "JPG",
+      "type": "实拍灰度",
+      "group": "cover",
+      "description": "承启楼航拍全景（灰度版）",
+      "size_kb": 585
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "format": "PNG",
+      "type": "实拍彩色",
+      "group": "ch1",
+      "description": "振成楼内部环形走廊/天井全景",
+      "size_kb": 797
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "format": "JPG",
+      "type": "实拍灰度",
+      "group": "ch1",
+      "description": "土楼内部环形走廊/天井（灰度版）",
+      "size_kb": 101
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "format": "PNG",
+      "type": "实拍彩色",
+      "group": "ch2",
+      "description": "夯土墙特写，显示夯筑纹理",
+      "size_kb": 506
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "format": "JPG",
+      "type": "实拍灰度",
+      "group": "ch2",
+      "description": "夯土墙特写（灰度版）",
+      "size_kb": 73
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "format": "PNG",
+      "type": "实拍彩色",
+      "group": "ch3",
+      "description": "瓦顶和屋檐结构特写",
+      "size_kb": 1515
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "format": "JPG",
+      "type": "实拍灰度",
+      "group": "ch3",
+      "description": "瓦顶和屋檐结构（灰度版）",
+      "size_kb": 229
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "format": "PNG",
+      "type": "实拍彩色",
+      "group": "ch4",
+      "description": "方土楼（和贵楼）外观",
+      "size_kb": 1781
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "format": "JPG",
+      "type": "实拍灰度",
+      "group": "ch4",
+      "description": "方土楼外观（灰度版）",
+      "size_kb": 229
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "format": "PNG",
+      "type": "实拍彩色",
+      "group": "ch5",
+      "description": "田螺坑土楼群'四菜一汤'远景",
+      "size_kb": 1178
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "format": "JPG",
+      "type": "实拍灰度",
+      "group": "ch5",
+      "description": "田螺坑土楼群远景（灰度版）",
+      "size_kb": 164
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "format": "PNG",
+      "type": "AI线稿",
+      "group": "sketch",
+      "description": "圆形土楼剖面线稿图，建筑蓝图风格，白底黑线，展示同心圆结构和中央天井",
+      "size_kb": 1611
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "format": "PNG",
+      "type": "AI线稿",
+      "group": "sketch",
+      "description": "完整建筑示意图，含房间标注和家庭单元及防御特征，白底黑线技术图",
+      "size_kb": 2174
+    }
+  ]
+}

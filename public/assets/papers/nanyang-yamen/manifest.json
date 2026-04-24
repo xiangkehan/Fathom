@@ -1,0 +1,143 @@
+{
+  "literature_id": "nanyang-yamen",
+  "literature_name": "南阳府衙",
+  "type": "官府",
+  "difficulty": "大师",
+  "output_dir": "/mnt/agents/output/assets/papers/nanyang-yamen/",
+  "total_images": 14,
+  "created_at": "2025-04-22",
+  "images": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "type": "photo_color",
+      "group": "cover",
+      "description": "豫南首郡牌坊，南阳府衙封面图",
+      "format": "PNG",
+      "size_bytes": 612143
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "type": "photo_bw",
+      "group": "cover",
+      "description": "豫南首郡牌坊灰度版",
+      "format": "JPEG",
+      "quality": 85,
+      "size_bytes": 88808
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "type": "photo_color",
+      "group": "ch1",
+      "description": "府衙仪门大门正面",
+      "format": "PNG",
+      "size_bytes": 602386
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "type": "photo_bw",
+      "group": "ch1",
+      "description": "仪门大门灰度版",
+      "format": "JPEG",
+      "quality": 85,
+      "size_bytes": 81544
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "type": "photo_color",
+      "group": "ch2",
+      "description": "召父杜母区域石狮子",
+      "format": "PNG",
+      "size_bytes": 894267
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "type": "photo_bw",
+      "group": "ch2",
+      "description": "召父杜母区域灰度版",
+      "format": "JPEG",
+      "quality": 85,
+      "size_bytes": 97964
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "type": "photo_color",
+      "group": "ch3",
+      "description": "二堂燕思堂内部",
+      "format": "PNG",
+      "size_bytes": 370747
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "type": "photo_bw",
+      "group": "ch3",
+      "description": "二堂燕思堂灰度版",
+      "format": "JPEG",
+      "quality": 85,
+      "size_bytes": 55810
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "type": "photo_color",
+      "group": "ch4",
+      "description": "三堂燕思堂内部",
+      "format": "PNG",
+      "size_bytes": 241712
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "type": "photo_bw",
+      "group": "ch4",
+      "description": "三堂燕思堂灰度版",
+      "format": "JPEG",
+      "quality": 85,
+      "size_bytes": 34312
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "type": "photo_color",
+      "group": "ch5",
+      "description": "石碑/龟驮碑",
+      "format": "PNG",
+      "size_bytes": 770831
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "type": "photo_bw",
+      "group": "ch5",
+      "description": "石碑/龟驮碑灰度版",
+      "format": "JPEG",
+      "quality": 85,
+      "size_bytes": 110384
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "type": "ai_sketch",
+      "group": "sketch",
+      "description": "南阳府衙平面图线稿，展示大门、仪门、大堂、二堂、内宅布局",
+      "format": "PNG",
+      "size_bytes": 770985
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "type": "ai_sketch",
+      "group": "sketch",
+      "description": "完整布局图，标注从公堂到私宅的递进关系",
+      "format": "PNG",
+      "size_bytes": 942536
+    }
+  ]
+}

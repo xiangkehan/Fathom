@@ -1,0 +1,164 @@
+{
+  "literature_id": "taihe-dian",
+  "literature_name": "\u6545\u5bab\u592a\u548c\u6bbf",
+  "type": "\u7687\u5bab",
+  "difficulty": "\u5b66\u5f92",
+  "output_directory": "/mnt/agents/output/assets/papers/taihe-dian/",
+  "total_images": 14,
+  "assets": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "type": "photo",
+      "format": "color",
+      "format_type": "PNG",
+      "description": "\u592a\u548c\u6bbf\u6b63\u9762\u5168\u666f\uff0c\u663e\u793a\u4e09\u5c42\u6c49\u767d\u7389\u53f0\u57fa",
+      "keywords": ["\u6545\u5bab\u592a\u548c\u6bbf \u5168\u666f", "Forbidden City Hall of Supreme Harmony", "\u592a\u548c\u6bbf \u6b63\u9762"],
+      "group": "cover"
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "type": "photo",
+      "format": "grayscale",
+      "format_type": "JPEG",
+      "quality": 85,
+      "source": "cover-color.png",
+      "description": "\u5c01\u9762\u7070\u5ea6\u7248",
+      "group": "cover"
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "type": "photo",
+      "format": "color",
+      "format_type": "PNG",
+      "description": "\u91cd\u6a90\u5e91\u6bbf\u9876\u7279\u5199\uff0c\u663e\u793a\u6b63\u810a\u4e24\u7aef\u9e31\u543b",
+      "keywords": ["\u592a\u548c\u6bbf \u5c4b\u9876", "Taihe Dian roof", "\u592a\u548c\u6bbf \u5e91\u6bbf\u9876", "\u592a\u548c\u6bbf \u9e31\u543b"],
+      "group": "ch1"
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "type": "photo",
+      "format": "grayscale",
+      "format_type": "JPEG",
+      "quality": 85,
+      "source": "ch1-color.png",
+      "description": "\u7ae0\u82821\u7070\u5ea6\u7248 - \u91cd\u6a90\u5e91\u6bbf\u9876\u7279\u5199",
+      "group": "ch1"
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "type": "photo",
+      "format": "color",
+      "format_type": "PNG",
+      "description": "\u592a\u548c\u6bbf\u524d\u5e7f\u573a\u548c\u65e5\u6647/\u5609\u91cf",
+      "keywords": ["\u592a\u548c\u6bbf \u5e7f\u573a", "Taihe Dian square", "\u592a\u548c\u6bbf \u65e5\u6647 \u5609\u91cf"],
+      "group": "ch2"
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "type": "photo",
+      "format": "grayscale",
+      "format_type": "JPEG",
+      "quality": 85,
+      "source": "ch2-color.png",
+      "description": "\u7ae0\u82822\u7070\u5ea6\u7248 - \u592a\u548c\u6bbf\u524d\u5e7f\u573a\u548c\u65e5\u6647/\u5609\u91cf",
+      "group": "ch2"
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "type": "photo",
+      "format": "color",
+      "format_type": "PNG",
+      "description": "\u6bbf\u5185\u91d1\u6f06\u96d5\u9f99\u5b9d\u5ea7\u548c\u87e0\u9f99\u67f1",
+      "keywords": ["\u592a\u548c\u6bbf \u5b9d\u5ea7", "Taihe Dian throne", "\u592a\u548c\u6bbf \u91d1\u6f06\u96d5\u9f99\u5b9d\u5ea7", "\u592a\u548c\u6bbf \u87e0\u9f99\u67f1"],
+      "group": "ch3"
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "type": "photo",
+      "format": "grayscale",
+      "format_type": "JPEG",
+      "quality": 85,
+      "source": "ch3-color.png",
+      "description": "\u7ae0\u82823\u7070\u5ea6\u7248 - \u6bbf\u5185\u91d1\u6f06\u96d5\u9f99\u5b9d\u5ea7\u548c\u87e0\u9f99\u67f1",
+      "group": "ch3"
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "type": "photo",
+      "format": "color",
+      "format_type": "PNG",
+      "description": "\u6597\u62f1\u7ed3\u6784\u7279\u5199\uff08\u5916\u6a90\u6597\u62f1\uff09",
+      "keywords": ["\u592a\u548c\u6bbf \u6597\u62f1", "Taihe Dian dougong", "\u592a\u548c\u6bbf \u5916\u6a90\u6597\u62f1"],
+      "group": "ch4"
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "type": "photo",
+      "format": "grayscale",
+      "format_type": "JPEG",
+      "quality": 85,
+      "source": "ch4-color.png",
+      "description": "\u7ae0\u82824\u7070\u5ea6\u7248 - \u6597\u62f1\u7ed3\u6784\u7279\u5199",
+      "group": "ch4"
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "type": "photo",
+      "format": "color",
+      "format_type": "PNG",
+      "description": "\u592a\u548c\u6bbf\u524d\u94dc\u9f9f\u94dc\u9e64",
+      "keywords": ["\u592a\u548c\u6bbf \u94dc\u9f9f\u94dc\u9e64", "Taihe Dian bronze turtle crane"],
+      "group": "ch5"
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "type": "photo",
+      "format": "grayscale",
+      "format_type": "JPEG",
+      "quality": 85,
+      "source": "ch5-color.png",
+      "description": "\u7ae0\u82825\u7070\u5ea6\u7248 - \u592a\u548c\u6bbf\u524d\u94dc\u9f9f\u94dc\u9e64",
+      "group": "ch5"
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "type": "ai_sketch",
+      "format": "line_drawing",
+      "format_type": "PNG",
+      "ratio": "1:1",
+      "resolution": "1K",
+      "description": "Line drawing of Forbidden City Hall of Supreme Harmony (Taihe Dian), front elevation, showing double-eaved hip roof, three-tier marble terrace, architectural blueprint style, white background, black lines",
+      "group": "sketch"
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "type": "ai_sketch",
+      "format": "technical_diagram",
+      "format_type": "PNG",
+      "ratio": "1:1",
+      "resolution": "1K",
+      "description": "Completed architectural diagram of Taihe Dian with structural annotations, showing dougong brackets, roof layers, and terrace dimensions, white background, black technical lines",
+      "group": "sketch"
+    }
+  ],
+  "summary": {
+    "photo_color": 6,
+    "photo_grayscale": 6,
+    "ai_sketch": 2,
+    "total": 14
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "literature_id": "yangxin-dian",
+  "literature_name": "故宫养心殿",
+  "type": "皇宫",
+  "difficulty": "大师",
+  "output_directory": "/mnt/agents/output/assets/papers/yangxin-dian/",
+  "total_assets": 14,
+  "assets": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "format": "PNG",
+      "type": "photo_color",
+      "group": "cover",
+      "description": "养心殿正殿外观鸟瞰，显示工字形布局",
+      "size_bytes": 1646785,
+      "dimensions": [1024, 801]
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "format": "JPEG",
+      "type": "photo_bw",
+      "group": "cover",
+      "description": "养心殿正殿外观鸟瞰（灰度版）",
+      "size_bytes": 189290,
+      "dimensions": [1024, 801],
+      "quality": 85
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "format": "PNG",
+      "type": "photo_color",
+      "group": "ch1",
+      "description": "养心殿前殿明间（中正仁和殿，皇帝接见大臣处）",
+      "size_bytes": 754629,
+      "dimensions": [1021, 429]
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "format": "JPEG",
+      "type": "photo_bw",
+      "group": "ch1",
+      "description": "养心殿前殿明间（灰度版）",
+      "size_bytes": 68099,
+      "dimensions": [1021, 429],
+      "quality": 85
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "format": "PNG",
+      "type": "photo_color",
+      "group": "ch2",
+      "description": "后殿东暖阁（勤政亲贤）",
+      "size_bytes": 1068966,
+      "dimensions": [863, 1024]
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "format": "JPEG",
+      "type": "photo_bw",
+      "group": "ch2",
+      "description": "后殿东暖阁（灰度版）",
+      "size_bytes": 107567,
+      "dimensions": [863, 1024],
+      "quality": 85
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "format": "PNG",
+      "type": "photo_color",
+      "group": "ch3",
+      "description": "后殿西暖阁（佛堂仙楼）",
+      "size_bytes": 1116745,
+      "dimensions": [650, 874]
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "format": "JPEG",
+      "type": "photo_bw",
+      "group": "ch3",
+      "description": "后殿西暖阁（灰度版）",
+      "size_bytes": 149921,
+      "dimensions": [650, 874],
+      "quality": 85
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "format": "PNG",
+      "type": "photo_color",
+      "group": "ch4",
+      "description": "养心殿藻井/内景仰视",
+      "size_bytes": 608667,
+      "dimensions": [600, 400]
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "format": "JPEG",
+      "type": "photo_bw",
+      "group": "ch4",
+      "description": "养心殿藻井/内景仰视（灰度版）",
+      "size_bytes": 78287,
+      "dimensions": [600, 400],
+      "quality": 85
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "format": "PNG",
+      "type": "photo_color",
+      "group": "ch5",
+      "description": "养心殿内景陈设（宝座、古玩、地毯等）",
+      "size_bytes": 966279,
+      "dimensions": [700, 615]
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "format": "JPEG",
+      "type": "photo_bw",
+      "group": "ch5",
+      "description": "养心殿内景陈设（灰度版）",
+      "size_bytes": 116752,
+      "dimensions": [700, 615],
+      "quality": 85
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "format": "PNG",
+      "type": "ai_sketch",
+      "group": "sketch",
+      "description": "养心殿线稿俯视图，工字形布局，建筑蓝图风格",
+      "size_bytes": 4085918,
+      "dimensions": [1024, 1024],
+      "generation_prompt": "Line drawing of Forbidden City Hall of Mental Cultivation (Yangxin Dian), plan view showing front hall and rear hall in 工-shape, architectural blueprint style, white background, black lines"
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "format": "PNG",
+      "type": "ai_sketch",
+      "group": "sketch",
+      "description": "养心殿完整平面图，标注各房间",
+      "size_bytes": 749447,
+      "dimensions": [1024, 1024],
+      "generation_prompt": "Completed floor plan diagram of Yangxin Dian with room labels showing throne room, study, bedroom, and Buddhist chapel, white background, black architectural lines"
+    }
+  ]
+}

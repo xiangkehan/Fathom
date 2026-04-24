@@ -1,0 +1,146 @@
+{
+  "literature_id": "lugou-bridge",
+  "literature_name": "卢沟桥",
+  "type": "桥梁",
+  "difficulty": "学徒",
+  "total_images": 14,
+  "created_at": "2025-04-22",
+  "assets": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "type": "实拍图",
+      "subtype": "彩色",
+      "group": "cover",
+      "description": "卢沟桥全景，显示11孔联拱结构",
+      "format": "PNG"
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "type": "实拍图",
+      "subtype": "灰度",
+      "group": "cover",
+      "description": "卢沟桥全景，显示11孔联拱结构（灰度版）",
+      "format": "JPEG",
+      "quality": 85
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "type": "实拍图",
+      "subtype": "彩色",
+      "group": "ch1",
+      "description": "桥身侧面，显示桥墩和分水尖",
+      "format": "PNG"
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "type": "实拍图",
+      "subtype": "灰度",
+      "group": "ch1",
+      "description": "桥身侧面，显示桥墩和分水尖（灰度版）",
+      "format": "JPEG",
+      "quality": 85
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "type": "实拍图",
+      "subtype": "彩色",
+      "group": "ch2",
+      "description": "望柱和石狮特写（卢沟桥石狮是特色）",
+      "format": "PNG"
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "type": "实拍图",
+      "subtype": "灰度",
+      "group": "ch2",
+      "description": "望柱和石狮特写（灰度版）",
+      "format": "JPEG",
+      "quality": 85
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "type": "实拍图",
+      "subtype": "彩色",
+      "group": "ch3",
+      "description": "桥面石板和车辙痕迹",
+      "format": "PNG"
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "type": "实拍图",
+      "subtype": "灰度",
+      "group": "ch3",
+      "description": "桥面石板和车辙痕迹（灰度版）",
+      "format": "JPEG",
+      "quality": 85
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "type": "实拍图",
+      "subtype": "彩色",
+      "group": "ch4",
+      "description": "桥东碑亭（康熙碑）",
+      "format": "PNG"
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "type": "实拍图",
+      "subtype": "灰度",
+      "group": "ch4",
+      "description": "桥东碑亭（康熙碑）（灰度版）",
+      "format": "JPEG",
+      "quality": 85
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "type": "实拍图",
+      "subtype": "彩色",
+      "group": "ch5",
+      "description": "卢沟晓月景观或桥与远处城楼",
+      "format": "PNG"
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "type": "实拍图",
+      "subtype": "灰度",
+      "group": "ch5",
+      "description": "卢沟晓月景观或桥与远处城楼（灰度版）",
+      "format": "JPEG",
+      "quality": 85
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "type": "AI生成图",
+      "subtype": "线稿图",
+      "group": "sketch",
+      "description": "卢沟桥侧立面线稿图，11孔联拱结构，建筑蓝图风格",
+      "format": "PNG",
+      "ratio": "1:1",
+      "resolution": "1K"
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "type": "AI生成图",
+      "subtype": "标注图",
+      "group": "sketch",
+      "description": "完整技术图纸，标注拱跨、桥墩尺寸和石狮望柱",
+      "format": "PNG",
+      "ratio": "1:1",
+      "resolution": "1K"
+    }
+  ]
+}

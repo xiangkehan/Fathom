@@ -1,0 +1,119 @@
+{
+  "project": "掌阅千年",
+  "version": "1.0.0",
+  "total_literatures": 8,
+  "total_images_expected": 112,
+  "total_images_actual": 112,
+  "literatures": [
+    {
+      "id": "beijing-siheyuan",
+      "name": "北京四合院",
+      "type": "民居",
+      "level": "业余",
+      "folder": "assets/papers/beijing-siheyuan/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "fujian-tulou",
+      "name": "福建土楼",
+      "type": "民居",
+      "level": "业余",
+      "folder": "assets/papers/fujian-tulou/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "lugou-bridge",
+      "name": "卢沟桥",
+      "type": "桥梁",
+      "level": "学徒",
+      "folder": "assets/papers/lugou-bridge/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "luoyang-bridge",
+      "name": "洛阳桥",
+      "type": "桥梁",
+      "level": "学徒",
+      "folder": "assets/papers/luoyang-bridge/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "taihe-dian",
+      "name": "太和殿",
+      "type": "皇宫",
+      "level": "学徒",
+      "folder": "assets/papers/taihe-dian/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "yangxin-dian",
+      "name": "养心殿",
+      "type": "皇宫",
+      "level": "学徒",
+      "folder": "assets/papers/yangxin-dian/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "pingyao-yamen",
+      "name": "平遥县衙",
+      "type": "衙署",
+      "level": "学徒",
+      "folder": "assets/papers/pingyao-yamen/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    },
+    {
+      "id": "nanyang-yamen",
+      "name": "南阳府衙",
+      "type": "衙署",
+      "level": "学徒",
+      "folder": "assets/papers/nanyang-yamen/",
+      "file_count": 16,
+      "image_count": 14,
+      "status": "complete"
+    }
+  ],
+  "naming_convention": {
+    "cover-bw.jpg": "封面灰度图",
+    "cover-color.png": "封面彩色图",
+    "ch{N}-bw.jpg": "章节N灰度图（N=1~5）",
+    "ch{N}-color.png": "章节N彩色图（N=1~5）",
+    "sketch-target.png": "Sketch目标图（AI线稿）",
+    "sketch-result.png": "Sketch结果图（带标注）",
+    "TODO.md": "生产任务清单",
+    "manifest.json": "本地资产清单"
+  },
+  "cleanup_summary": {
+    "total_folders_cleaned": 1,
+    "total_files_deleted": 10,
+    "deleted_files": {
+      "luoyang-bridge": [
+        "10__Tripadvisor.png",
+        "1__.png",
+        "2__.png",
+        "3__4_.png",
+        "4__.png",
+        "5__.png",
+        "6__.png",
+        "7__4_.png",
+        "8__.png",
+        "9__.png"
+      ]
+    },
+    "validation_result": "ALL_PASS"
+  },
+  "created_at": "2025-04-22"
+}

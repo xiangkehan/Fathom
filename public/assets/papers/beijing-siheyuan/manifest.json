@@ -1,0 +1,201 @@
+{
+  "literature_id": "beijing-siheyuan",
+  "literature_name": "北京四合院",
+  "type": "民居",
+  "difficulty": "业余",
+  "total_images": 14,
+  "output_directory": "/mnt/agents/output/assets/papers/beijing-siheyuan/",
+  "assets": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "format": "PNG",
+      "type": "color",
+      "category": "cover",
+      "width": 1300,
+      "height": 956,
+      "description": "四合院航拍鸟瞰图",
+      "search_keywords": ["北京四合院 鸟瞰图", "Beijing Siheyuan aerial view"],
+      "size_kb": 2318
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "format": "JPEG",
+      "type": "grayscale",
+      "category": "cover",
+      "width": 1300,
+      "height": 956,
+      "description": "四合院航拍鸟瞰图（灰度版）",
+      "source": "cover-color.png",
+      "quality": 85,
+      "size_kb": 304
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "format": "PNG",
+      "type": "color",
+      "category": "chapter1",
+      "width": 1920,
+      "height": 1080,
+      "description": "四合院全景（中轴线布局：正房、厢房、倒座房清晰可见）",
+      "search_keywords": ["北京四合院 中轴线布局", "Siheyuan central axis layout"],
+      "size_kb": 2505
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "format": "JPEG",
+      "type": "grayscale",
+      "category": "chapter1",
+      "width": 1920,
+      "height": 1080,
+      "description": "中轴线布局（灰度版）",
+      "source": "ch1-color.png",
+      "quality": 85,
+      "size_kb": 373
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "format": "PNG",
+      "type": "color",
+      "category": "chapter2",
+      "width": 1300,
+      "height": 956,
+      "description": "垂花门特写，展示木雕细节",
+      "search_keywords": ["北京四合院 垂花门", "Siheyuan chuihua gate"],
+      "size_kb": 1832
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "format": "JPEG",
+      "type": "grayscale",
+      "category": "chapter2",
+      "width": 1300,
+      "height": 956,
+      "description": "垂花门特写（灰度版）",
+      "source": "ch2-color.png",
+      "quality": 85,
+      "size_kb": 239
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "format": "PNG",
+      "type": "color",
+      "category": "chapter3",
+      "width": 2000,
+      "height": 1049,
+      "description": "院落天井/庭院景观",
+      "search_keywords": ["北京四合院 庭院", "Siheyuan courtyard"],
+      "size_kb": 4724
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "format": "JPEG",
+      "type": "grayscale",
+      "category": "chapter3",
+      "width": 2000,
+      "height": 1049,
+      "description": "庭院景观（灰度版）",
+      "source": "ch3-color.png",
+      "quality": 85,
+      "size_kb": 603
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "format": "PNG",
+      "type": "color",
+      "category": "chapter4",
+      "width": 1200,
+      "height": 852,
+      "description": "影壁墙特写",
+      "search_keywords": ["北京四合院 影壁", "Siheyuan screen wall"],
+      "processing": "原始图片700x497，使用LANCZOS算法放大至1200x852",
+      "size_kb": 1841
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "format": "JPEG",
+      "type": "grayscale",
+      "category": "chapter4",
+      "width": 1200,
+      "height": 852,
+      "description": "影壁墙特写（灰度版）",
+      "source": "ch4-color.png",
+      "quality": 85,
+      "size_kb": 221
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "format": "PNG",
+      "type": "color",
+      "category": "chapter5",
+      "width": 1300,
+      "height": 956,
+      "description": "四合院大门（广亮大门/垂花门）",
+      "search_keywords": ["北京四合院 大门", "Siheyuan main gate"],
+      "size_kb": 2379
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "format": "JPEG",
+      "type": "grayscale",
+      "category": "chapter5",
+      "width": 1300,
+      "height": 956,
+      "description": "四合院大门（灰度版）",
+      "source": "ch5-color.png",
+      "quality": 85,
+      "size_kb": 301
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "format": "PNG",
+      "type": "sketch",
+      "category": "ai-generated",
+      "width": 1024,
+      "height": 1024,
+      "description": "四合院线稿鸟瞰图（蓝图风格，白底黑线）",
+      "generation_prompt": "Line drawing of a traditional Beijing Siheyuan courtyard house, bird's eye view, architectural blueprint style, white background, black lines, showing main house, side houses, and gate house, clean technical illustration",
+      "generation_params": {
+        "ratio": "1:1",
+        "resolution": "1K"
+      },
+      "size_kb": 1668
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "format": "PNG",
+      "type": "sketch",
+      "category": "ai-generated",
+      "width": 1024,
+      "height": 1024,
+      "description": "带标注的四合院完成线图（含房间标签和尺寸）",
+      "generation_prompt": "Completed line drawing of Beijing Siheyuan with annotations, showing room labels and dimensions, architectural diagram style, white background, black lines",
+      "generation_params": {
+        "ratio": "1:1",
+        "resolution": "1K"
+      },
+      "size_kb": 876
+    }
+  ],
+  "statistics": {
+    "color_photos": 6,
+    "grayscale_photos": 6,
+    "ai_sketches": 2,
+    "total": 14,
+    "min_resolution": "1200x852",
+    "max_resolution": "2000x1049"
+  }
+}

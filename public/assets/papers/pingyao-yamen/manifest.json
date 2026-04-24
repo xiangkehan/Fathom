@@ -1,0 +1,219 @@
+{
+  "literature_id": "pingyao-yamen",
+  "literature_name": "平遥县衙",
+  "type": "官府",
+  "difficulty": "大师",
+  "total_files": 14,
+  "assets": [
+    {
+      "id": "cover-color",
+      "filename": "cover-color.png",
+      "type": "photo",
+      "format": "color",
+      "group": "cover",
+      "description": "平遥县衙大门全景",
+      "path": "assets/papers/pingyao-yamen/cover-color.png",
+      "size_bytes": 600789,
+      "dimensions": {
+        "width": 850,
+        "height": 510
+      },
+      "status": "completed"
+    },
+    {
+      "id": "cover-bw",
+      "filename": "cover-bw.jpg",
+      "type": "photo",
+      "format": "bw",
+      "group": "cover",
+      "description": "封面灰度版",
+      "path": "assets/papers/pingyao-yamen/cover-bw.jpg",
+      "size_bytes": 90774,
+      "dimensions": {
+        "width": 850,
+        "height": 510
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch1-color",
+      "filename": "ch1-color.png",
+      "type": "photo",
+      "format": "color",
+      "group": "ch1",
+      "description": "仪门及甬道",
+      "path": "assets/papers/pingyao-yamen/ch1-color.png",
+      "size_bytes": 693632,
+      "dimensions": {
+        "width": 750,
+        "height": 563
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch1-bw",
+      "filename": "ch1-bw.jpg",
+      "type": "photo",
+      "format": "bw",
+      "group": "ch1",
+      "description": "章节1灰度版",
+      "path": "assets/papers/pingyao-yamen/ch1-bw.jpg",
+      "size_bytes": 86597,
+      "dimensions": {
+        "width": 750,
+        "height": 563
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch2-color",
+      "filename": "ch2-color.png",
+      "type": "photo",
+      "format": "color",
+      "group": "ch2",
+      "description": "大堂明镜高悬",
+      "path": "assets/papers/pingyao-yamen/ch2-color.png",
+      "size_bytes": 493411,
+      "dimensions": {
+        "width": 640,
+        "height": 424
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch2-bw",
+      "filename": "ch2-bw.jpg",
+      "type": "photo",
+      "format": "bw",
+      "group": "ch2",
+      "description": "章节2灰度版",
+      "path": "assets/papers/pingyao-yamen/ch2-bw.jpg",
+      "size_bytes": 66428,
+      "dimensions": {
+        "width": 640,
+        "height": 424
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch3-color",
+      "filename": "ch3-color.png",
+      "type": "photo",
+      "format": "color",
+      "group": "ch3",
+      "description": "二堂及配房",
+      "path": "assets/papers/pingyao-yamen/ch3-color.png",
+      "size_bytes": 718479,
+      "dimensions": {
+        "width": 850,
+        "height": 637
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch3-bw",
+      "filename": "ch3-bw.jpg",
+      "type": "photo",
+      "format": "bw",
+      "group": "ch3",
+      "description": "章节3灰度版",
+      "path": "assets/papers/pingyao-yamen/ch3-bw.jpg",
+      "size_bytes": 113591,
+      "dimensions": {
+        "width": 850,
+        "height": 637
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch4-color",
+      "filename": "ch4-color.png",
+      "type": "photo",
+      "format": "color",
+      "group": "ch4",
+      "description": "牢狱展示区",
+      "path": "assets/papers/pingyao-yamen/ch4-color.png",
+      "size_bytes": 391582,
+      "dimensions": {
+        "width": 640,
+        "height": 426
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch4-bw",
+      "filename": "ch4-bw.jpg",
+      "type": "photo",
+      "format": "bw",
+      "group": "ch4",
+      "description": "章节4灰度版",
+      "path": "assets/papers/pingyao-yamen/ch4-bw.jpg",
+      "size_bytes": 52762,
+      "dimensions": {
+        "width": 640,
+        "height": 426
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch5-color",
+      "filename": "ch5-color.png",
+      "type": "photo",
+      "format": "color",
+      "group": "ch5",
+      "description": "大仙楼/花园",
+      "path": "assets/papers/pingyao-yamen/ch5-color.png",
+      "size_bytes": 977443,
+      "dimensions": {
+        "width": 900,
+        "height": 500
+      },
+      "status": "completed"
+    },
+    {
+      "id": "ch5-bw",
+      "filename": "ch5-bw.jpg",
+      "type": "photo",
+      "format": "bw",
+      "group": "ch5",
+      "description": "章节5灰度版",
+      "path": "assets/papers/pingyao-yamen/ch5-bw.jpg",
+      "size_bytes": 122453,
+      "dimensions": {
+        "width": 900,
+        "height": 500
+      },
+      "status": "completed"
+    },
+    {
+      "id": "sketch-target",
+      "filename": "sketch-target.png",
+      "type": "sketch",
+      "format": "png",
+      "group": "sketch",
+      "description": "平遥县衙平面图线稿（俯视图）",
+      "path": "assets/papers/pingyao-yamen/sketch-target.png",
+      "size_bytes": 1134309,
+      "dimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "status": "completed"
+    },
+    {
+      "id": "sketch-result",
+      "filename": "sketch-result.png",
+      "type": "sketch",
+      "format": "png",
+      "group": "sketch",
+      "description": "平遥县衙布局标注图",
+      "path": "assets/papers/pingyao-yamen/sketch-result.png",
+      "size_bytes": 1035090,
+      "dimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "status": "completed"
+    }
+  ]
+}
