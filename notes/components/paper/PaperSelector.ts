@@ -42,8 +42,11 @@ export class PaperSelector {
   // 折叠状态：level -> boolean
   private collapsedGroups = new Map<number, boolean>();
   
-  // 手势追踪
-  private pinchHandMap: Map<number, string> = new Map(); // handIndex -> paperId
+  // 分组标题栏引用：level -> HTMLElement
+  private groupHeaders = new Map<number, HTMLElement>();
+  
+  // 手势追踪：handIndex -> { type: 'card' | 'header', id: string }
+  private pinchHandMap: Map<number, { type: 'card' | 'header'; id: string }> = new Map();
   
   // 热区扩展（像素）
   private readonly HOTZONE_PADDING = 20;
@@ -121,9 +124,12 @@ export class PaperSelector {
         border-left: 4px solid transparent;
       }
       
-      .paper-group-header:hover {
+      .paper-group-header:hover,
+      .paper-group-header.pinch-hover {
         background: linear-gradient(135deg, rgba(74, 92, 102, 1) 0%, rgba(61, 79, 89, 1) 100%);
         transform: translateX(4px);
+        border-left-color: #fbbf24;
+        box-shadow: 0 0 16px rgba(251, 191, 36, 0.3);
       }
       
       .paper-group-header.collapsed {
@@ -308,10 +314,18 @@ export class PaperSelector {
         y: pinch.center.y * window.innerHeight
       };
       
-      // 检测碰撞
-      const hitCard = this.detectCollision(position);
+      // 先检测是否命中标题栏
+      const hitHeader = this.detectHeaderCollision(position);
+      if (hitHeader !== null) {
+        this.pinchHandMap.set(gesture.handIndex, { type: 'header', id: String(hitHeader) });
+        this.setHeaderHover(hitHeader, true);
+        continue;
+      }
+      
+      // 再检测是否命中卡片
+      const hitCard = this.detectCardCollision(position);
       if (hitCard) {
-        this.pinchHandMap.set(gesture.handIndex, hitCard);
+        this.pinchHandMap.set(gesture.handIndex, { type: 'card', id: hitCard });
         this.setCardHover(hitCard, true);
         this.eventBus?.emit('paper:card:hover', { paperId: hitCard });
       }
@@ -334,26 +348,44 @@ export class PaperSelector {
         y: pinch.center.y * window.innerHeight
       };
       
-      const currentPaperId = this.pinchHandMap.get(gesture.handIndex);
-      const hitCard = this.detectCollision(position);
+      const currentTarget = this.pinchHandMap.get(gesture.handIndex);
       
-      if (hitCard) {
-        if (currentPaperId !== hitCard) {
-          // 离开之前的卡片
-          if (currentPaperId) {
-            this.setCardHover(currentPaperId, false);
-            this.eventBus?.emit('paper:card:hover:end', { paperId: currentPaperId });
+      // 检测标题栏碰撞
+      const hitHeader = this.detectHeaderCollision(position);
+      if (hitHeader !== null) {
+        if (!currentTarget || currentTarget.type !== 'header' || currentTarget.id !== String(hitHeader)) {
+          // 离开之前的目标
+          if (currentTarget) {
+            this.clearPinchHover(currentTarget);
           }
-
+          
+          // 进入新标题栏
+          this.pinchHandMap.set(gesture.handIndex, { type: 'header', id: String(hitHeader) });
+          this.setHeaderHover(hitHeader, true);
+        }
+        continue;
+      }
+      
+      // 检测卡片碰撞
+      const hitCard = this.detectCardCollision(position);
+      if (hitCard) {
+        if (!currentTarget || currentTarget.type !== 'card' || currentTarget.id !== hitCard) {
+          // 离开之前的目标
+          if (currentTarget) {
+            this.clearPinchHover(currentTarget);
+          }
+          
           // 进入新卡片
-          this.pinchHandMap.set(gesture.handIndex, hitCard);
+          this.pinchHandMap.set(gesture.handIndex, { type: 'card', id: hitCard });
           this.setCardHover(hitCard, true);
           this.eventBus?.emit('paper:card:hover', { paperId: hitCard });
         }
-      } else if (currentPaperId) {
-        // 离开卡片区域
-        this.setCardHover(currentPaperId, false);
-        this.eventBus?.emit('paper:card:hover:end', { paperId: currentPaperId });
+        continue;
+      }
+      
+      // 离开所有区域
+      if (currentTarget) {
+        this.clearPinchHover(currentTarget);
         this.pinchHandMap.delete(gesture.handIndex);
       }
     }
@@ -366,25 +398,44 @@ export class PaperSelector {
     const hands = data.hands || [];
     
     for (const gesture of hands) {
-      const paperId = this.pinchHandMap.get(gesture.handIndex);
+      const target = this.pinchHandMap.get(gesture.handIndex);
       
-      if (paperId) {
+      if (target) {
         // 移除悬停效果
-        this.setCardHover(paperId, false);
-        this.eventBus?.emit('paper:card:hover:end', { paperId });
-
-        // 触发选择
-        this.onSelect?.(paperId);
-
+        this.clearPinchHover(target);
+        
+        if (target.type === 'header') {
+          // 触发分组折叠/展开
+          const level = parseInt(target.id, 10);
+          this.toggleGroup(level);
+        } else if (target.type === 'card') {
+          // 触发卡片选择
+          this.eventBus?.emit('paper:card:hover:end', { paperId: target.id });
+          this.onSelect?.(target.id);
+        }
+        
         this.pinchHandMap.delete(gesture.handIndex);
       }
     }
   }
   
   /**
+   * 清除捏合悬停效果
+   */
+  private clearPinchHover(target: { type: 'card' | 'header'; id: string }): void {
+    if (target.type === 'card') {
+      this.setCardHover(target.id, false);
+      this.eventBus?.emit('paper:card:hover:end', { paperId: target.id });
+    } else if (target.type === 'header') {
+      const level = parseInt(target.id, 10);
+      this.setHeaderHover(level, false);
+    }
+  }
+  
+  /**
    * 检测捏合位置是否命中卡片
    */
-  private detectCollision(position: { x: number; y: number }): string | null {
+  private detectCardCollision(position: { x: number; y: number }): string | null {
     for (const [paperId, card] of this.cards) {
       const rect = card.getBoundingClientRect();
       
@@ -410,6 +461,34 @@ export class PaperSelector {
   }
   
   /**
+   * 检测捏合位置是否命中分组标题栏
+   */
+  private detectHeaderCollision(position: { x: number; y: number }): number | null {
+    for (const [level, header] of this.groupHeaders) {
+      const rect = header.getBoundingClientRect();
+      
+      // 扩展热区
+      const expandedRect = {
+        left: rect.left - this.HOTZONE_PADDING,
+        right: rect.right + this.HOTZONE_PADDING,
+        top: rect.top - this.HOTZONE_PADDING,
+        bottom: rect.bottom + this.HOTZONE_PADDING
+      };
+      
+      if (
+        position.x >= expandedRect.left &&
+        position.x <= expandedRect.right &&
+        position.y >= expandedRect.top &&
+        position.y <= expandedRect.bottom
+      ) {
+        return level;
+      }
+    }
+    
+    return null;
+  }
+  
+  /**
    * 设置卡片悬停状态
    */
   private setCardHover(paperId: string, isHover: boolean): void {
@@ -419,6 +498,20 @@ export class PaperSelector {
         card.classList.add('pinch-hover');
       } else {
         card.classList.remove('pinch-hover');
+      }
+    }
+  }
+
+  /**
+   * 设置分组标题栏悬停状态
+   */
+  private setHeaderHover(level: number, isHover: boolean): void {
+    const header = this.groupHeaders.get(level);
+    if (header) {
+      if (isHover) {
+        header.classList.add('pinch-hover');
+      } else {
+        header.classList.remove('pinch-hover');
       }
     }
   }
@@ -468,6 +561,7 @@ export class PaperSelector {
 
     // 创建分组标题栏
     const header = this.createGroupHeader(level, papers.length, isLocked);
+    this.groupHeaders.set(level, header);
     groupContainer.appendChild(header);
 
     // 创建卡片容器
@@ -662,6 +756,7 @@ export class PaperSelector {
     if (sorting) this.sortingConfig = sorting;
     this.grid.innerHTML = '';
     this.cards.clear();
+    this.groupHeaders.clear();
     this.renderCards();
   }
 
@@ -690,6 +785,7 @@ export class PaperSelector {
       this.inertiaAnimationId = null;
     }
     this.cards.clear();
+    this.groupHeaders.clear();
     this.pinchHandMap.clear();
     this.root.remove();
   }
