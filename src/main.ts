@@ -10,7 +10,7 @@ import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
 import type { ResearchPaper } from '../paper/types.js';
 // 玩家成长系统
-import { ExperienceManager, initDebugConsole } from '../progression/index.js';
+import { ExperienceManager, initDebugConsole, ExperienceBar, UnlockNotifier } from '../progression/index.js';
 // z-index 配置
 import {
   Z_LAYER_BASE_SCENE,
@@ -101,6 +101,10 @@ class App {
   private cameraPhotoTool: CameraPhotoTool | null = null;
   private researchPaper: ResearchPaper | null = null;
   private nfcBridge: NfcBridge | null = null;
+  
+  // 玩家成长系统
+  private experienceBar: ExperienceBar | null = null;
+  private unlockNotifier: UnlockNotifier | null = null;
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
@@ -112,6 +116,14 @@ class App {
     const experienceManager = ExperienceManager.getInstance();
     experienceManager.initialize(eventBus);
     console.log('[App] 经验系统已初始化，当前等级:', experienceManager.getCurrentLevelName());
+
+    // 初始化经验条UI
+    this.experienceBar = new ExperienceBar(eventBus);
+    console.log('[App] 经验条已初始化');
+
+    // 初始化解锁提示器
+    this.unlockNotifier = new UnlockNotifier(eventBus);
+    console.log('[App] 解锁提示器已初始化');
 
     // 初始化调试控制台
     initDebugConsole();
