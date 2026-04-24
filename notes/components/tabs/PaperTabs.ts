@@ -234,6 +234,30 @@ export class PaperTabs {
   }
 
   /**
+   * 设置分组配置（动态更新）
+   * 用于创建后传入分组结构
+   */
+  setGrouping(config: GroupingConfig): void {
+    // 避免重复设置
+    if (this.groupingConfig?.byLevel && this.groupContainers.size > 0) {
+      return;
+    }
+
+    this.groupingConfig = config;
+
+    // 创建各等级分组
+    if (config.byLevel && config.levels.length > 0) {
+      config.levels.forEach(level => {
+        // 避免重复创建
+        if (!this.groupContainers.has(level.level)) {
+          const groupEl = this.createGroup(level);
+          this.element.appendChild(groupEl);
+        }
+      });
+    }
+  }
+
+  /**
    * 获取标签实例
    */
   getTab(tabId: string): TabButton | undefined {

@@ -110,7 +110,12 @@ export class ResearchNoteManager {
     this.paperTabs = this.notePanel.getPaperTabs();
 
     if (this.paperTabs) {
-      // 传入分组配置
+      // 设置分组配置（动态创建分组结构）
+      if (this.groupingConfig) {
+        this.paperTabs.setGrouping(this.groupingConfig);
+      }
+
+      // 传入标签切换回调
       this.paperTabs.setOnTabChange?.((tabId, isHome) => {
         this.onTabChanged(tabId, isHome);
       });
