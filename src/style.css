@@ -335,3 +335,81 @@ html, body {
     display: none;
   }
 }
+
+/* =====================================================
+ * 文献卡片锁定状态样式
+ * ===================================================== */
+
+/* 锁定卡片整体样式 */
+.paper-card.is-locked {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.paper-card.is-locked .paper-cover {
+  position: relative;
+}
+
+/* 锁定遮罩层 */
+.paper-lock-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(45, 55, 65, 0.85) 0%,
+    rgba(35, 45, 55, 0.9) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  backdrop-filter: blur(2px);
+  transition: opacity 0.3s ease;
+}
+
+.paper-card:hover .paper-lock-overlay {
+  opacity: 0.95;
+}
+
+/* 锁定图标 */
+.paper-lock-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #8B7355 0%, #6B5344 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.paper-lock-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* 锁定提示文字 */
+.paper-lock-text {
+  color: #f8f5f0;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* 锁定卡片的图片灰度处理 */
+.paper-card.is-locked .paper-image {
+  filter: grayscale(0.7) brightness(0.7);
+  transition: filter 0.3s ease;
+}
+
+/* 悬停时显示彩色预览 */
+.paper-card.is-locked:hover .paper-image {
+  filter: grayscale(0.3) brightness(0.8);
+}

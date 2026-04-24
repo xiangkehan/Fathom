@@ -7,6 +7,8 @@
 import type { ResearchPaper } from '../../../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../../../src/core/EventBus.js';
+import { ExperienceManager } from '../../../src/progression/ExperienceManager.js';
+import { getLevelConfig } from '../../../src/progression/LevelCalculator.js';
 
 export interface PaperSelectorOptions {
   container: HTMLElement;
@@ -328,10 +330,16 @@ export class PaperSelector {
   private createCard(data: PaperCardData): HTMLElement {
     const { paper, progress } = data;
     const isCompleted = progress >= 100;
+    
+    // 检查文献是否已解锁
+    const experienceManager = ExperienceManager.getInstance();
+    const requiredLevel = paper.requiredLevel ?? 1;
+    const isLocked = !experienceManager.canAccessPaper(requiredLevel);
 
     const card = document.createElement('div');
-    card.className = `paper-card${isCompleted ? ' is-completed' : ''}`;
+    card.className = `paper-card${isCompleted ? ' is-completed' : ''}${isLocked ? ' is-locked' : ''}`;
     card.dataset.paperId = paper.id;
+    card.dataset.locked = String(isLocked);
 
     // 封面
     const cover = document.createElement('div');
@@ -354,6 +362,24 @@ export class PaperSelector {
       `;
       cover.appendChild(badge);
     }
+    
+    // 锁定遮罩
+    if (isLocked) {
+      const lockOverlay = document.createElement('div');
+      lockOverlay.className = 'paper-lock-overlay';
+      
+      const levelConfig = getLevelConfig(requiredLevel);
+      lockOverlay.innerHTML = `
+        <div class="paper-lock-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="paper-lock-text">需达到「${levelConfig.name}」等级</div>
+      `;
+      cover.appendChild(lockOverlay);
+    }
 
     // 标题
     const title = document.createElement('div');
@@ -362,10 +388,22 @@ export class PaperSelector {
     const h3 = document.createElement('h3');
     h3.textContent = paper.title;
     title.appendChild(h3);
+    
+    // 锁定状态下的标题样式
+    if (isLocked) {
+      h3.style.opacity = '0.6';
+    }
 
     card.appendChild(cover);
     card.appendChild(title);
-    card.addEventListener('click', () => this.onSelect?.(paper.id));
+    
+    // 点击事件（锁定状态不触发选择）
+    card.addEventListener('click', () => {
+      if (!isLocked) {
+        this.onSelect?.(paper.id);
+      }
+    });
+    
     card.addEventListener('mouseenter', () => {
       this.eventBus?.emit('paper:card:hover', { paperId: paper.id });
     });

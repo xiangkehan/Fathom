@@ -6,6 +6,8 @@
       "abstract": "赵州桥，又名安济桥，位于河北省赵县，是世界上现存最早、保存最完整的古代敞肩石拱桥。",
       "coverGrayscale": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
       "coverColor": "assets/papers/zhaozhou-bridge/side-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice",
       "chapters": [
         {
           "id": "chapter-1",
@@ -228,6 +230,8 @@
       "abstract": "文渊阁为清代皇家藏书楼，建筑形制独特，兼具藏书功能与宫廷建筑艺术价值。",
       "coverGrayscale": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
       "coverColor": "assets/papers/wenyuan-pavilion/shanhua-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice",
       "chapters": [
         {
           "id": "chapter-1",
