@@ -110,6 +110,11 @@ export class ResearchNoteManager {
     this.paperTabs = this.notePanel.getPaperTabs();
 
     if (this.paperTabs) {
+      // 传入分组配置
+      this.paperTabs.setOnTabChange?.((tabId, isHome) => {
+        this.onTabChanged(tabId, isHome);
+      });
+
       // 为每个文献创建标签
       this.paperMetas.forEach(meta => {
         const progress = this.getPaperProgress(meta.id);
@@ -117,14 +122,10 @@ export class ResearchNoteManager {
           id: meta.id,
           label: meta.title,
           icon: '📄',
-          progress
+          progress,
+          requiredLevel: meta.requiredLevel
         };
         this.paperTabs!.addTab(tabData);
-      });
-
-      // 监听标签切换
-      this.paperTabs.setOnTabChange?.((tabId, isHome) => {
-        this.onTabChanged(tabId, isHome);
       });
     }
 

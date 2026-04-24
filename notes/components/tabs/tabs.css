@@ -117,3 +117,43 @@
   margin: 8px 0;
   margin-left: 20px;
 }
+
+/* 首页区域底部分隔 */
+.tab-group.home {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* 分组标题 - 徽章式，纯视觉分隔，不可点击 */
+.tab-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  margin: 8px 0 6px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 4px;
+  border-left: 3px solid var(--group-color, #999);
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tab-group-header .group-icon {
+  font-size: 12px;
+}
+
+/* 分组内容容器 */
+.tab-group-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 分组容器间距 */
+.tab-group {
+  margin-bottom: 4px;
+}

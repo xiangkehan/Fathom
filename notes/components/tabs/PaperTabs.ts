@@ -2,10 +2,12 @@
  * 文献标签页容器组件
  * 
  * 管理多个书签式标签，支持手势交互
+ * 按等级分组显示（业余/学徒/大师），分组始终展开
  */
 
 import { TabButton } from './TabButton.js';
 import type { TabData } from '../../types.js';
+import type { GroupingConfig, LevelConfig } from '../../../paper/types.js';
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../../../src/core/EventBus.js';
@@ -14,6 +16,7 @@ export interface PaperTabsOptions {
   container: HTMLElement;
   onTabChange?: (tabId: string, isHome: boolean) => void;
   eventBus?: Emitter<Events>;
+  grouping?: GroupingConfig;
 }
 
 export class PaperTabs {
@@ -25,6 +28,13 @@ export class PaperTabs {
   private currentTabId: string | null = null;
   private homeTabId: string = 'home';
 
+  // 分组配置
+  private groupingConfig: GroupingConfig | null = null;
+  // 首页标签容器
+  private homeContainer: HTMLElement | null = null;
+  // 等级分组容器: level -> HTMLElement
+  private groupContainers = new Map<number, HTMLElement>();
+
   // 手势追踪
   private pinchHandMap: Map<number, string> = new Map(); // handIndex -> tabId
 
@@ -32,6 +42,7 @@ export class PaperTabs {
     this.container = options.container;
     this.onTabChange = options.onTabChange;
     this.eventBus = options.eventBus;
+    this.groupingConfig = options.grouping ?? null;
 
     this.element = this.createElement();
     this.container.appendChild(this.element);
@@ -39,11 +50,63 @@ export class PaperTabs {
 
   /**
    * 创建容器元素
+   * 构建分组结构：首页区 + 各等级分组区
    */
   private createElement(): HTMLElement {
     const tabs = document.createElement('div');
     tabs.className = 'paper-tabs';
+
+    // 创建首页区域
+    this.homeContainer = document.createElement('div');
+    this.homeContainer.className = 'tab-group home';
+    tabs.appendChild(this.homeContainer);
+
+    // 如果有分组配置，创建各等级分组
+    if (this.groupingConfig?.byLevel && this.groupingConfig.levels.length > 0) {
+      this.groupingConfig.levels.forEach(level => {
+        const groupEl = this.createGroup(level);
+        tabs.appendChild(groupEl);
+      });
+    }
+
     return tabs;
+  }
+
+  /**
+   * 创建单个等级分组
+   */
+  private createGroup(level: LevelConfig): HTMLElement {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'tab-group';
+
+    // 分组标题（徽章式，不可点击）
+    const header = this.createGroupHeader(level);
+    groupEl.appendChild(header);
+
+    // 分组内容容器
+    const contentEl = document.createElement('div');
+    contentEl.className = 'tab-group-content';
+    groupEl.appendChild(contentEl);
+
+    // 保存内容容器引用
+    this.groupContainers.set(level.level, contentEl);
+
+    return groupEl;
+  }
+
+  /**
+   * 创建分组标题徽章
+   * 紧凑样式，纯视觉分隔，不可点击
+   */
+  private createGroupHeader(level: LevelConfig): HTMLElement {
+    const header = document.createElement('div');
+    header.className = 'tab-group-header';
+    header.style.setProperty('--group-color', level.color);
+    header.innerHTML = `
+      <span class="group-icon">${level.icon}</span>
+      <span class="group-name">${level.name}</span>
+    `;
+    return header;
   }
 
   /**
@@ -71,7 +134,11 @@ export class PaperTabs {
     });
 
     this.tabs.set(this.homeTabId, homeTab);
-    this.element.appendChild(homeTab.getElement());
+    if (this.homeContainer) {
+      this.homeContainer.appendChild(homeTab.getElement());
+    } else {
+      this.element.appendChild(homeTab.getElement());
+    }
 
     // 默认选中首页
     this.selectTab(this.homeTabId);
@@ -79,6 +146,7 @@ export class PaperTabs {
 
   /**
    * 添加文献标签
+   * 根据 requiredLevel 放入对应分组
    */
   addTab(data: TabData): TabButton {
     // 如果已存在，返回现有标签
@@ -99,7 +167,14 @@ export class PaperTabs {
     });
 
     this.tabs.set(data.id, tab);
-    this.element.appendChild(tab.getElement());
+
+    // 根据 requiredLevel 放入对应容器
+    if (data.requiredLevel && this.groupContainers.has(data.requiredLevel)) {
+      this.groupContainers.get(data.requiredLevel)!.appendChild(tab.getElement());
+    } else {
+      // 兜底：直接放入主容器
+      this.element.appendChild(tab.getElement());
+    }
 
     return tab;
   }
@@ -320,6 +395,8 @@ export class PaperTabs {
     this.tabs.forEach(tab => tab.destroy());
     this.tabs.clear();
     this.pinchHandMap.clear();
+    this.groupContainers.clear();
+    this.homeContainer = null;
     this.element.remove();
   }
 }

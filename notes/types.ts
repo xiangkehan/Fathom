@@ -116,6 +116,8 @@ export interface TabData {
   progress: number;
   /** 是否为首页标签 */
   isHome?: boolean;
+  /** 所需等级，用于侧边栏分组 */
+  requiredLevel?: number;
 }
 
 /**
