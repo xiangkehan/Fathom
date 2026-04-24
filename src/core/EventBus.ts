@@ -148,6 +148,26 @@ type BlankHoverData = {
   blankId: string;
 };
 
+// 玩家成长系统事件数据
+type ProgressionExpChangedData = {
+  currentExp: number;
+  delta: number;
+  currentLevel: number;
+  nextLevelThreshold: number;
+  progressPercent: number;
+};
+
+type ProgressionLevelUpData = {
+  oldLevel: number;
+  newLevel: number;
+  newLevelName: string;
+};
+
+type ProgressionPaperUnlockedData = {
+  paperIds: string[];
+  level: number;
+};
+
 // 手势开始事件数据（边沿检测）
 type GestureStartData = {
   /** 开始手势的手列表 */
@@ -273,6 +293,11 @@ type Events = {
   'paper:card:hover:end': PaperCardHoverData;
   'research:blank:hover': BlankHoverData;
   'research:blank:hover:end': BlankHoverData;
+  // 玩家成长系统事件
+  'progression:exp:changed': ProgressionExpChangedData;
+  'progression:level:up': ProgressionLevelUpData;
+  'progression:paper:unlocked': ProgressionPaperUnlockedData;
+  'progression:bar:toggle': boolean;  // 切换经验条显示/隐藏
 };
 
 // 创建并导出事件总线实例

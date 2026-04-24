@@ -187,6 +187,18 @@ export interface Paragraph {
 }
 
 /**
+ * 文献难度等级
+ */
+export enum PaperDifficulty {
+  /** 业余级 */
+  NOVICE = 'novice',
+  /** 学徒级 */
+  APPRENTICE = 'apprentice',
+  /** 大师级 */
+  MASTER = 'master'
+}
+
+/**
  * 新文献数据（研究笔记格式）
  */
 export interface ResearchPaper {
@@ -202,6 +214,16 @@ export interface ResearchPaper {
   coverGrayscale: string;
   /** 封面图片（彩色） */
   coverColor: string;
+  /** 
+   * 所需玩家等级（默认1-业余）
+   * 1=业余, 2=学徒, 3=大师
+   */
+  requiredLevel?: number;
+  /** 
+   * 文献难度标识
+   * novice=业余, apprentice=学徒, master=大师
+   */
+  difficulty?: PaperDifficulty;
 }
 
 /**

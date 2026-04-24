@@ -69,6 +69,9 @@ export const Z_LAYER_HAND_VIRTUAL = 55;
 /** 视频预览 */
 export const Z_LAYER_UI_VIDEO_PREVIEW = 60;
 
+/** 经验条 */
+export const Z_LAYER_UI_EXPERIENCE_BAR = 61;
+
 /** 提示文字 (标题、状态、说明) */
 export const Z_LAYER_UI_HINTS = 70;
 
