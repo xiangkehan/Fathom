@@ -1,0 +1,111 @@
+{
+  "id": "luoyang-bridge",
+  "title": "洛阳桥造桥技艺研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "筏形基础",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "洛阳桥首创筏形基础，桥墩呈船首状，利用海潮涨落进行施工，有效分散水流冲击力，是古代桥梁工程的一大创举。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch1-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "石梁结构",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "桥身采用巨大石梁架设，每根石梁重达数十吨，古人利用浮力原理运输安装，展现了高超的工程技术水平。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch2-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "月光菩萨塔",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "桥中建有月光菩萨塔，为洛阳桥的标志性建筑，塔身雕刻精美，既具有宗教意义，也为行人提供了休憩之所。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch3-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "碑刻与书法",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "桥侧立有多处碑刻，其中蔡襄所书《万安渡石桥记》最为著名，碑文记述了建桥经过，书法艺术价值极高。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch4-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "洛阳江景观",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "洛阳桥横跨洛阳江入海口，桥身与江面、远山构成和谐景观，退潮时分可见桥墩全貌，尽显古桥雄姿。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch5-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

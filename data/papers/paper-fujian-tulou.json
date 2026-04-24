@@ -1,0 +1,111 @@
+{
+  "id": "fujian-tulou",
+  "title": "福建土楼防御体系研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "环形走廊与天井",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "土楼内部以环形走廊连接各层房间，中央天井是整个建筑的采光与通风中心，也是族人聚集活动的公共空间。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/fujian-tulou/ch1-color.png",
+              "grayscaleSrc": "assets/papers/fujian-tulou/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "夯土墙工艺",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "土楼墙体采用夯土技术建造，以黄土、红糖、糯米等混合夯筑，墙体厚实坚固，具有良好的防御性能和保温隔热效果。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/fujian-tulou/ch2-color.png",
+              "grayscaleSrc": "assets/papers/fujian-tulou/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "瓦顶与屋檐",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "土楼的瓦顶采用传统小青瓦铺设，屋檐出挑深远，既保护夯土墙免受雨水侵蚀，又形成优美的建筑轮廓线。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/fujian-tulou/ch3-color.png",
+              "grayscaleSrc": "assets/papers/fujian-tulou/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "方土楼",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "除常见的圆形土楼外，福建还有方形土楼，如和贵楼，方形布局同样体现了聚族而居、防御外敌的设计理念。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/fujian-tulou/ch4-color.png",
+              "grayscaleSrc": "assets/papers/fujian-tulou/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "土楼群落",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "田螺坑土楼群以\"四菜一汤\"的独特布局闻名于世，五座土楼依山而建，是福建土楼最经典的景观之一。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/fujian-tulou/ch5-color.png",
+              "grayscaleSrc": "assets/papers/fujian-tulou/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

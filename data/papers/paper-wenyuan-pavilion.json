@@ -1,0 +1,228 @@
+{
+  "id": "wenyuan-pavilion",
+  "title": "文渊阁建筑研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "屋顶形制",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "文渊阁采用黑色琉璃瓦顶，屋檐起翘明显。屋顶正脊两端设有吻兽，正脊吻兽高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "answer": 2.4,
+                "unit": "米",
+                "points": [
+                  {
+                    "x": 0.45,
+                    "y": 0.35
+                  },
+                  {
+                    "x": 0.55,
+                    "y": 0.08
+                  }
+                ],
+                "tolerance": 0.2,
+                "targetImage": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
+                "description": "山墙正脊吻兽高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，造型威严庄重，具有极高的防火象征意义。"
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/wenyuan-pavilion/shanhua-color.png",
+              "grayscaleSrc": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
+              "caption": "文渊阁山花上檐彩色恢复图",
+              "relatedBlanks": [
+                "blank-1-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "门窗与装修",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p3",
+          "segments": [
+            {
+              "type": "text",
+              "content": "文渊阁外廊隔扇门做工精细，门扇比例匀称。隔扇门总高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "answer": 2.4,
+                "unit": "米",
+                "points": [
+                  {
+                    "x": 0.25,
+                    "y": 0.95
+                  },
+                  {
+                    "x": 0.25,
+                    "y": 0.05
+                  }
+                ],
+                "tolerance": 0.15,
+                "targetImage": "assets/papers/wenyuan-pavilion/zoulang-bw.jpeg",
+                "description": "隔扇门总高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，体现了清代宫廷建筑装修的考究工艺。"
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/wenyuan-pavilion/zoulang-color.png",
+              "grayscaleSrc": "assets/papers/wenyuan-pavilion/zoulang-bw.jpeg",
+              "caption": "文渊阁走廊彩色恢复图",
+              "relatedBlanks": [
+                "blank-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "结构考察",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p5",
+          "segments": [
+            {
+              "type": "text",
+              "content": "阁内绿色檐柱高大挺拔，支撑上层梁架。绿色檐柱高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-3-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "answer": 3.2,
+                "unit": "米",
+                "points": [
+                  {
+                    "x": 0.12,
+                    "y": 0.2
+                  },
+                  {
+                    "x": 0.12,
+                    "y": 0.88
+                  }
+                ],
+                "tolerance": 0.2,
+                "targetImage": "assets/papers/wenyuan-pavilion/neibu-bw.jpeg",
+                "description": "内部绿色檐柱高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，是室内空间的重要结构元素。"
+            }
+          ]
+        },
+        {
+          "id": "p6",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/wenyuan-pavilion/neibu-color.png",
+              "grayscaleSrc": "assets/papers/wenyuan-pavilion/neibu-bw.jpeg",
+              "caption": "文渊阁内部彩色恢复图",
+              "relatedBlanks": [
+                "blank-3-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p7",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹梁架斗拱结构示意图："
+            },
+            {
+              "type": "blank",
+              "id": "blank-3-2",
+              "width": 200,
+              "height": 150,
+              "config": {
+                "tool": "sketch",
+                "prompt": "梁架斗拱结构",
+                "targetImage": "assets/papers/wenyuan-pavilion/dougong-sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.2045,
+                    "y": 0.3467
+                  },
+                  {
+                    "x": 0.1951,
+                    "y": 0.1633
+                  },
+                  {
+                    "x": 0.3246,
+                    "y": 0.1233
+                  },
+                  {
+                    "x": 0.5047,
+                    "y": 0.1233
+                  },
+                  {
+                    "x": 0.6473,
+                    "y": 0.1133
+                  },
+                  {
+                    "x": 0.6698,
+                    "y": 0.29
+                  }
+                ],
+                "resultImage": "assets/papers/wenyuan-pavilion/dougong-sketch-result.png"
+              }
+            },
+            {
+              "type": "text",
+              "content": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

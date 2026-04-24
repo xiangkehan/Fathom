@@ -1,0 +1,111 @@
+{
+  "id": "taihe-dian",
+  "title": "故宫太和殿木构体系研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "重檐庑殿顶",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "太和殿采用重檐庑殿顶，为中国古建筑屋顶等级最高形式，正脊两端饰以鸱吻，四条垂脊上排列仙人走兽，尽显皇家威严。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/taihe-dian/ch1-color.png",
+              "grayscaleSrc": "assets/papers/taihe-dian/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "广场与日晷嘉量",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "太和殿前广场开阔宏大，陈设日晷与嘉量，分别象征皇权对时间和空间的掌控，是皇权至高无上的视觉表达。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/taihe-dian/ch2-color.png",
+              "grayscaleSrc": "assets/papers/taihe-dian/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "金漆雕龙宝座",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "殿内正中设金漆雕龙宝座，位于高台之上，周围环绕六根蟠龙金柱，整个空间装饰以龙纹为主题，彰显皇帝的独尊地位。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/taihe-dian/ch3-color.png",
+              "grayscaleSrc": "assets/papers/taihe-dian/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "斗拱结构",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "太和殿外檐采用大型斗拱，层层出挑，既承担檐口荷载，又具有装饰效果，是中国传统木结构建筑技术的集中展现。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/taihe-dian/ch4-color.png",
+              "grayscaleSrc": "assets/papers/taihe-dian/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "铜龟铜鹤",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "太和殿前陈设铜龟铜鹤各一对，龟鹤象征长寿，与殿前日晷、嘉量共同构成皇权永续的寓意，是紫禁城最重要的仪仗陈设。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/taihe-dian/ch5-color.png",
+              "grayscaleSrc": "assets/papers/taihe-dian/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "lugou-bridge",
+  "title": "卢沟桥石拱结构研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "桥墩与分水尖",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "卢沟桥采用11孔联拱结构，桥墩迎水面设有分水尖，呈船首状，有效减轻洪水对桥体的冲击力，体现了古代工匠对水文环境的深刻理解。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/ch1-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "望柱与石狮",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "卢沟桥两侧望柱上雕刻着形态各异的石狮子，数量众多、栩栩如生，民间有\"卢沟桥的狮子——数不清\"的谚语，是桥体装饰艺术的精华。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/ch2-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "桥面与车辙",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "桥面铺设巨大石板，历经数百年车马通行，留下了深深的车辙痕迹，这些印记见证了卢沟桥作为交通要道的悠久历史。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/ch3-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "碑亭与御碑",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "桥东建有碑亭，内立康熙御碑，碑文记述了卢沟桥的修建历史与重修经过，具有重要的历史文献价值。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/ch4-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "卢沟晓月",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "\"卢沟晓月\"为燕京八景之一，清晨时分月光洒在桥面上，与远处城楼相映成趣，构成一幅经典的北国风景画卷。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/ch5-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "beijing-siheyuan",
+  "title": "北京四合院建筑形制研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "中轴线布局",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "四合院以中轴线为基准，正房、厢房、倒座房沿轴线对称分布，形成层次分明的院落空间。正房位于北侧，为长辈居所，体现了中国传统家族礼制。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch1-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "垂花门",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "垂花门是四合院中连接外院与内院的装饰性门楼，以其精美的木雕垂莲柱而得名，是四合院建筑艺术的集中体现。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch2-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "庭院景观",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "院落天井是四合院的核心空间，兼具采光、通风、排水功能，同时也是家庭成员日常活动的中心场所。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch3-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "影壁墙",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "影壁墙设于大门内侧或外侧，具有遮挡视线、保护隐私的作用，同时也是一种重要的装饰元素，常见砖雕纹饰。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch4-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "大门形制",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "四合院大门有广亮大门、金柱大门、蛮子门等多种形制，门的规模与装饰反映了主人的社会地位与财富。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch5-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

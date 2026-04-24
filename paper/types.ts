@@ -315,3 +315,90 @@ export interface PhotoOption {
   /** 图片路径 */
   image: string;
 }
+
+// =====================================================
+// 文献主配置类型定义（支持模块化加载）
+// =====================================================
+
+/**
+ * 文献元数据（用于列表和卡片展示，不含章节内容）
+ */
+export interface PaperMeta {
+  /** 文献ID */
+  id: string;
+  /** 文献标题 */
+  title: string;
+  /** 文献摘要 */
+  abstract?: string;
+  /** 封面图片（黑白） */
+  coverGrayscale: string;
+  /** 封面图片（彩色） */
+  coverColor: string;
+  /** 所需玩家等级（默认1-业余） */
+  requiredLevel?: number;
+  /** 文献难度标识 */
+  difficulty?: PaperDifficulty;
+}
+
+/**
+ * 分组等级配置
+ */
+export interface LevelConfig {
+  /** 等级数值 */
+  level: number;
+  /** 等级名称 */
+  name: string;
+  /** 等级图标 */
+  icon: string;
+  /** 等级主题色 */
+  color: string;
+}
+
+/**
+ * 分组配置
+ */
+export interface GroupingConfig {
+  /** 是否按等级分组 */
+  byLevel: boolean;
+  /** 等级定义列表 */
+  levels: LevelConfig[];
+}
+
+/**
+ * 组内排序方式
+ */
+export type SortWithinGroup = 'progress-desc' | 'progress-asc' | 'title-asc' | 'title-desc';
+
+/**
+ * 排序配置
+ */
+export interface SortingConfig {
+  /** 组内排序方式 */
+  withinGroup: SortWithinGroup;
+}
+
+/**
+ * 文献主配置文件结构
+ */
+export interface PaperMainConfig {
+  /** 配置版本 */
+  version: string;
+  /** 所有文献元数据列表 */
+  papers: PaperMeta[];
+  /** 分组配置 */
+  grouping: GroupingConfig;
+  /** 排序配置 */
+  sorting: SortingConfig;
+}
+
+/**
+ * 单篇文献内容（独立文件格式，不含元数据）
+ */
+export interface PaperContent {
+  /** 文献ID */
+  id: string;
+  /** 文献标题 */
+  title: string;
+  /** 章节列表 */
+  chapters: ResearchChapter[];
+}

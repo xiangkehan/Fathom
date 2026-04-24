@@ -1,0 +1,111 @@
+{
+  "id": "pingyao-yamen",
+  "title": "平遥县衙衙署形制研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "仪门与甬道",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "仪门与甬道构成县衙的礼仪轴线，甬道笔直深邃，两侧排列着胥吏房舍，营造出庄严肃穆的官署氛围。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch1-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "大堂明镜高悬",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "大堂是县衙的核心建筑，悬挂\"明镜高悬\"匾额，是知县审理重大案件和举行典礼的场所，建筑宏伟、气势威严。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch2-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "二堂及配房",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "二堂是知县处理日常政务和调解民事纠纷的地方，规模小于大堂但更为实用，两侧配房供幕僚办公使用。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch3-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "牢狱展示区",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "县衙牢狱保存完好，展示了古代监狱的构造与管理制度，包括轻牢、重牢、死牢等不同等级，是研究古代司法制度的珍贵实物。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch4-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "大仙楼与花园",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "大仙楼位于县衙后部，是供奉守印大仙的场所，后花园则为知县及家眷休憩之处，体现了官署建筑\"前公后私\"的空间格局。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch5-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

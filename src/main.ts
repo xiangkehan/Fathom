@@ -8,7 +8,7 @@ import { SceneManager } from './components/SceneManager.js';
 import { ToolManager, SketchTool, CameraPhotoTool } from '../tools/index.js';
 import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
-import type { ResearchPaper } from '../paper/types.js';
+import type { ResearchPaper, PaperMainConfig, PaperMeta } from '../paper/types.js';
 // 玩家成长系统
 import { ExperienceManager, initDebugConsole, ExperienceBar, UnlockNotifier } from './progression/index.js';
 // z-index 配置
@@ -232,25 +232,25 @@ class App {
       // 记录当前打开的文献ID
       const currentPaperId = this.researchNoteManager?.getCurrentPaperId?.() ?? null;
 
-      // 重新加载 papers.json
-      const response = await fetch('./data/papers.json');
+      // 重新加载 paper-main.json
+      const response = await fetch('./data/paper-main.json');
       if (!response.ok) {
-        console.error(`[App] 重新加载papers.json失败: ${response.status}`);
+        console.error(`[App] 重新加载paper-main.json失败: ${response.status}`);
         return;
       }
 
-      const data = await response.json();
-      if (!data.researchPapers || data.researchPapers.length === 0) {
-        console.warn('[App] 热更新: papers.json 无文献数据');
+      const mainConfig: PaperMainConfig = await response.json();
+      if (!mainConfig.papers || mainConfig.papers.length === 0) {
+        console.warn('[App] 热更新: paper-main.json 无文献数据');
         return;
       }
 
       // 更新 ResearchNoteManager 中的文献数据
-      this.researchNoteManager?.reloadPapers(data.researchPapers);
+      this.researchNoteManager?.reloadPapers(mainConfig);
 
       // 如果当前有打开的文献，检查是否仍然存在
       if (currentPaperId) {
-        const paperStillExists = data.researchPapers.some((p: any) => p.id === currentPaperId);
+        const paperStillExists = mainConfig.papers.some((p: PaperMeta) => p.id === currentPaperId);
         if (paperStillExists) {
           // 刷新当前文献面板（保留进度）
           this.researchNoteManager?.loadPaper(currentPaperId);
@@ -334,21 +334,25 @@ class App {
 
   /**
    * 初始化文献系统
+   * 加载paper-main.json获取元数据，按需加载单篇文献内容
    */
   private async initPaperSystem(): Promise<void> {
     try {
-      // 加载papers.json数据（使用相对路径）
-      const response = await fetch('./data/papers.json');
-      if (!response.ok) {
-        throw new Error(`加载papers.json失败: ${response.status}`);
+      // 优先加载新格式 paper-main.json
+      const mainResponse = await fetch('./data/paper-main.json');
+      if (!mainResponse.ok) {
+        throw new Error(`加载paper-main.json失败: ${mainResponse.status}`);
       }
       
-      const data = await response.json();
+      const mainConfig: PaperMainConfig = await mainResponse.json();
       
-      // 初始化研究笔记系统（传递所有文献）
-      if (data.researchPapers && data.researchPapers.length > 0) {
-        await this.initResearchNoteSystem(data.researchPapers);
+      if (!mainConfig.papers || mainConfig.papers.length === 0) {
+        console.warn('[App] paper-main.json 无文献数据');
+        return;
       }
+      
+      // 初始化研究笔记系统（传递主配置，文献内容按需加载）
+      await this.initResearchNoteSystem(mainConfig);
 
       console.log('[App] 文献系统初始化完成');
     } catch (error) {
@@ -359,12 +363,16 @@ class App {
 
   /**
    * 初始化新的研究笔记系统
+   * 使用PaperMainConfig按需加载文献内容
    */
-  private async initResearchNoteSystem(researchPapers: ResearchPaper[]): Promise<void> {
-    console.log('[App] 初始化新的研究笔记系统, 文献数量:', researchPapers.length);
+  private async initResearchNoteSystem(mainConfig: PaperMainConfig): Promise<void> {
+    console.log('[App] 初始化新的研究笔记系统, 文献数量:', mainConfig.papers.length);
     
-    // 保存第一篇文献作为默认
-    this.researchPaper = researchPapers[0];
+    // 保存第一篇文献元数据作为默认
+    this.researchPaper = {
+      ...mainConfig.papers[0],
+      chapters: []
+    } as ResearchPaper;
     
     // 初始化素描工具
     this.sketchTool = new SketchTool(eventBus);
@@ -375,7 +383,7 @@ class App {
     // 初始化研究笔记管理器
     if (this.noteManager && this.toolManager) {
       this.researchNoteManager = new ResearchNoteManager(
-        researchPapers,
+        mainConfig,
         eventBus,
         this.toolManager,
         this.noteManager

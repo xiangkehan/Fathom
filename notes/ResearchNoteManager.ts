@@ -5,7 +5,7 @@
  * 集成标签页系统、文献选择器、研究面板
  */
 
-import type { ResearchPaper, BlankSegment, RulerBlankConfig, SketchBlankConfig, CameraBlankConfig } from '../paper/types.js';
+import type { ResearchPaper, BlankSegment, RulerBlankConfig, SketchBlankConfig, CameraBlankConfig, PaperMainConfig, PaperMeta, PaperContent, GroupingConfig, SortingConfig } from '../paper/types.js';
 import { BlankState, ToolType } from '../paper/types.js';
 import type { Point } from '../paper/types.js';
 import { ResearchPaperPanel } from './ResearchPaperPanel.js';
@@ -33,9 +33,12 @@ export class ResearchNoteManager {
   private noteManager: NoteManager;
   private notePanel: NotePanel;
 
-  // 文献数据
-  private papers: Map<string, ResearchPaper> = new Map();
+  // 文献数据（新架构：元数据+内容分离）
+  private paperMetas: Map<string, PaperMeta> = new Map();
+  private paperContents: Map<string, PaperContent> = new Map();
   private currentPaperId: string | null = null;
+  private groupingConfig: GroupingConfig | null = null;
+  private sortingConfig: SortingConfig | null = null;
 
   // 子组件
   private paperTabs: PaperTabs | null = null;
@@ -72,9 +75,10 @@ export class ResearchNoteManager {
 
   /**
    * 构造函数
+   * 接收PaperMainConfig，文献内容按需加载
    */
   constructor(
-    papers: ResearchPaper[],
+    mainConfig: PaperMainConfig,
     eventBus: Emitter<Events>,
     toolManager: ToolManager,
     noteManager: NoteManager
@@ -84,8 +88,10 @@ export class ResearchNoteManager {
     this.noteManager = noteManager;
     this.notePanel = noteManager.getNotePanel();
 
-    // 初始化文献数据
-    papers.forEach(paper => this.papers.set(paper.id, paper));
+    // 初始化文献元数据
+    mainConfig.papers.forEach(meta => this.paperMetas.set(meta.id, meta));
+    this.groupingConfig = mainConfig.grouping;
+    this.sortingConfig = mainConfig.sorting;
 
     // 初始化组件
     this.initializeComponents();
@@ -105,11 +111,11 @@ export class ResearchNoteManager {
 
     if (this.paperTabs) {
       // 为每个文献创建标签
-      this.papers.forEach(paper => {
-        const progress = this.getPaperProgress(paper.id);
+      this.paperMetas.forEach(meta => {
+        const progress = this.getPaperProgress(meta.id);
         const tabData: TabData = {
-          id: paper.id,
-          label: paper.title,
+          id: meta.id,
+          label: meta.title,
           icon: '📄',
           progress
         };
@@ -127,10 +133,12 @@ export class ResearchNoteManager {
     if (contentArea) {
       this.paperSelector = new PaperSelector({
         container: contentArea,
-        papers: Array.from(this.papers.values()),
+        papers: Array.from(this.paperMetas.values()),
         onSelect: (paperId) => this.loadPaper(paperId),
         getPaperProgress: (paperId) => this.getPaperProgress(paperId),
-        eventBus: this.eventBus
+        eventBus: this.eventBus,
+        grouping: this.groupingConfig ?? undefined,
+        sorting: this.sortingConfig ?? undefined
       });
     }
 
@@ -143,7 +151,7 @@ export class ResearchNoteManager {
    */
   private restoreSession(): void {
     const session = this.loadSession();
-    if (session?.lastPaperId && this.papers.has(session.lastPaperId)) {
+    if (session?.lastPaperId && this.paperMetas.has(session.lastPaperId)) {
       // 直接加载文献，跳过首页选择器
       this.loadPaper(session.lastPaperId);
     }
@@ -217,9 +225,9 @@ export class ResearchNoteManager {
     this.selectedBlankId = null;
 
     // 更新选择器进度
-    this.papers.forEach((_, paperId) => {
-      const progress = this.getPaperProgress(paperId);
-      this.paperSelector?.updatePaperProgress(paperId, progress);
+    this.paperMetas.forEach((meta) => {
+      const progress = this.getPaperProgress(meta.id);
+      this.paperSelector?.updatePaperProgress(meta.id, progress);
     });
 
     // 切换到选择器
@@ -229,9 +237,12 @@ export class ResearchNoteManager {
   /**
    * 加载文献
    */
-  loadPaper(paperId: string): void {
-    const paper = this.papers.get(paperId);
-    if (!paper) {
+  /**
+   * 加载文献（按需加载内容）
+   */
+  async loadPaper(paperId: string): Promise<void> {
+    const meta = this.paperMetas.get(paperId);
+    if (!meta) {
       console.error(`[ResearchNoteManager] 文献不存在: ${paperId}`);
       return;
     }
@@ -241,7 +252,25 @@ export class ResearchNoteManager {
       return;
     }
 
-    console.log(`[ResearchNoteManager] 加载文献: ${paper.title}`);
+    console.log(`[ResearchNoteManager] 加载文献: ${meta.title}`);
+
+    // 按需加载文献内容
+    let content = this.paperContents.get(paperId);
+    if (!content) {
+      try {
+        content = await this.loadPaperContent(paperId);
+        this.paperContents.set(paperId, content);
+      } catch (err) {
+        console.error(`[ResearchNoteManager] 加载文献内容失败: ${paperId}`, err);
+        return;
+      }
+    }
+
+    // 合并元数据和内容创建完整文献对象
+    const paper: ResearchPaper = {
+      ...meta,
+      chapters: content.chapters
+    };
 
     // 销毁旧面板
     if (this.researchPanel) {
@@ -282,6 +311,17 @@ export class ResearchNoteManager {
 
     // 发送事件
     this.eventBus.emit('paper:loaded', { paper });
+  }
+
+  /**
+   * 从服务器加载单篇文献内容
+   */
+  private async loadPaperContent(paperId: string): Promise<PaperContent> {
+    const response = await fetch(`./data/papers/paper-${paperId}.json`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return await response.json() as PaperContent;
   }
 
   /**
@@ -993,10 +1033,10 @@ export class ResearchNoteManager {
   private findBlankConfig(blankId: string): BlankSegment | null {
     if (!this.currentPaperId) return null;
 
-    const paper = this.papers.get(this.currentPaperId);
-    if (!paper) return null;
+    const content = this.paperContents.get(this.currentPaperId);
+    if (!content) return null;
 
-    for (const chapter of paper.chapters) {
+    for (const chapter of content.chapters) {
       for (const paragraph of chapter.paragraphs) {
         for (const segment of paragraph.segments) {
           if (segment.type === 'blank' && (segment as BlankSegment).id === blankId) {
@@ -1084,8 +1124,8 @@ export class ResearchNoteManager {
     localStorage.removeItem(ResearchNoteManager.SESSION_KEY);
 
     // 将所有文献进度归零并更新 UI
-    this.papers.forEach((_, paperId) => {
-      this.savePaperProgress(paperId, 0);
+    this.paperMetas.forEach((meta) => {
+      this.savePaperProgress(meta.id, 0);
     });
 
     // 如果当前正在查看某篇文献，销毁面板并回到首页选择器
@@ -1161,16 +1201,28 @@ export class ResearchNoteManager {
 
   /**
    * 热更新文献数据（保留用户进度）
+   * 接收 PaperMainConfig，清除内容缓存
    */
-  reloadPapers(papers: ResearchPaper[]): void {
-    // 更新内部文献映射
-    this.papers.clear();
-    papers.forEach(paper => this.papers.set(paper.id, paper));
+  reloadPapers(mainConfig: PaperMainConfig): void {
+    // 更新文献元数据
+    this.paperMetas.clear();
+    mainConfig.papers.forEach(meta => this.paperMetas.set(meta.id, meta));
+
+    // 清除内容缓存（下次加载时重新获取）
+    this.paperContents.clear();
+
+    // 更新分组和排序配置
+    this.groupingConfig = mainConfig.grouping;
+    this.sortingConfig = mainConfig.sorting;
 
     // 更新文献选择器
-    this.paperSelector?.updatePapers(papers);
+    this.paperSelector?.updatePapers(
+      Array.from(this.paperMetas.values()),
+      this.groupingConfig ?? undefined,
+      this.sortingConfig ?? undefined
+    );
 
-    console.log('[ResearchNoteManager] 文献数据已热更新，数量:', papers.length);
+    console.log('[ResearchNoteManager] 文献数据已热更新，数量:', mainConfig.papers.length);
   }
 
   /**
@@ -1214,7 +1266,8 @@ export class ResearchNoteManager {
     }
     this.targetImageElement = null;
 
-    this.papers.clear();
+    this.paperMetas.clear();
+    this.paperContents.clear();
     this.currentPaperId = null;
     this.selectedBlankId = null;
   }

@@ -1,0 +1,111 @@
+{
+  "id": "nanyang-yamen",
+  "title": "南阳府衙官署格局研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "仪门大门",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "仪门是府衙的第二道正门，只有在重大典礼或迎接上级官员时才会开启，平时官员和民众从两侧便门出入，体现了封建官署的等级制度。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/nanyang-yamen/ch1-color.png",
+              "grayscaleSrc": "assets/papers/nanyang-yamen/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "召父杜母",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "府衙内设召父杜母纪念区域，纪念西汉召信臣和东汉杜诗两位贤太守，他们治理南阳政绩卓著，被百姓称为\"召父杜母\"。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/nanyang-yamen/ch2-color.png",
+              "grayscaleSrc": "assets/papers/nanyang-yamen/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "二堂燕思堂",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "二堂又称燕思堂，是知府处理日常公务和接待宾客的场所，建筑规模次于大堂，但装饰更为精致，体现了\"内紧外松\"的空间层次。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/nanyang-yamen/ch3-color.png",
+              "grayscaleSrc": "assets/papers/nanyang-yamen/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "三堂燕思堂",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "三堂位于府衙最深处，是知府处理机密事务和居住的地方，空间布局更为私密，体现了官署建筑\"前朝后寝\"的规划原则。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/nanyang-yamen/ch4-color.png",
+              "grayscaleSrc": "assets/papers/nanyang-yamen/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "石碑与龟驮碑",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "府衙内保存有历代碑刻，其中龟驮碑以赑屃为座，碑身记述府衙修建历史和地方政令，是重要的历史文献遗存。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/nanyang-yamen/ch5-color.png",
+              "grayscaleSrc": "assets/papers/nanyang-yamen/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

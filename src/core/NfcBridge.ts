@@ -111,19 +111,18 @@ export class NfcBridge {
   }
 
   /**
-   * 从 papers.json 中查找文献
+   * 从独立文献文件中查找文献
    */
   private async findPaperById(paperId: string): Promise<PaperOpenData['paper'] | null> {
     try {
-      const response = await fetch('./data/papers.json');
+      // 优先加载新格式 paper-{id}.json
+      const response = await fetch(`./data/papers/paper-${paperId}.json`);
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      const data = (await response.json()) as { researchPapers?: PaperOpenData['paper'][] };
-      const list = data.researchPapers ?? [];
-      return list.find((p) => String(p.id) === paperId) ?? null;
+      return await response.json() as PaperOpenData['paper'];
     } catch (err) {
-      console.error('[NfcBridge] 加载 papers.json 失败:', err);
+      console.error('[NfcBridge] 加载文献文件失败:', err);
       return null;
     }
   }

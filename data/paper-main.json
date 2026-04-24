@@ -1,0 +1,121 @@
+{
+  "version": "1.0",
+  "papers": [
+    {
+      "id": "zhaozhou-bridge",
+      "title": "赵州桥研究",
+      "abstract": "赵州桥，又名安济桥，位于河北省赵县，是世界上现存最早、保存最完整的古代敞肩石拱桥。",
+      "coverGrayscale": "assets/papers/zhaozhou-bridge/side-bw.jpeg",
+      "coverColor": "assets/papers/zhaozhou-bridge/side-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice"
+    },
+    {
+      "id": "wenyuan-pavilion",
+      "title": "文渊阁建筑研究",
+      "abstract": "文渊阁为清代皇家藏书楼，建筑形制独特，兼具藏书功能与宫廷建筑艺术价值。",
+      "coverGrayscale": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
+      "coverColor": "assets/papers/wenyuan-pavilion/shanhua-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice"
+    },
+    {
+      "id": "beijing-siheyuan",
+      "title": "北京四合院建筑形制研究",
+      "abstract": "北京四合院是中国传统民居建筑的典型代表，以中轴线对称布局、封闭内向的院落空间为特色，体现了中国传统的家族伦理与居住文化。",
+      "coverGrayscale": "assets/papers/beijing-siheyuan/cover-bw.png",
+      "coverColor": "assets/papers/beijing-siheyuan/cover-color.png",
+      "requiredLevel": 1,
+      "difficulty": "novice"
+    },
+    {
+      "id": "fujian-tulou",
+      "title": "福建土楼防御体系研究",
+      "abstract": "福建土楼是客家人创造的独特民居形式，以夯土墙承重、环形布局为特色，兼具居住与防御功能，被誉为\"东方古城堡\"。",
+      "coverGrayscale": "assets/papers/fujian-tulou/cover-bw.png",
+      "coverColor": "assets/papers/fujian-tulou/cover-color.png",
+      "requiredLevel": 1,
+      "difficulty": "novice"
+    },
+    {
+      "id": "lugou-bridge",
+      "title": "卢沟桥石拱结构研究",
+      "abstract": "卢沟桥位于北京西南，始建于金代，是中国古代联拱石桥的杰作，以其精湛的建造工艺和众多石狮雕刻闻名，也是全民族抗战爆发的历史见证地。",
+      "coverGrayscale": "assets/papers/lugou-bridge/cover-bw.png",
+      "coverColor": "assets/papers/lugou-bridge/cover-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice"
+    },
+    {
+      "id": "luoyang-bridge",
+      "title": "洛阳桥造桥技艺研究",
+      "abstract": "洛阳桥又称万安桥，位于福建泉州，始建于北宋，是中国古代第一座跨海梁式石桥，首创筏形基础与养蛎固基法，在世界桥梁史上占有重要地位。",
+      "coverGrayscale": "assets/papers/luoyang-bridge/cover-bw.png",
+      "coverColor": "assets/papers/luoyang-bridge/cover-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice"
+    },
+    {
+      "id": "nanyang-yamen",
+      "title": "南阳府衙官署格局研究",
+      "abstract": "南阳府衙位于河南省南阳市，始建于元代，历经明清重修，是中国现存规模较大的府级官署建筑群，完整保留了古代官署的布局规制。",
+      "coverGrayscale": "assets/papers/nanyang-yamen/cover-bw.png",
+      "coverColor": "assets/papers/nanyang-yamen/cover-color.png",
+      "requiredLevel": 3,
+      "difficulty": "master"
+    },
+    {
+      "id": "pingyao-yamen",
+      "title": "平遥县衙衙署形制研究",
+      "abstract": "平遥县衙位于山西平遥古城内，始建于北魏，是中国现存规模最大、保存最完整的县级衙署，全面展示了古代县政机构的建筑格局与运作机制。",
+      "coverGrayscale": "assets/papers/pingyao-yamen/cover-bw.png",
+      "coverColor": "assets/papers/pingyao-yamen/cover-color.png",
+      "requiredLevel": 3,
+      "difficulty": "master"
+    },
+    {
+      "id": "taihe-dian",
+      "title": "故宫太和殿木构体系研究",
+      "abstract": "太和殿是紫禁城的核心建筑，位于故宫中轴线上，是中国现存规模最大、等级最高的木结构大殿，代表了明清皇家建筑的最高成就。",
+      "coverGrayscale": "assets/papers/taihe-dian/cover-bw.png",
+      "coverColor": "assets/papers/taihe-dian/cover-color.png",
+      "requiredLevel": 2,
+      "difficulty": "apprentice"
+    },
+    {
+      "id": "yangxin-dian",
+      "title": "故宫养心殿内檐装修研究",
+      "abstract": "养心殿位于故宫内廷西路，从雍正朝起成为清代皇帝的寝宫与政务中心，是紫禁城最重要的政治决策场所之一，见证了清朝中后期的诸多重大历史事件。",
+      "coverGrayscale": "assets/papers/yangxin-dian/cover-bw.png",
+      "coverColor": "assets/papers/yangxin-dian/cover-color.png",
+      "requiredLevel": 3,
+      "difficulty": "master"
+    }
+  ],
+  "grouping": {
+    "byLevel": true,
+    "levels": [
+      {
+        "level": 1,
+        "name": "业余",
+        "icon": "🥉",
+        "color": "#cd7f32"
+      },
+      {
+        "level": 2,
+        "name": "学徒",
+        "icon": "🥈",
+        "color": "#a0a0a0"
+      },
+      {
+        "level": 3,
+        "name": "大师",
+        "icon": "🥇",
+        "color": "#ffd700"
+      }
+    ]
+  },
+  "sorting": {
+    "withinGroup": "progress-desc"
+  }
+}

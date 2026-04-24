@@ -4,7 +4,7 @@
  * 支持手势捏合点击
  */
 
-import type { ResearchPaper } from '../../../paper/types.js';
+import type { PaperMeta, GroupingConfig, SortingConfig } from '../../../paper/types.js';
 import type { Emitter } from 'mitt';
 import type { Events } from '../../../src/core/EventBus.js';
 import { ExperienceManager } from '../../../src/progression/ExperienceManager.js';
@@ -12,26 +12,35 @@ import { getLevelConfig } from '../../../src/progression/LevelCalculator.js';
 
 export interface PaperSelectorOptions {
   container: HTMLElement;
-  papers: ResearchPaper[];
+  papers: PaperMeta[];
   onSelect?: (paperId: string) => void;
   getPaperProgress?: (paperId: string) => number;
   eventBus?: Emitter<Events>;
+  grouping?: GroupingConfig;
+  sorting?: SortingConfig;
 }
 
 interface PaperCardData {
-  paper: ResearchPaper;
+  paper: PaperMeta;
   progress: number;
 }
 
 export class PaperSelector {
   private container: HTMLElement;
-  private papers: ResearchPaper[];
+  private papers: PaperMeta[];
   private onSelect?: (paperId: string) => void;
   private getPaperProgress?: (paperId: string) => number;
   private eventBus?: Emitter<Events>;
   private root: HTMLElement;
   private grid: HTMLElement;
   private cards = new Map<string, HTMLElement>();
+  
+  // 分组和排序配置
+  private groupingConfig: GroupingConfig | null = null;
+  private sortingConfig: SortingConfig | null = null;
+  
+  // 折叠状态：level -> boolean
+  private collapsedGroups = new Map<number, boolean>();
   
   // 手势追踪
   private pinchHandMap: Map<number, string> = new Map(); // handIndex -> paperId
@@ -54,6 +63,8 @@ export class PaperSelector {
     this.onSelect = options.onSelect;
     this.getPaperProgress = options.getPaperProgress;
     this.eventBus = options.eventBus;
+    this.groupingConfig = options.grouping ?? null;
+    this.sortingConfig = options.sorting ?? null;
     
     this.root = document.createElement('div');
     this.root.className = 'paper-selector';
@@ -64,9 +75,23 @@ export class PaperSelector {
     this.root.appendChild(this.grid);
     this.container.appendChild(this.root);
 
-    // 添加滚动条高亮样式
-    const scrollbarStyle = document.createElement('style');
-    scrollbarStyle.textContent = `
+    // 添加样式（含折叠分组）
+    this.injectStyles();
+
+    this.renderCards();
+    
+    // 如果有eventBus，订阅手势事件
+    if (this.eventBus) {
+      this.setupGestureListeners();
+    }
+  }
+  
+  /**
+   * 注入组件样式
+   */
+  private injectStyles(): void {
+    const style = document.createElement('style');
+    style.textContent = `
       .paper-selector.scrollbar-highlight {
         scrollbar-width: 12px !important;
         scrollbar-color: #fbbf24 transparent !important;
@@ -80,15 +105,97 @@ export class PaperSelector {
         background: #fbbf24;
         border-radius: 6px;
       }
+      
+      /* 分组标题栏 */
+      .paper-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        margin: 16px 0 8px;
+        background: linear-gradient(135deg, rgba(74, 92, 102, 0.9) 0%, rgba(61, 79, 89, 0.9) 100%);
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+      }
+      
+      .paper-group-header:hover {
+        background: linear-gradient(135deg, rgba(74, 92, 102, 1) 0%, rgba(61, 79, 89, 1) 100%);
+        transform: translateX(4px);
+      }
+      
+      .paper-group-header.collapsed {
+        opacity: 0.7;
+      }
+      
+      .paper-group-header.locked {
+        border-left-color: #ef4444;
+      }
+      
+      .paper-group-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      
+      .paper-group-icon {
+        font-size: 20px;
+      }
+      
+      .paper-group-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #f8f5f0;
+      }
+      
+      .paper-group-count {
+        font-size: 13px;
+        color: rgba(248, 245, 240, 0.6);
+        background: rgba(0, 0, 0, 0.2);
+        padding: 2px 8px;
+        border-radius: 12px;
+      }
+      
+      .paper-group-lock {
+        font-size: 14px;
+        color: #ef4444;
+      }
+      
+      .paper-group-toggle {
+        font-size: 12px;
+        color: rgba(248, 245, 240, 0.6);
+        transition: transform 0.3s ease;
+      }
+      
+      .paper-group-toggle.collapsed {
+        transform: rotate(-90deg);
+      }
+      
+      .paper-group-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+      }
+      
+      .paper-group-cards.collapsed {
+        display: none;
+      }
+      
+      /* 锁定组整体半透明 */
+      .paper-group.locked .paper-group-header {
+        background: linear-gradient(135deg, rgba(74, 92, 102, 0.6) 0%, rgba(61, 79, 89, 0.6) 100%);
+      }
+      
+      .paper-group.locked .paper-card {
+        opacity: 0.5;
+        filter: grayscale(0.7);
+      }
     `;
-    document.head.appendChild(scrollbarStyle);
-
-    this.renderCards();
-    
-    // 如果有eventBus，订阅手势事件
-    if (this.eventBus) {
-      this.setupGestureListeners();
-    }
+    document.head.appendChild(style);
   }
   
   /**
@@ -318,13 +425,133 @@ export class PaperSelector {
 
   private renderCards(): void {
     this.cards.clear();
-    
-    this.papers.forEach(paper => {
+    this.grid.innerHTML = '';
+
+    // 按等级分组
+    const groups = this.groupPapersByLevel(this.papers);
+
+    // 渲染每个分组
+    for (const [level, papers] of groups) {
+      this.renderGroup(level, papers);
+    }
+  }
+
+  /**
+   * 按等级分组文献
+   */
+  private groupPapersByLevel(papers: PaperMeta[]): Map<number, PaperMeta[]> {
+    const groups = new Map<number, PaperMeta[]>();
+
+    papers.forEach(paper => {
+      const level = paper.requiredLevel ?? 1;
+      if (!groups.has(level)) {
+        groups.set(level, []);
+      }
+      groups.get(level)!.push(paper);
+    });
+
+    // 按等级升序排列
+    return new Map([...groups.entries()].sort((a, b) => a[0] - b[0]));
+  }
+
+  /**
+   * 渲染单个分组
+   */
+  private renderGroup(level: number, papers: PaperMeta[]): void {
+    const experienceManager = ExperienceManager.getInstance();
+    const isLocked = !experienceManager.canAccessPaper(level);
+
+    // 创建分组容器
+    const groupContainer = document.createElement('div');
+    groupContainer.className = `paper-group${isLocked ? ' locked' : ''}`;
+    groupContainer.dataset.level = String(level);
+
+    // 创建分组标题栏
+    const header = this.createGroupHeader(level, papers.length, isLocked);
+    groupContainer.appendChild(header);
+
+    // 创建卡片容器
+    const cardsContainer = document.createElement('div');
+    cardsContainer.className = 'paper-group-cards';
+    cardsContainer.dataset.level = String(level);
+
+    // 检查是否已折叠
+    if (this.collapsedGroups.get(level)) {
+      cardsContainer.classList.add('collapsed');
+      header.querySelector('.paper-group-toggle')?.classList.add('collapsed');
+      header.classList.add('collapsed');
+    }
+
+    // 渲染卡片
+    papers.forEach(paper => {
       const progress = this.getPaperProgress?.(paper.id) ?? 0;
       const card = this.createCard({ paper, progress });
-      this.grid.appendChild(card);
+      cardsContainer.appendChild(card);
       this.cards.set(paper.id, card);
     });
+
+    groupContainer.appendChild(cardsContainer);
+    this.grid.appendChild(groupContainer);
+
+    // 绑定折叠事件
+    header.addEventListener('click', () => {
+      this.toggleGroup(level);
+    });
+  }
+
+  /**
+   * 创建分组标题栏
+   */
+  private createGroupHeader(level: number, count: number, isLocked: boolean): HTMLElement {
+    const levelConfig = getLevelConfig(level);
+    const groupingConfig = this.groupingConfig;
+    const groupInfo = groupingConfig?.levels.find(l => l.level === level);
+
+    const header = document.createElement('div');
+    header.className = `paper-group-header${isLocked ? ' locked' : ''}`;
+
+    const icon = groupInfo?.icon ?? levelConfig.icon;
+    const name = groupInfo?.name ?? levelConfig.name;
+
+    header.innerHTML = `
+      <div class="paper-group-info">
+        <span class="paper-group-icon">${icon}</span>
+        <span class="paper-group-name">${name}</span>
+        <span class="paper-group-count">${count}篇</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        ${isLocked ? '<span class="paper-group-lock">🔒</span>' : ''}
+        <span class="paper-group-toggle">▼</span>
+      </div>
+    `;
+
+    return header;
+  }
+
+  /**
+   * 切换分组折叠状态
+   */
+  private toggleGroup(level: number): void {
+    const isCollapsed = !this.collapsedGroups.get(level);
+    this.collapsedGroups.set(level, isCollapsed);
+
+    // 更新UI
+    const groupContainer = this.grid.querySelector(`[data-level="${level}"]`);
+    if (!groupContainer) return;
+
+    const cardsContainer = groupContainer.querySelector('.paper-group-cards') as HTMLElement;
+    const toggle = groupContainer.querySelector('.paper-group-toggle') as HTMLElement;
+    const header = groupContainer.querySelector('.paper-group-header') as HTMLElement;
+
+    if (isCollapsed) {
+      cardsContainer?.classList.add('collapsed');
+      toggle?.classList.add('collapsed');
+      header?.classList.add('collapsed');
+    } else {
+      cardsContainer?.classList.remove('collapsed');
+      toggle?.classList.remove('collapsed');
+      header?.classList.remove('collapsed');
+    }
   }
 
   private createCard(data: PaperCardData): HTMLElement {
@@ -362,24 +589,8 @@ export class PaperSelector {
       `;
       cover.appendChild(badge);
     }
-    
-    // 锁定遮罩
-    if (isLocked) {
-      const lockOverlay = document.createElement('div');
-      lockOverlay.className = 'paper-lock-overlay';
-      
-      const levelConfig = getLevelConfig(requiredLevel);
-      lockOverlay.innerHTML = `
-        <div class="paper-lock-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </div>
-        <div class="paper-lock-text">需达到「${levelConfig.name}」等级</div>
-      `;
-      cover.appendChild(lockOverlay);
-    }
+
+    card.appendChild(cover);
 
     // 标题
     const title = document.createElement('div');
@@ -394,7 +605,6 @@ export class PaperSelector {
       h3.style.opacity = '0.6';
     }
 
-    card.appendChild(cover);
     card.appendChild(title);
     
     // 点击事件（锁定状态不触发选择）
@@ -446,8 +656,10 @@ export class PaperSelector {
     }
   }
 
-  updatePapers(papers: ResearchPaper[]): void {
+  updatePapers(papers: PaperMeta[], grouping?: GroupingConfig, sorting?: SortingConfig): void {
     this.papers = [...papers];
+    if (grouping) this.groupingConfig = grouping;
+    if (sorting) this.sortingConfig = sorting;
     this.grid.innerHTML = '';
     this.cards.clear();
     this.renderCards();

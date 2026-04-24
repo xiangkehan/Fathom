@@ -138,19 +138,20 @@ export class NfcBridgeServer {
 
   /**
    * 构建论文列表消息（供 WS 客户端和 Relay 客户端共用）
+   * 从 paper-main.json 读取元数据
    */
   private async buildPaperListMessage(): Promise<WsMessage> {
     try {
-      const papersPath = path.resolve(this.options.dataDir, 'data', 'papers.json');
-      const raw = await fs.readFile(papersPath, 'utf-8');
-      const json = JSON.parse(raw) as { researchPapers?: PaperItem[] };
-      const papers = (json.researchPapers ?? []).map((p) => ({ id: p.id, title: p.title }));
+      const mainPath = path.resolve(this.options.dataDir, 'data', 'paper-main.json');
+      const raw = await fs.readFile(mainPath, 'utf-8');
+      const json = JSON.parse(raw) as { papers?: PaperItem[] };
+      const papers = (json.papers ?? []).map((p) => ({ id: p.id, title: p.title }));
       return {
         type: 'nfc:paper-list',
         payload: { papers },
       };
     } catch (err) {
-      console.error('[NFC WS] 读取 papers.json 失败:', err);
+      console.error('[NFC WS] 读取 paper-main.json 失败:', err);
       return {
         type: 'nfc:paper-list',
         payload: { papers: [], error: '读取失败' },

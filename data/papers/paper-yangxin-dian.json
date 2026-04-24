@@ -1,0 +1,111 @@
+{
+  "id": "yangxin-dian",
+  "title": "故宫养心殿内檐装修研究",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "前殿明间",
+      "order": 1,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "养心殿前殿明间又称中正仁和殿，是皇帝接见大臣、处理日常政务的主要场所，殿内陈设庄重典雅，体现了清代宫廷的政治礼仪。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/yangxin-dian/ch1-color.png",
+              "grayscaleSrc": "assets/papers/yangxin-dian/ch1-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "东暖阁勤政亲贤",
+      "order": 2,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "后殿东暖阁悬挂\"勤政亲贤\"匾额，是皇帝批阅奏折、召见军机大臣的密室，空间紧凑实用，见证了无数重大决策的制定过程。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/yangxin-dian/ch2-color.png",
+              "grayscaleSrc": "assets/papers/yangxin-dian/ch2-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "title": "西暖阁佛堂仙楼",
+      "order": 3,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "后殿西暖阁设有佛堂仙楼，是皇帝礼佛与静修之所，反映了清代皇室对藏传佛教的尊崇，也是皇帝寻求精神慰藉的私密空间。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/yangxin-dian/ch3-color.png",
+              "grayscaleSrc": "assets/papers/yangxin-dian/ch3-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-4",
+      "title": "藻井与内景",
+      "order": 4,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "养心殿内藻井雕刻精美，层层叠叠向上收分，中央镶嵌明镜，仰视可见复杂的木构层次，是清代小木作工艺的杰出代表。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/yangxin-dian/ch4-color.png",
+              "grayscaleSrc": "assets/papers/yangxin-dian/ch4-bw.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-5",
+      "title": "内景陈设",
+      "order": 5,
+      "paragraphs": [
+        {
+          "id": "p1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "殿内陈设包括宝座、古玩、地毯等珍宝，各类器物按严格等级排列，反映了清代宫廷生活的奢华与考究，也是皇权象征的物化表达。"
+            },
+            {
+              "type": "image",
+              "src": "assets/papers/yangxin-dian/ch5-color.png",
+              "grayscaleSrc": "assets/papers/yangxin-dian/ch5-bw.png"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
