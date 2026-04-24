@@ -10,7 +10,7 @@ import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
 import type { ResearchPaper } from '../paper/types.js';
 // 玩家成长系统
-import { ExperienceManager, initDebugConsole, ExperienceBar, UnlockNotifier } from '../progression/index.js';
+import { ExperienceManager, initDebugConsole, ExperienceBar, UnlockNotifier } from './progression/index.js';
 // z-index 配置
 import {
   Z_LAYER_BASE_SCENE,
