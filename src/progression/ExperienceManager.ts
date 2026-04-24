@@ -1,0 +1,366 @@
+/**
+ * 经验值管理器
+ * 
+ * 单例模式管理玩家经验、等级和持久化
+ * 负责经验发放、等级计算、事件分发
+ */
+
+import type { Emitter } from 'mitt';
+import type { Events } from '../core/EventBus.js';
+import { PlayerLevel, type PlayerProgress, type ExpChangedData, type LevelUpData } from './types.js';
+import {
+  STORAGE_KEY_PROGRESS,
+  STORAGE_KEY_BAR_VISIBLE,
+  PAPER_COMPLETION_BONUS,
+  DEFAULT_PAPER_REQUIRED_LEVEL
+} from './constants.js';
+import {
+  calculateLevel,
+  getLevelStartExp,
+  getNextLevelThreshold,
+  calculateProgressPercent,
+  getLevelUpInfo,
+  calculateExpFromScore,
+  getLevelConfig
+} from './LevelCalculator.js';
+
+/**
+ * 经验值管理器类
+ */
+export class ExperienceManager {
+  private static instance: ExperienceManager | null = null;
+  private eventBus: Emitter<Events> | null = null;
+  
+  // 玩家数据
+  private progress: PlayerProgress = {
+    currentExp: 0,
+    currentLevel: PlayerLevel.NOVICE,
+    isFirstLoad: true
+  };
+  
+  // 经验条显示状态
+  private barVisible = true;
+  
+  // 已解锁文献集合
+  private unlockedPapers: Set<string> = new Set();
+  
+  /**
+   * 私有构造函数（单例模式）
+   */
+  private constructor() {
+    this.loadProgress();
+    this.loadBarVisibility();
+  }
+  
+  /**
+   * 获取单例实例
+   */
+  public static getInstance(): ExperienceManager {
+    if (!ExperienceManager.instance) {
+      ExperienceManager.instance = new ExperienceManager();
+    }
+    return ExperienceManager.instance;
+  }
+  
+  /**
+   * 初始化（设置事件总线）
+   */
+  public initialize(eventBus: Emitter<Events>): void {
+    this.eventBus = eventBus;
+    this.progress.isFirstLoad = false;
+    this.emitExpChanged(0);
+  }
+  
+  /**
+   * 加载玩家进度
+   */
+  private loadProgress(): void {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_PROGRESS);
+      if (saved) {
+        const data = JSON.parse(saved) as Partial<PlayerProgress>;
+        this.progress = {
+          currentExp: data.currentExp ?? 0,
+          currentLevel: (data.currentLevel as PlayerLevel) ?? PlayerLevel.NOVICE,
+          isFirstLoad: false
+        };
+        // 确保等级与经验一致
+        this.progress.currentLevel = calculateLevel(this.progress.currentExp);
+      }
+    } catch (error) {
+      console.warn('[ExperienceManager] 加载进度失败:', error);
+      this.resetProgress();
+    }
+  }
+  
+  /**
+   * 保存玩家进度
+   */
+  private saveProgress(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(this.progress));
+    } catch (error) {
+      console.warn('[ExperienceManager] 保存进度失败:', error);
+    }
+  }
+  
+  /**
+   * 加载经验条显示状态
+   */
+  private loadBarVisibility(): void {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_BAR_VISIBLE);
+      if (saved !== null) {
+        this.barVisible = saved === 'true';
+      }
+    } catch (error) {
+      console.warn('[ExperienceManager] 加载经验条状态失败:', error);
+    }
+  }
+  
+  /**
+   * 保存经验条显示状态
+   */
+  private saveBarVisibility(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY_BAR_VISIBLE, String(this.barVisible));
+    } catch (error) {
+      console.warn('[ExperienceManager] 保存经验条状态失败:', error);
+    }
+  }
+  
+  /**
+   * 获取当前经验值
+   */
+  public getCurrentExp(): number {
+    return this.progress.currentExp;
+  }
+  
+  /**
+   * 获取当前等级
+   */
+  public getCurrentLevel(): PlayerLevel {
+    return this.progress.currentLevel;
+  }
+  
+  /**
+   * 获取当前等级名称
+   */
+  public getCurrentLevelName(): string {
+    return getLevelConfig(this.progress.currentLevel).name;
+  }
+  
+  /**
+   * 获取等级进度百分比
+   */
+  public getProgressPercent(): number {
+    return calculateProgressPercent(this.progress.currentExp);
+  }
+  
+  /**
+   * 获取升到下一级所需经验
+   */
+  public getNextLevelThreshold(): number {
+    return getNextLevelThreshold(this.progress.currentLevel);
+  }
+  
+  /**
+   * 获取当前等级起始经验
+   */
+  public getLevelStartExp(): number {
+    return getLevelStartExp(this.progress.currentLevel);
+  }
+  
+  /**
+   * 添加经验值
+   */
+  public addExp(amount: number, source?: string): void {
+    if (amount <= 0) return;
+    
+    const oldExp = this.progress.currentExp;
+    const oldLevel = this.progress.currentLevel;
+    
+    this.progress.currentExp += amount;
+    this.progress.currentLevel = calculateLevel(this.progress.currentExp);
+    
+    this.saveProgress();
+    this.emitExpChanged(amount);
+    
+    // 检查等级提升
+    const levelUpInfo = getLevelUpInfo(oldExp, this.progress.currentExp);
+    if (levelUpInfo) {
+      this.emitLevelUp(levelUpInfo.oldLevel, levelUpInfo.newLevel);
+    }
+    
+    console.log(`[ExperienceManager] 获得经验 +${amount}${source ? ` (${source})` : ''}，当前: ${this.progress.currentExp} EXP`);
+  }
+  
+  /**
+   * 设置经验值（用于调试）
+   */
+  public setExp(exp: number): void {
+    const oldExp = this.progress.currentExp;
+    const oldLevel = this.progress.currentLevel;
+    
+    this.progress.currentExp = Math.max(0, exp);
+    this.progress.currentLevel = calculateLevel(this.progress.currentExp);
+    
+    this.saveProgress();
+    this.emitExpChanged(exp - oldExp);
+    
+    const levelUpInfo = getLevelUpInfo(oldExp, this.progress.currentExp);
+    if (levelUpInfo) {
+      this.emitLevelUp(levelUpInfo.oldLevel, levelUpInfo.newLevel);
+    }
+    
+    console.log(`[ExperienceManager] 经验值已设置为 ${this.progress.currentExp}`);
+  }
+  
+  /**
+   * 设置等级（用于调试）
+   */
+  public setLevel(level: PlayerLevel): void {
+    const oldLevel = this.progress.currentLevel;
+    const levelStartExp = getLevelStartExp(level);
+    
+    this.progress.currentLevel = level;
+    this.progress.currentExp = levelStartExp;
+    
+    this.saveProgress();
+    this.emitExpChanged(0);
+    
+    if (level > oldLevel) {
+      this.emitLevelUp(oldLevel, level);
+    }
+    
+    console.log(`[ExperienceManager] 等级已设置为 ${getLevelConfig(level).name} (Lv.${level})`);
+  }
+  
+  /**
+   * 根据答题得分发放经验
+   */
+  public awardExpFromScore(score: number, source?: string): number {
+    const exp = calculateExpFromScore(score);
+    if (exp > 0) {
+      this.addExp(exp, source || `答题得分 ${score.toFixed(1)}`);
+    }
+    return exp;
+  }
+  
+  /**
+   * 文献完成奖励
+   */
+  public awardPaperCompletionBonus(paperId: string): void {
+    this.addExp(PAPER_COMPLETION_BONUS, `完成文献: ${paperId}`);
+  }
+  
+  /**
+   * 检查玩家是否可以访问文献
+   */
+  public canAccessPaper(requiredLevel: number = DEFAULT_PAPER_REQUIRED_LEVEL): boolean {
+    return this.progress.currentLevel >= requiredLevel;
+  }
+  
+  /**
+   * 获取经验条显示状态
+   */
+  public isBarVisible(): boolean {
+    return this.barVisible;
+  }
+  
+  /**
+   * 切换经验条显示
+   */
+  public toggleBar(): void {
+    this.barVisible = !this.barVisible;
+    this.saveBarVisibility();
+    this.eventBus?.emit('progression:bar:toggle', this.barVisible);
+    console.log(`[ExperienceManager] 经验条已${this.barVisible ? '显示' : '隐藏'}`);
+  }
+  
+  /**
+   * 设置经验条显示状态
+   */
+  public setBarVisible(visible: boolean): void {
+    if (this.barVisible !== visible) {
+      this.barVisible = visible;
+      this.saveBarVisibility();
+      this.eventBus?.emit('progression:bar:toggle', this.barVisible);
+    }
+  }
+  
+  /**
+   * 重置所有进度
+   */
+  public resetProgress(): void {
+    this.progress = {
+      currentExp: 0,
+      currentLevel: PlayerLevel.NOVICE,
+      isFirstLoad: true
+    };
+    this.unlockedPapers.clear();
+    this.saveProgress();
+    this.emitExpChanged(0);
+    console.log('[ExperienceManager] 进度已重置');
+  }
+  
+  /**
+   * 获取完整状态（用于UI展示）
+   */
+  public getState(): ExpChangedData {
+    return {
+      currentExp: this.progress.currentExp,
+      delta: 0,
+      currentLevel: this.progress.currentLevel,
+      nextLevelThreshold: this.getNextLevelThreshold(),
+      progressPercent: this.getProgressPercent()
+    };
+  }
+  
+  /**
+   * 发送经验变化事件
+   */
+  private emitExpChanged(delta: number): void {
+    if (!this.eventBus) return;
+    
+    const data: ExpChangedData = {
+      currentExp: this.progress.currentExp,
+      delta,
+      currentLevel: this.progress.currentLevel,
+      nextLevelThreshold: this.getNextLevelThreshold(),
+      progressPercent: this.getProgressPercent()
+    };
+    
+    this.eventBus.emit('progression:exp:changed', data);
+  }
+  
+  /**
+   * 发送等级提升事件
+   */
+  private emitLevelUp(oldLevel: PlayerLevel, newLevel: PlayerLevel): void {
+    if (!this.eventBus) return;
+    
+    const data: LevelUpData = {
+      oldLevel,
+      newLevel,
+      newLevelName: getLevelConfig(newLevel).name
+    };
+    
+    this.eventBus.emit('progression:level:up', data);
+    console.log(`[ExperienceManager] 等级提升！${getLevelConfig(oldLevel).name} → ${getLevelConfig(newLevel).name}`);
+  }
+  
+  /**
+   * 销毁单例（用于测试）
+   */
+  public static destroy(): void {
+    ExperienceManager.instance = null;
+  }
+}
+
+/**
+ * 便捷函数：获取经验管理器实例
+ */
+export function getExperienceManager(): ExperienceManager {
+  return ExperienceManager.getInstance();
+}

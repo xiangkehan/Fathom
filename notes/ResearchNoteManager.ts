@@ -21,6 +21,7 @@ import { PaperSelector } from './components/paper/PaperSelector.js';
 import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/config/index.js';
 import { ValueBubble, BubbleState } from './ValueBubble.js';
 import type { Rect } from './ValueBubble.js';
+import { ExperienceManager } from '../src/progression/ExperienceManager.js';
 
 /**
  * 研究笔记管理器类
@@ -923,8 +924,8 @@ export class ResearchNoteManager {
       return false;
     }
 
-    // 提交答案
-    this.submitAnswer(blankId, result.displayValue);
+    // 提交答案（传递得分用于经验计算）
+    this.submitAnswer(blankId, result.displayValue, result.score);
     return true;
   }
 
@@ -955,7 +956,7 @@ export class ResearchNoteManager {
   /**
    * 提交答案
    */
-  private submitAnswer(blankId: string, answer: number | boolean): void {
+  private submitAnswer(blankId: string, answer: number | boolean, score?: number): void {
     this.researchPanel?.updateBlankAnswer(blankId, answer);
 
     // 如果是数值答案（测量题），清理测量任务
@@ -971,6 +972,12 @@ export class ResearchNoteManager {
         progress,
         this.researchPanel.getProgressDetails()
       );
+    }
+
+    // 发放经验（如果有分数）
+    if (score !== undefined && score > 0) {
+      const expManager = ExperienceManager.getInstance();
+      expManager.awardExpFromScore(score, `答题: ${this.currentPaperId}`);
     }
 
     // 发送答案提交事件

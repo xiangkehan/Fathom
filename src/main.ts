@@ -9,6 +9,8 @@ import { ToolManager, SketchTool, CameraPhotoTool } from '../tools/index.js';
 import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
 import type { ResearchPaper } from '../paper/types.js';
+// 玩家成长系统
+import { ExperienceManager, initDebugConsole } from '../progression/index.js';
 // z-index 配置
 import {
   Z_LAYER_BASE_SCENE,
@@ -21,6 +23,7 @@ import {
   Z_LAYER_TOOL_SNAP_INDICATOR,
   Z_LAYER_HAND_VIRTUAL,
   Z_LAYER_UI_VIDEO_PREVIEW,
+  Z_LAYER_UI_EXPERIENCE_BAR,
   Z_LAYER_UI_AUDIO,
   Z_LAYER_UI_HINTS,
   Z_LAYER_UI_TOOLTIP,
@@ -63,6 +66,7 @@ function injectZIndexVariables(): void {
 
   // UI层
   root.style.setProperty('--z-ui-video-preview', String(Z_LAYER_UI_VIDEO_PREVIEW));
+  root.style.setProperty('--z-ui-experience-bar', String(Z_LAYER_UI_EXPERIENCE_BAR));
   root.style.setProperty('--z-ui-audio', String(Z_LAYER_UI_AUDIO));
   root.style.setProperty('--z-ui-hints', String(Z_LAYER_UI_HINTS));
   root.style.setProperty('--z-ui-tooltip', String(Z_LAYER_UI_TOOLTIP));
@@ -103,6 +107,14 @@ class App {
 
     // 注入CSS变量，确保z-index配置同步到CSS
     injectZIndexVariables();
+
+    // 初始化玩家成长系统（经验与等级）
+    const experienceManager = ExperienceManager.getInstance();
+    experienceManager.initialize(eventBus);
+    console.log('[App] 经验系统已初始化，当前等级:', experienceManager.getCurrentLevelName());
+
+    // 初始化调试控制台
+    initDebugConsole();
 
     // 获取 DOM 元素
     const videoElement = document.getElementById('input-video') as HTMLVideoElement;
