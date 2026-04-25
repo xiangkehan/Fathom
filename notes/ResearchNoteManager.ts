@@ -23,6 +23,7 @@ import { ValueBubble, BubbleState } from './ValueBubble.js';
 import type { Rect } from './ValueBubble.js';
 import { ExperienceManager } from '../src/progression/ExperienceManager.js';
 import { calculateExpFromScore } from '../src/progression/LevelCalculator.js';
+import { CAMERA_COMPLETION_EXP, SKETCH_COMPLETION_EXP } from '../src/progression/constants.js';
 
 /**
  * 研究笔记管理器类
@@ -1200,8 +1201,8 @@ export class ResearchNoteManager {
         );
       }
 
-      // 4. 发放经验动画（拍照题固定 80 经验）
-      this.emitExpReward(blankId, 80);
+      // 4. 发放经验动画（拍照题固定经验）
+      this.emitExpReward(blankId, CAMERA_COMPLETION_EXP);
 
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
     }, 500); // 等待反馈动画完成
@@ -1229,8 +1230,8 @@ export class ResearchNoteManager {
         );
       }
 
-      // 4. 发放经验动画（素描题固定 100 经验）
-      this.emitExpReward(blankId, 100);
+      // 4. 发放经验动画（素描题固定经验）
+      this.emitExpReward(blankId, SKETCH_COMPLETION_EXP);
 
       console.log(`[ResearchNoteManager] 素描题已完成，笔记已弹出: ${blankId}`);
     }, 1000); // 等待完成动画（与SketchTool中的延迟一致）

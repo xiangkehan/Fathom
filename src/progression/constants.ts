@@ -59,6 +59,12 @@ export const PAPER_COMPLETION_BONUS = 200;
 /** 首次答题基础经验（保底） */
 export const BASE_EXP_REWARD = 10;
 
+/** 拍照题完成经验奖励 */
+export const CAMERA_COMPLETION_EXP = 80;
+
+/** 素描题完成经验奖励 */
+export const SKETCH_COMPLETION_EXP = 100;
+
 // =====================================================
 // 经验条UI配置
 // =====================================================
