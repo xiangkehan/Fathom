@@ -31,6 +31,9 @@ export class ExperienceBar {
   // 当前显示等级（用于避免重复渲染）
   private currentDisplayedLevel: PlayerLevel | null = null;
   
+  // 吸收闪烁定时器引用（防止连续触发时旧定时器提前清除新动画）
+  private absorbFlashTimer: ReturnType<typeof setTimeout> | null = null;
+  
   /**
    * 构造函数
    */
@@ -306,8 +309,15 @@ export class ExperienceBar {
    */
   private playAbsorbFlash(): void {
     if (!this.container) return;
+    
+    // 清除旧定时器，防止上一个动画的清理逻辑中断当前动画
+    if (this.absorbFlashTimer) {
+      clearTimeout(this.absorbFlashTimer);
+    }
+    
     this.container.style.animation = `expBarFlash ${EXP_ORB_ANIMATION.absorbFlashDuration}ms ease-out`;
-    setTimeout(() => {
+    this.absorbFlashTimer = setTimeout(() => {
+      this.absorbFlashTimer = null;
       if (this.container) {
         this.container.style.animation = '';
       }
