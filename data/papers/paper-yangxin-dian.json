@@ -20,6 +20,137 @@
               "grayscaleSrc": "assets/papers/yangxin-dian/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "养心殿前殿'中正仁和'匾额宽度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.35,
+                    "y": 0.28
+                  },
+                  {
+                    "x": 0.65,
+                    "y": 0.28
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 2.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/yangxin-dian/ch1-bw.png",
+                "description": "匾额宽度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为清代皇帝的寝宫与政务中心。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "camera",
+                "prompt": "中正仁和匾额",
+                "description": "请在候选图中识别养心殿前殿'中正仁和'匾额场景",
+                "candidates": [
+                  "assets/papers/yangxin-dian/ch1-color.png",
+                  "assets/papers/taihe-dian/ch3-color.png",
+                  "assets/papers/pingyao-yamen/ch2-color.png"
+                ],
+                "correctIndex": 0,
+                "grayscaleImage": "assets/papers/yangxin-dian/ch1-bw.png"
+              },
+              "height": 150
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-3",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹养心殿工字形平面布局："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-3",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "工字形平面布局",
+                "targetImage": "assets/papers/yangxin-dian/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.372,
+                    "y": 0.292
+                  },
+                  {
+                    "x": 0.628,
+                    "y": 0.292
+                  },
+                  {
+                    "x": 0.628,
+                    "y": 0.368
+                  },
+                  {
+                    "x": 0.556,
+                    "y": 0.368
+                  },
+                  {
+                    "x": 0.556,
+                    "y": 0.524
+                  },
+                  {
+                    "x": 0.628,
+                    "y": 0.524
+                  },
+                  {
+                    "x": 0.628,
+                    "y": 0.62
+                  },
+                  {
+                    "x": 0.372,
+                    "y": 0.62
+                  },
+                  {
+                    "x": 0.372,
+                    "y": 0.524
+                  },
+                  {
+                    "x": 0.444,
+                    "y": 0.524
+                  }
+                ],
+                "resultImage": "assets/papers/yangxin-dian/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -41,7 +172,52 @@
               "grayscaleSrc": "assets/papers/yangxin-dian/ch2-bw.png"
             }
           ]
-        }
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "东暖阁整体进深约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 0.88
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.12
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 12,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/yangxin-dian/ch2-bw.png",
+                "description": "东暖阁整体进深测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，是皇帝日常处理政务的重要空间。"
+            }
+          ]
+        },
       ]
     },
     {
@@ -83,7 +259,53 @@
               "grayscaleSrc": "assets/papers/yangxin-dian/ch4-bw.png"
             }
           ]
-        }
+        },
+        {
+          "id": "p-blank-4-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "养心殿内藻井直径约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-4-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.375,
+                    "y": 0.295
+                  },
+                  {
+                    "x": 0.625,
+                    "y": 0.295
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 3,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/yangxin-dian/ch4-bw.png",
+                "description": "藻井直径测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为斗八藻井，雕刻精美。"
+            }
+          ]
+        },
+
       ]
     },
     {
