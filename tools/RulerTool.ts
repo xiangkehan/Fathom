@@ -189,7 +189,7 @@ export class RulerTool {
       left: 0;
       width: 100%;
       height: 100%;
-      pointer-events: auto;
+      pointer-events: none;
       z-index: ${Z_LAYER_TOOL_MEASUREMENT};
       display: none;
     `;
@@ -212,18 +212,16 @@ export class RulerTool {
   
   /**
    * 绑定鼠标事件
+   * 使用 document capture 阶段，只在命中端点时阻止事件传播
    */
   private bindMouseEvents(): void {
-    if (!this.canvas) return;
-    
     this.mouseDownHandler = (e: MouseEvent) => {
       if (this.state === RulerToolState.IDLE) return;
       if (e.button !== 0) return;
       
-      const rect = this.canvas!.getBoundingClientRect();
       const position = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        x: e.clientX,
+        y: e.clientY
       };
       
       // 检查是否命中端点
@@ -232,6 +230,7 @@ export class RulerTool {
       
       if (nearestEndpoint && distance < CONFIG.ENDPOINT_SELECT_DISTANCE) {
         e.preventDefault();
+        e.stopImmediatePropagation();
         this.isMouseDragging = true;
         // 使用 handIndex -1 表示鼠标
         this.onPinchStart(-1, position);
@@ -241,10 +240,9 @@ export class RulerTool {
     this.mouseMoveHandler = (e: MouseEvent) => {
       if (this.state === RulerToolState.IDLE) return;
       
-      const rect = this.canvas!.getBoundingClientRect();
       const position = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        x: e.clientX,
+        y: e.clientY
       };
       
       if (this.isMouseDragging) {
@@ -277,7 +275,8 @@ export class RulerTool {
       this.onPinchEnd(-1);
     };
     
-    this.canvas.addEventListener('mousedown', this.mouseDownHandler);
+    // 使用 capture 阶段监听，确保在事件到达研究笔记前处理
+    document.addEventListener('mousedown', this.mouseDownHandler, true);
     document.addEventListener('mousemove', this.mouseMoveHandler);
     document.addEventListener('mouseup', this.mouseUpHandler);
   }
@@ -286,8 +285,8 @@ export class RulerTool {
    * 解绑鼠标事件
    */
   private unbindMouseEvents(): void {
-    if (this.mouseDownHandler && this.canvas) {
-      this.canvas.removeEventListener('mousedown', this.mouseDownHandler);
+    if (this.mouseDownHandler) {
+      document.removeEventListener('mousedown', this.mouseDownHandler, true);
     }
     if (this.mouseMoveHandler) {
       document.removeEventListener('mousemove', this.mouseMoveHandler);

@@ -49,6 +49,9 @@ export class ToolManager {
   // 双手优先级控制
   private activeHandIndex: number | null = null;
   
+  // 手势捕获系统 - 记录每个手被哪个组件捕获
+  private handCaptureMap: Map<number, 'valueBubble' | 'paperTabs' | 'researchPanel' | 'ruler' | 'photo' | 'sketch' | 'compass'> = new Map();
+  
   // 事件处理器引用（用于取消订阅）
   private handlers: {
     fistHold?: (data: any) => void;
@@ -330,115 +333,135 @@ export class ToolManager {
   private onPinchStart(data: any): void {
     const hands = data.hands || [];
     
-    // 检查笔记标签页手势（优先级最高）
-    if (this.noteManager?.getNotePanel?.()?.isShowing?.() && hands.length > 0) {
-      const paperTabs = this.noteManager.getPaperTabs?.();
-      if (paperTabs) {
-        let handled = false;
-        hands.forEach((gesture: any) => {
-          const handIndex = gesture.handIndex ?? 0;
-          const pinch = gesture.pinch;
-          if (!pinch) return;
-          
-          const position = {
-            x: pinch.center.x * window.innerWidth,
-            y: pinch.center.y * window.innerHeight
-          };
-          
-          // 转发手势给 PaperTabs，检查是否命中
-          if (paperTabs.onPinchStart(handIndex, position)) {
-            handled = true;
-          }
-        });
-        
-        if (handled) {
-          return;
+    // 使用手势捕获系统 - 每只手独立处理，命中即捕获
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex ?? 0;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
+      
+      const position = {
+        x: pinch.center.x * window.innerWidth,
+        y: pinch.center.y * window.innerHeight
+      };
+      
+      // 如果该手已被捕获，跳过（不应发生，但防御性处理）
+      if (this.handCaptureMap.has(handIndex)) {
+        console.log(`[ToolManager] 手 ${handIndex} 已被捕获，跳过 onPinchStart`);
+        return;
+      }
+      
+      // ===== 优先级 1: 数值气泡 =====
+      if (this.valueBubble?.isVisible()) {
+        const hit = this.valueBubble.onPinchStart(handIndex, position);
+        if (hit) {
+          this.handCaptureMap.set(handIndex, 'valueBubble');
+          console.log(`[ToolManager] ✓ 手 ${handIndex} 被数值气泡捕获`);
+          return; // 命中即消费，不再检查后续组件
         }
       }
-    }
-    
-    // 数值气泡处理（不受工具状态限制）
-    if (this.valueBubble?.isVisible()) {
-      this.handleValueBubblePinchStart(hands);
-    }
-    
-    // 研究笔记区域：捏合选中（移除 IDLE 限制，工具激活时也可切换题目）
-    if (this.noteManager?.getResearchPanel?.()) {
-      const researchPanel = this.noteManager.getResearchPanel();
       
-      hands.forEach((gesture: any) => {
-        const pinch = gesture.pinch;
-        if (!pinch) return;
-        
-        const position = {
-          x: pinch.center.x * window.innerWidth,
-          y: pinch.center.y * window.innerHeight
-        };
-        
-        // 检测是否命中题目
+      // ===== 优先级 2: 笔记标签页 =====
+      if (this.noteManager?.getNotePanel?.()?.isShowing?.()) {
+        const paperTabs = this.noteManager.getPaperTabs?.();
+        if (paperTabs) {
+          const hit = paperTabs.onPinchStart(handIndex, position);
+          if (hit) {
+            this.handCaptureMap.set(handIndex, 'paperTabs');
+            console.log(`[ToolManager] ✓ 手 ${handIndex} 被标签页捕获`);
+            return;
+          }
+        }
+      }
+      
+      // ===== 优先级 3: 研究笔记区域 =====
+      if (this.noteManager?.getResearchPanel?.()) {
+        const researchPanel = this.noteManager.getResearchPanel();
         const hitBlankId = researchPanel.checkPinchHit(position);
         
         if (hitBlankId) {
           // 如果当前有工具激活，先检查是否命中工具元素
           if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
-            // 检查工具是否实现了 checkHit 方法
             const toolWithHit = this.currentTool as any;
             if (typeof toolWithHit.checkHit === 'function') {
               const toolHit = toolWithHit.checkHit(position);
               if (toolHit?.hit) {
-                // 命中工具元素，不切换题目，交给工具处理
+                // 命中工具元素，交给工具处理，跳过研究笔记
+                console.log(`[ToolManager] 手 ${handIndex} 命中工具元素，跳过研究笔记`);
+                // fall through to tool handling below
+              } else {
+                // 未命中工具元素，切换题目
+                if (this.state === ToolState.TOOL_ACTIVE) {
+                  this.deactivateTool();
+                }
+                researchPanel.selectBlankByPinch(position);
+                this.handCaptureMap.set(handIndex, 'researchPanel');
+                console.log(`[ToolManager] ✓ 手 ${handIndex} 被研究笔记捕获（切换题目）`);
                 return;
               }
+            } else {
+              // 工具没有 checkHit，直接切换题目
+              if (this.state === ToolState.TOOL_ACTIVE) {
+                this.deactivateTool();
+              }
+              researchPanel.selectBlankByPinch(position);
+              this.handCaptureMap.set(handIndex, 'researchPanel');
+              console.log(`[ToolManager] ✓ 手 ${handIndex} 被研究笔记捕获（切换题目）`);
+              return;
             }
+          } else {
+            // 没有工具激活，切换题目
+            researchPanel.selectBlankByPinch(position);
+            this.handCaptureMap.set(handIndex, 'researchPanel');
+            console.log(`[ToolManager] ✓ 手 ${handIndex} 被研究笔记捕获（切换题目）`);
+            return;
           }
-          
-          // 未命中工具元素或没有工具激活，切换题目
-          if (this.state === ToolState.TOOL_ACTIVE) {
-            this.deactivateTool();
-          }
-          researchPanel.selectBlankByPinch(position);
         }
-      });
-    }
-    
-    // 只在工具激活状态下处理工具捏合
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
-    // 营造尺工具：支持双手独立操作
-    if (this.currentTool instanceof RulerTool) {
-      this.handleRulerPinchStart(hands);
-      return;
-    }
-    
-    // 拍照工具：转发捏合事件
-    if (this.currentTool instanceof CameraPhotoTool) {
-      this.handlePhotoToolPinchStart(hands);
-      return;
-    }
-
-    // 素描工具：转发捏合事件
-    if (this.currentTool instanceof SketchTool) {
-      this.handleSketchToolPinchStart(hands);
-      return;
-    }
-
-    // 罗盘工具：单手操作
-    if (this.currentTool instanceof CompassTool) {
-      if (hands.length > 0 && !this.isPinching) {
-        const gesture = hands[0];
-        const pinch = gesture.pinch;
-        if (!pinch) return;
-
-        // 获取捏合位置（屏幕坐标）
-        const screenX = pinch.center.x * window.innerWidth;
-        const screenY = pinch.center.y * window.innerHeight;
-
-        this.isPinching = true;
-        this.pinchStartPosition = { x: screenX, y: screenY };
-
-        this.currentTool.lockAngle();
       }
-    }
+      
+      // ===== 优先级 4: 当前工具 =====
+      if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+        // 营造尺工具
+        if (this.currentTool instanceof RulerTool) {
+          const rulerTool = this.currentTool as RulerTool;
+          rulerTool.onPinchStart(handIndex, position);
+          this.handCaptureMap.set(handIndex, 'ruler');
+          console.log(`[ToolManager] ✓ 手 ${handIndex} 被营造尺捕获`);
+          return;
+        }
+        
+        // 拍照工具
+        if (this.currentTool instanceof CameraPhotoTool) {
+          const photoTool = this.currentTool as CameraPhotoTool;
+          photoTool.onPinchStart(handIndex, position);
+          this.handCaptureMap.set(handIndex, 'photo');
+          console.log(`[ToolManager] ✓ 手 ${handIndex} 被拍照工具捕获`);
+          return;
+        }
+        
+        // 素描工具
+        if (this.currentTool instanceof SketchTool) {
+          const sketchTool = this.currentTool as SketchTool;
+          sketchTool.onPinchStart(handIndex, position);
+          this.handCaptureMap.set(handIndex, 'sketch');
+          console.log(`[ToolManager] ✓ 手 ${handIndex} 被素描工具捕获`);
+          return;
+        }
+        
+        // 罗盘工具
+        if (this.currentTool instanceof CompassTool) {
+          if (!this.isPinching) {
+            this.isPinching = true;
+            this.pinchStartPosition = position;
+            this.currentTool.lockAngle();
+            this.handCaptureMap.set(handIndex, 'compass');
+            console.log(`[ToolManager] ✓ 手 ${handIndex} 被罗盘工具捕获`);
+          }
+          return;
+        }
+      }
+      
+      console.log(`[ToolManager] 手 ${handIndex} 未命中任何组件`);
+    });
   }
 
   /**
@@ -447,61 +470,56 @@ export class ToolManager {
   private onPinchEnd(data: any): void {
     const hands = data.hands || [];
     
-    // 检查笔记标签页手势
-    if (this.noteManager?.getNotePanel?.()?.isShowing?.() && hands.length > 0) {
-      const paperTabs = this.noteManager.getPaperTabs?.();
-      if (paperTabs) {
-        let handled = false;
-        hands.forEach((gesture: any) => {
-          const handIndex = gesture.handIndex ?? 0;
-          // 只有手确实在标签页上被处理过，才标记为已处理
-          if (paperTabs.onPinchEnd(handIndex)) {
-            handled = true;
-          }
-        });
+    hands.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex ?? 0;
+      const capturedBy = this.handCaptureMap.get(handIndex);
+      
+      if (capturedBy) {
+        // ===== 已捕获的手，释放并分发给对应组件 =====
+        switch (capturedBy) {
+          case 'valueBubble':
+            this.valueBubble?.onPinchEnd(handIndex);
+            break;
+          case 'paperTabs':
+            this.noteManager?.getPaperTabs?.()?.onPinchEnd(handIndex);
+            break;
+          case 'researchPanel':
+            // 研究笔记在 onPinchStart 时已完成操作，结束时无需处理
+            break;
+          case 'ruler':
+            (this.currentTool as RulerTool)?.onPinchEnd(handIndex);
+            break;
+          case 'photo':
+            (this.currentTool as CameraPhotoTool)?.onPinchEnd(handIndex);
+            break;
+          case 'sketch':
+            (this.currentTool as SketchTool)?.onPinchEnd(handIndex);
+            break;
+          case 'compass':
+            this.isPinching = false;
+            break;
+        }
         
-        if (handled) {
-          return;
+        this.handCaptureMap.delete(handIndex);
+        console.log(`[ToolManager] 手 ${handIndex} 释放捕获（${capturedBy}）`);
+      } else {
+        // ===== 未捕获的手，清理悬停状态 =====
+        
+        // 清理标签页悬停
+        if (this.noteManager?.getNotePanel?.()?.isShowing?.()) {
+          const paperTabs = this.noteManager.getPaperTabs?.();
+          if (paperTabs) {
+            paperTabs.onPinchEnd(handIndex);
+          }
+        }
+        
+        // 清理研究笔记悬停
+        if (this.noteManager?.getResearchPanel?.()) {
+          const researchPanel = this.noteManager.getResearchPanel();
+          researchPanel.setPinchHoverState(null);
         }
       }
-    }
-    
-    // 数值气泡处理（不受工具状态限制）
-    if (this.valueBubble?.isVisible()) {
-      this.handleValueBubblePinchEnd(hands);
-    }
-    
-    // 清除研究笔记区域的捏合悬停状态
-    if (this.noteManager?.getResearchPanel?.()) {
-      const researchPanel = this.noteManager.getResearchPanel();
-      researchPanel.setPinchHoverState(null);
-    }
-    
-    // 只在工具激活状态下处理工具捏合
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-
-    // 营造尺工具
-    if (this.currentTool instanceof RulerTool) {
-      this.handleRulerPinchEnd(hands);
-      return;
-    }
-    
-    // 拍照工具：转发捏合结束事件
-    if (this.currentTool instanceof CameraPhotoTool) {
-      this.handlePhotoToolPinchEnd(hands);
-      return;
-    }
-
-    // 素描工具：转发捏合结束事件
-    if (this.currentTool instanceof SketchTool) {
-      this.handleSketchToolPinchEnd(hands);
-      return;
-    }
-
-    // 罗盘工具
-    if (this.isPinching) {
-      this.isPinching = false;
-    }
+    });
   }
 
   /**
@@ -628,92 +646,80 @@ export class ToolManager {
   private onPinchMove(data: any): void {
     const gestures = data.gestures || [];
     
-    // 检查笔记标签页手势
-    if (this.noteManager?.getNotePanel?.()?.isShowing?.() && gestures.length > 0) {
-      const paperTabs = this.noteManager.getPaperTabs?.();
-      if (paperTabs) {
-        let handled = false;
-        gestures.forEach((gesture: any) => {
-          const handIndex = gesture.handIndex ?? 0;
-          const pinch = gesture.pinch;
-          if (!pinch) return;
-          
-          const position = {
-            x: pinch.center.x * window.innerWidth,
-            y: pinch.center.y * window.innerHeight
-          };
-          
-          if (paperTabs.onPinchMove(handIndex, position)) {
-            handled = true;
-          }
-        });
-        
-        if (handled) {
-          console.log('[ToolManager] 标签页手势已处理');
-          return;
-        }
-      }
-    }
-    
-    // 研究笔记区域：捏合悬停检测（移除 IDLE 限制，支持工具激活时悬停预览）
-    if (this.noteManager?.getResearchPanel?.()) {
-      const researchPanel = this.noteManager.getResearchPanel();
+    gestures.forEach((gesture: any) => {
+      const handIndex = gesture.handIndex ?? 0;
+      const pinch = gesture.pinch;
+      if (!pinch) return;
       
-      gestures.forEach((gesture: any) => {
-        const pinch = gesture.pinch;
-        if (!pinch) return;
+      const position = {
+        x: pinch.center.x * window.innerWidth,
+        y: pinch.center.y * window.innerHeight
+      };
+      
+      const capturedBy = this.handCaptureMap.get(handIndex);
+      
+      if (capturedBy) {
+        // ===== 已捕获的手，精确路由 =====
+        switch (capturedBy) {
+          case 'valueBubble':
+            this.valueBubble?.onPinchMove(handIndex, position);
+            break;
+          case 'paperTabs':
+            this.noteManager?.getPaperTabs?.()?.onPinchMove(handIndex, position);
+            break;
+          case 'researchPanel':
+            // 研究笔记在 onPinchStart 时已完成操作，移动时无需处理
+            break;
+          case 'ruler':
+            (this.currentTool as RulerTool)?.onPinchMove(handIndex, position);
+            break;
+          case 'photo':
+            (this.currentTool as CameraPhotoTool)?.onPinchMove(handIndex, position);
+            break;
+          case 'sketch':
+            (this.currentTool as SketchTool)?.onPinchMove(handIndex, position);
+            break;
+          case 'compass':
+            // 罗盘工具在移动时无需处理
+            break;
+        }
+      } else {
+        // ===== 未捕获的手，仅执行悬停检测（视觉反馈） =====
         
-        const position = {
-          x: pinch.center.x * window.innerWidth,
-          y: pinch.center.y * window.innerHeight
-        };
+        // 笔记标签页悬停
+        if (this.noteManager?.getNotePanel?.()?.isShowing?.()) {
+          const paperTabs = this.noteManager.getPaperTabs?.();
+          if (paperTabs) {
+            paperTabs.onPinchMove(handIndex, position);
+          }
+        }
         
-        // 工具激活时，如果命中工具元素则跳过悬停检测
-        if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
-          const toolWithHit = this.currentTool as any;
-          if (typeof toolWithHit.checkHit === 'function') {
-            const toolHit = toolWithHit.checkHit(position);
-            if (toolHit?.hit) {
-              // 命中工具元素，清除悬停状态
-              researchPanel.setPinchHoverState(null);
-              return;
+        // 研究笔记悬停检测
+        if (this.noteManager?.getResearchPanel?.()) {
+          const researchPanel = this.noteManager.getResearchPanel();
+          
+          // 工具激活时，如果命中工具元素则跳过悬停检测
+          if (this.state === ToolState.TOOL_ACTIVE && this.currentTool) {
+            const toolWithHit = this.currentTool as any;
+            if (typeof toolWithHit.checkHit === 'function') {
+              const toolHit = toolWithHit.checkHit(position);
+              if (toolHit?.hit) {
+                researchPanel.setPinchHoverState(null);
+                return;
+              }
             }
           }
+          
+          const hitId = researchPanel.checkPinchHit(position);
+          researchPanel.setPinchHoverState(hitId);
         }
         
-        // 检测并更新捏合悬停状态
-        const hitId = researchPanel.checkPinchHit(position);
-        researchPanel.setPinchHoverState(hitId);
-      });
-    }
-    
-    // 数值气泡处理（不受工具状态限制）
-    if (this.valueBubble?.isVisible()) {
-      const isDragging = this.valueBubble.isDragging();
-      if (isDragging) {
-        this.handleValueBubblePinchMove(gestures);
+        // 数值气泡悬停检测
+        if (this.valueBubble?.isVisible()) {
+          this.valueBubble.updateHover(position);
+        }
       }
-    }
-    
-    // 只在工具激活状态下处理工具捏合
-    if (this.state !== ToolState.TOOL_ACTIVE || !this.currentTool) return;
-    
-    // 营造尺工具
-    if (this.currentTool instanceof RulerTool) {
-      this.handleRulerPinchMove(gestures);
-      return;
-    }
-    
-    // 拍照工具：转发捏合移动事件
-    if (this.currentTool instanceof CameraPhotoTool) {
-      this.handlePhotoToolPinchMove(gestures);
-      return;
-    }
-
-    // 素描工具：转发捏合移动事件
-    if (this.currentTool instanceof SketchTool) {
-      this.handleSketchToolPinchMove(gestures);
-    }
+    });
   }
 
   /**
