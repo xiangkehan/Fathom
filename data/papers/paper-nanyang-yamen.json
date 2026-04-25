@@ -20,6 +20,114 @@
               "grayscaleSrc": "assets/papers/nanyang-yamen/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "南阳府衙大门面阔约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.176,
+                    "y": 0.72
+                  },
+                  {
+                    "x": 0.824,
+                    "y": 0.72
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 12.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/nanyang-yamen/ch1-bw.png",
+                "description": "大门面阔测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为三间面阔。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹府衙平面布局："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "府衙平面布局",
+                "targetImage": "assets/papers/nanyang-yamen/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.5,
+                    "y": 0.93
+                  },
+                  {
+                    "x": 0.42,
+                    "y": 0.86
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.69
+                  },
+                  {
+                    "x": 0.58,
+                    "y": 0.73
+                  },
+                  {
+                    "x": 0.39,
+                    "y": 0.6
+                  },
+                  {
+                    "x": 0.61,
+                    "y": 0.5
+                  },
+                  {
+                    "x": 0.41,
+                    "y": 0.45
+                  },
+                  {
+                    "x": 0.59,
+                    "y": 0.35
+                  },
+                  {
+                    "x": 0.36,
+                    "y": 0.29
+                  },
+                  {
+                    "x": 0.63,
+                    "y": 0.13
+                  }
+                ],
+                "resultImage": "assets/papers/nanyang-yamen/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -41,6 +149,29 @@
               "grayscaleSrc": "assets/papers/nanyang-yamen/ch2-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 200,
+              "config": {
+                "tool": "camera",
+                "prompt": "府衙大门识别",
+                "description": "请在候选图中识别南阳府衙大门",
+                "candidates": [
+                  "assets/papers/nanyang-yamen/ch2-color.png",
+                  "assets/papers/lugou-bridge/ch4-color.png",
+                  "assets/papers/pingyao-yamen/ch4-color.png"
+                ],
+                "correctIndex": 0,
+                "grayscaleImage": "assets/papers/nanyang-yamen/ch2-bw.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -60,6 +191,51 @@
               "type": "image",
               "src": "assets/papers/nanyang-yamen/ch3-color.png",
               "grayscaleSrc": "assets/papers/nanyang-yamen/ch3-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-3-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "二堂面阔约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-3-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.08,
+                    "y": 0.58
+                  },
+                  {
+                    "x": 0.92,
+                    "y": 0.58
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 18,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/nanyang-yamen/ch3-bw.png",
+                "description": "二堂面阔测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，是处理日常公务的场所。"
             }
           ]
         }
@@ -102,6 +278,51 @@
               "type": "image",
               "src": "assets/papers/nanyang-yamen/ch5-color.png",
               "grayscaleSrc": "assets/papers/nanyang-yamen/ch5-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-5-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "龟驮碑宽度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-5-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.19,
+                    "y": 0.5
+                  },
+                  {
+                    "x": 0.84,
+                    "y": 0.5
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 22.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/nanyang-yamen/ch5-bw.png",
+                "description": "龟驮碑宽度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，以赑屃为座，碑身记述府衙修建历史和地方政令。"
             }
           ]
         }
