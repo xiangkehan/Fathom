@@ -133,20 +133,17 @@ export class ExpOrbAnimator {
   }
 
   /**
-   * 将经验值拆分为经验球组合
-   * 例如：576 = 5个百 + 7个十 + 6个一
+   * 将经验值拆分为经验球组合（贪心算法，从大到小）
+   * 例如：1350 = 1×1000 + 1×250 + 1×100
    */
   private splitIntoOrbs(amount: number): ExpOrbDenomination[] {
     const orbs: ExpOrbDenomination[] = [];
     let remaining = amount;
 
-    // 从大到小拆分
-    const denominations = [...EXP_ORB_DENOMINATIONS].sort((a, b) => b - a) as ExpOrbDenomination[];
-
-    for (const denom of denominations) {
+    for (const denom of EXP_ORB_DENOMINATIONS) {
       const count = Math.floor(remaining / denom);
       for (let i = 0; i < count; i++) {
-        orbs.push(denom);
+        orbs.push(denom as ExpOrbDenomination);
       }
       remaining %= denom;
     }

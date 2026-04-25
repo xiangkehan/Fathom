@@ -2,7 +2,7 @@
  * 经验球（ExpOrb）
  *
  * 单个经验球的 DOM 创建、飞行动画与吸收效果
- * 颜色参考塞尔达传说卢比系统
+ * 使用古风玉石PNG图片呈现七阶质感
  */
 
 import { EXP_ORB_CONFIG, EXP_ORB_ANIMATION, playExpSound } from './constants.js';
@@ -21,7 +21,7 @@ export class ExpOrb {
 
   /**
    * 构造函数
-   * @param denomination 面值（1/10/100/1000）
+   * @param denomination 面值（10/50/100/250/500/1000/5000）
    * @param startX 起始X坐标（屏幕坐标）
    * @param startY 起始Y坐标（屏幕坐标）
    * @param onAbsorb 吸收回调
@@ -38,7 +38,7 @@ export class ExpOrb {
   }
 
   /**
-   * 创建经验球 DOM 元素
+   * 创建经验球 DOM 元素（使用PNG图片）
    */
   private createElement(startX: number, startY: number): void {
     const config = EXP_ORB_CONFIG[this.denomination];
@@ -47,41 +47,30 @@ export class ExpOrb {
     const orb = document.createElement('div');
     const size = config.size;
 
+    // 创建图片元素
+    const img = document.createElement('img');
+    img.src = config.image;
+    img.style.cssText = `
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 ${size * 0.25}px rgba(255, 255, 255, 0.4));
+    `;
+
     orb.style.cssText = `
       position: fixed;
       left: ${startX}px;
       top: ${startY}px;
       width: ${size}px;
       height: ${size}px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, ${config.color}, ${config.darkColor});
-      box-shadow:
-        0 0 ${size * 0.4}px ${config.glowColor},
-        inset 0 0 ${size * 0.3}px rgba(255, 255, 255, 0.3);
       z-index: ${Z_LAYER_EFFECT_EXP_ORB};
       pointer-events: none;
       transform: translate(-50%, -50%);
       animation: expOrbPulse 1.2s ease-in-out infinite;
     `;
 
-    // 添加面值文字（千/百/十/个用大写，或直接显示数字）
-    const labelSize = Math.max(8, size * 0.4);
-    const label = document.createElement('span');
-    label.textContent = config.label;
-    label.style.cssText = `
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: ${labelSize}px;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.95);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-      pointer-events: none;
-      user-select: none;
-    `;
-    orb.appendChild(label);
-
+    orb.appendChild(img);
     document.body.appendChild(orb);
     this.element = orb;
   }
