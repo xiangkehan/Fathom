@@ -5,15 +5,23 @@
  */
 
 /**
- * 玩家等级枚举
+ * 玩家等级枚举（七阶玉石体系）
  */
 export enum PlayerLevel {
-  /** 业余 - 初始等级 */
+  /** 初入 - 初始等级 */
   NOVICE = 1,
-  /** 学徒 - 中级等级 */
+  /** 学徒 */
   APPRENTICE = 2,
-  /** 大师 - 高级等级 */
-  MASTER = 3
+  /** 工匠 */
+  CRAFTSMAN = 3,
+  /** 匠人 */
+  ARTISAN = 4,
+  /** 专家 */
+  EXPERT = 5,
+  /** 大师 */
+  MASTER = 6,
+  /** 宗师 */
+  GRANDMASTER = 7
 }
 
 /**
@@ -112,9 +120,9 @@ export interface ExperienceBarConfig {
 }
 
 /**
- * 经验球面值类型
+ * 经验球面值类型（七阶玉石体系）
  */
-export type ExpOrbDenomination = 1 | 10 | 100 | 1000;
+export type ExpOrbDenomination = 10 | 50 | 100 | 250 | 500 | 1000 | 5000;
 
 /**
  * 经验球配置
@@ -122,13 +130,11 @@ export type ExpOrbDenomination = 1 | 10 | 100 | 1000;
 export interface ExpOrbConfig {
   /** 面值 */
   denomination: ExpOrbDenomination;
-  /** 颜色（十六进制） */
-  color: string;
-  /** 发光色 */
-  glowColor: string;
+  /** 图片路径 */
+  image: string;
   /** 尺寸（像素） */
   size: number;
-  /** 标签（千/百/十/一） */
+  /** 标签 */
   label: string;
 }
 
