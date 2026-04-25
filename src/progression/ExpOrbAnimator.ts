@@ -93,6 +93,7 @@ export class ExpOrbAnimator {
     } finally {
       this.isPlaying = false;
       this.orbQueue = [];
+      this.pendingTimers = [];
     }
   }
 
