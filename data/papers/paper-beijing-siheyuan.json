@@ -32,11 +32,27 @@
                 "points": [
                   {
                     "x": 0.38,
-                    "y": 0.30
+                    "y": 0.3
                   },
                   {
                     "x": 0.62,
-                    "y": 0.30
+                    "y": 0.3
+                  },
+                  {
+                    "x": 0.3767,
+                    "y": 0.1567
+                  },
+                  {
+                    "x": 0.6233,
+                    "y": 0.1567
+                  },
+                  {
+                    "x": 0.3767,
+                    "y": 0.0733
+                  },
+                  {
+                    "x": 0.62,
+                    "y": 0.0733
                   }
                 ],
                 "answers": [
@@ -46,12 +62,26 @@
                       0,
                       1
                     ]
+                  },
+                  {
+                    "distance": 14.0,
+                    "pointIndices": [
+                      2,
+                      3
+                    ]
+                  },
+                  {
+                    "distance": 14.0,
+                    "pointIndices": [
+                      4,
+                      5
+                    ]
                   }
                 ],
                 "tolerance": 150,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
-                "targetImage": "assets/papers/beijing-siheyuan/cover-bw.png",
+                "targetImage": "assets/papers/beijing-siheyuan/sketch-target.png",
                 "description": "正房总面阔测量"
               }
             },
@@ -92,36 +122,36 @@
                 "targetImage": "assets/papers/beijing-siheyuan/sketch-target.png",
                 "keyPoints": [
                   {
-                    "x": 0.28,
-                    "y": 0.36
-                  },
-                  {
-                    "x": 0.72,
-                    "y": 0.36
-                  },
-                  {
-                    "x": 0.28,
-                    "y": 0.72
-                  },
-                  {
-                    "x": 0.72,
-                    "y": 0.72
-                  },
-                  {
-                    "x": 0.28,
-                    "y": 0.09
-                  },
-                  {
-                    "x": 0.72,
+                    "x": 0.0667,
                     "y": 0.91
                   },
                   {
+                    "x": 0.0733,
+                    "y": 0.5333
+                  },
+                  {
                     "x": 0.08,
-                    "y": 0.36
+                    "y": 0.08
+                  },
+                  {
+                    "x": 0.4867,
+                    "y": 0.0833
+                  },
+                  {
+                    "x": 0.9333,
+                    "y": 0.09
+                  },
+                  {
+                    "x": 0.94,
+                    "y": 0.4667
                   },
                   {
                     "x": 0.92,
-                    "y": 0.36
+                    "y": 0.86
+                  },
+                  {
+                    "x": 0.4967,
+                    "y": 0.8867
                   }
                 ],
                 "resultImage": "assets/papers/beijing-siheyuan/sketch-result.png"
