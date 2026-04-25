@@ -80,7 +80,7 @@ export class ExpOrbAnimator {
     try {
       // 步骤1：飘升数字
       this.showRisingNumber(sourceRect, amount);
-      await this.delay(EXP_ORB_ANIMATION.numberRiseDuration * 0.3);
+      await this.delay(EXP_ORB_ANIMATION.numberRiseDuration * EXP_ORB_ANIMATION.orbLaunchDelayRatio);
 
       // 步骤2：拆分经验球
       const orbs = this.splitIntoOrbs(amount);

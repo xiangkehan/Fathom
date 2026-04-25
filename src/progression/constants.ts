@@ -150,7 +150,9 @@ export const EXP_ORB_ANIMATION = {
   /** 吸收闪烁持续时间（毫秒） */
   absorbFlashDuration: 300,
   /** 经验条吸收闪烁缩放比例 */
-  absorbFlashScale: 1.06
+  absorbFlashScale: 1.06,
+  /** 飘升数字显示后开始发射球的延迟比例（0-1） */
+  orbLaunchDelayRatio: 0.3
 };
 
 /** 音效预留接口（未来接入） */
