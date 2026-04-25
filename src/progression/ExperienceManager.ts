@@ -44,6 +44,12 @@ export class ExperienceManager {
   // 已解锁文献集合
   private unlockedPapers: Set<string> = new Set();
   
+  // 保存防抖定时器（批量动画期间减少 localStorage 写入）
+  private saveDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  
+  // 防抖延迟（毫秒）
+  private readonly SAVE_DEBOUNCE_MS = 300;
+  
   /**
    * 私有构造函数（单例模式）
    */
@@ -115,6 +121,20 @@ export class ExperienceManager {
     } catch (error) {
       console.warn('[ExperienceManager] 保存进度失败:', error);
     }
+  }
+
+  /**
+   * 防抖保存玩家进度
+   * 在经验球动画等批量场景中减少 localStorage 写入次数
+   */
+  private scheduleSaveProgress(): void {
+    if (this.saveDebounceTimer) {
+      clearTimeout(this.saveDebounceTimer);
+    }
+    this.saveDebounceTimer = setTimeout(() => {
+      this.saveProgress();
+      this.saveDebounceTimer = null;
+    }, this.SAVE_DEBOUNCE_MS);
   }
   
   /**
@@ -196,7 +216,7 @@ export class ExperienceManager {
     this.progress.currentExp += amount;
     this.progress.currentLevel = calculateLevel(this.progress.currentExp);
     
-    this.saveProgress();
+    this.scheduleSaveProgress();
     this.emitExpChanged(amount);
     
     // 检查等级提升
