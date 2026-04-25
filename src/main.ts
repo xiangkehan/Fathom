@@ -217,6 +217,19 @@ class App {
     // 设置文献数据热更新监听（仅在开发模式）
     this.setupPaperReload();
 
+    // 页面卸载前清理动画并强制保存进度
+    window.addEventListener('beforeunload', () => {
+      ExpOrbAnimator.getInstance().stopAll();
+      ExperienceManager.getInstance().flushSave();
+    });
+
+    // 页面可见性变化时暂停/恢复动画
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        ExpOrbAnimator.getInstance().stopAll();
+      }
+    });
+
     console.log('[App] 应用初始化完成');
   }
 

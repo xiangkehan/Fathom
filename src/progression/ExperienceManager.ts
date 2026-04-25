@@ -338,6 +338,17 @@ export class ExperienceManager {
   }
   
   /**
+   * 强制立即保存进度（用于页面卸载等场景）
+   */
+  public flushSave(): void {
+    if (this.saveDebounceTimer) {
+      clearTimeout(this.saveDebounceTimer);
+      this.saveDebounceTimer = null;
+    }
+    this.saveProgress();
+  }
+
+  /**
    * 获取完整状态（用于UI展示）
    */
   public getState(): ExpChangedData {
