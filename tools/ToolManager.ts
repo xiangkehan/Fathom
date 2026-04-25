@@ -198,6 +198,11 @@ export class ToolManager {
     };
     this.eventBus.on('gesture:peace:end', this.handlers.peaceEnd);
 
+    // 监听工具关闭事件（切换题目时触发）
+    this.eventBus.on('tool:deactivate', () => {
+      this.deactivateTool();
+    });
+
     // 监听比耶手势持续事件（用于研究笔记滚动）
     this.eventBus.on('gesture:peace', (data: any) => {
       this.onPeaceMove(data);

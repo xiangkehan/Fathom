@@ -280,6 +280,7 @@ type Events = {
   'tool:camera:completed': { blankId: string; selectedIndex: number };
   'tool:ruler:activate': RulerActivateData;
   'tool:measurement:completed': MeasurementCompletedData;
+  'tool:deactivate': void;
   'research:blank:selected': BlankSelectData;
   'research:answer:submitted': ResearchAnswerData;
   'research:all:completed': ResearchCompleteData;

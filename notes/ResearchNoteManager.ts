@@ -530,6 +530,16 @@ export class ResearchNoteManager {
    * 填空被选中
    */
   private onBlankSelected(blankId: string, toolType: ToolType, config: any): void {
+    // 关闭旧工具（如果存在）
+    this.eventBus.emit('tool:deactivate');
+    
+    // 清理旧题目的状态
+    this.hideTargetImage();
+    this.currentRulerConfig = null;
+    this.rulerScale = null;
+    this.currentEndpointPositions = null;
+    this.valueBubble?.hide();
+
     this.selectedBlankId = blankId;
 
     // 根据工具类型呼出对应工具
