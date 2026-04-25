@@ -20,6 +20,107 @@
               "grayscaleSrc": "assets/papers/fujian-tulou/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "承启楼夯土墙外径约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.13,
+                    "y": 0.48
+                  },
+                  {
+                    "x": 0.87,
+                    "y": 0.48
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 63,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/fujian-tulou/cover-bw.png",
+                "description": "承启楼夯土墙外径测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为全世界最大的圆形土楼之一。"
+            }
+          ]
+        },
+
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹圆形土楼同心圆结构剖面："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "圆形土楼同心圆结构剖面",
+                "targetImage": "assets/papers/fujian-tulou/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.5,
+                    "y": 0.105
+                  },
+                  {
+                    "x": 0.075,
+                    "y": 0.815
+                  },
+                  {
+                    "x": 0.925,
+                    "y": 0.815
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.215
+                  },
+                  {
+                    "x": 0.295,
+                    "y": 0.725
+                  },
+                  {
+                    "x": 0.705,
+                    "y": 0.725
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.405
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.735
+                  }
+                ],
+                "resultImage": "assets/papers/fujian-tulou/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -39,6 +140,51 @@
               "type": "image",
               "src": "assets/papers/fujian-tulou/ch2-color.png",
               "grayscaleSrc": "assets/papers/fujian-tulou/ch2-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "夯土墙高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 0.82
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.18
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 15,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/fujian-tulou/ch2-bw.png",
+                "description": "夯土墙高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，采用黄土、红糖、糯米等混合夯筑而成。"
             }
           ]
         }
