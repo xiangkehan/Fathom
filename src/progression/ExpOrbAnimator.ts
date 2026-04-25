@@ -14,7 +14,7 @@
 import type { Emitter } from 'mitt';
 import type { Events } from '../core/EventBus.js';
 import { ExpOrb } from './ExpOrb.js';
-import { EXP_ORB_ANIMATION, EXP_ORB_DENOMINATIONS, playExpSound } from './constants.js';
+import { EXP_ORB_ANIMATION, EXP_ORB_DENOMINATIONS, playExpSound, EXP_BAR_ELEMENT_ID } from './constants.js';
 import { Z_LAYER_EFFECT_EXP_NUMBER } from '../config/index.js';
 import type { ExpOrbDenomination } from './types.js';
 
@@ -206,7 +206,7 @@ export class ExpOrbAnimator {
    * 通过固定 ID 查询，避免直接依赖 ExperienceBar 实例
    */
   private getTargetPosition(): { x: number; y: number } | null {
-    const barEl = document.getElementById('experience-bar');
+    const barEl = document.getElementById(EXP_BAR_ELEMENT_ID);
     if (barEl) {
       const rect = barEl.getBoundingClientRect();
       return {

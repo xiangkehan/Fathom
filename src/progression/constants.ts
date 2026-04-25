@@ -65,6 +65,9 @@ export const CAMERA_COMPLETION_EXP = 80;
 /** 素描题完成经验奖励 */
 export const SKETCH_COMPLETION_EXP = 100;
 
+/** 经验条 DOM 元素 ID（供动画器等全局查询使用） */
+export const EXP_BAR_ELEMENT_ID = 'experience-bar';
+
 // =====================================================
 // 经验条UI配置
 // =====================================================

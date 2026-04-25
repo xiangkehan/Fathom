@@ -9,7 +9,7 @@ import type { Emitter } from 'mitt';
 import type { Events } from '../core/EventBus.js';
 import { ExperienceManager } from './ExperienceManager.js';
 import { type ExpChangedData, PlayerLevel } from './types.js';
-import { EXP_BAR_DEFAULT_CONFIG, EXP_BAR_HEIGHT, EXP_BAR_BORDER_RADIUS, EXP_ORB_ANIMATION } from './constants.js';
+import { EXP_BAR_DEFAULT_CONFIG, EXP_BAR_HEIGHT, EXP_BAR_BORDER_RADIUS, EXP_ORB_ANIMATION, EXP_BAR_ELEMENT_ID } from './constants.js';
 import { getLevelConfig } from './LevelCalculator.js';
 import { darkenColor } from './ColorUtils.js';
 import { Z_LAYER_UI_EXPERIENCE_BAR } from '../config/index.js';
@@ -51,7 +51,7 @@ export class ExperienceBar {
   private createDOM(): void {
     // 主容器
     this.container = document.createElement('div');
-    this.container.id = 'experience-bar';
+    this.container.id = EXP_BAR_ELEMENT_ID;
     this.container.style.cssText = `
       position: fixed;
       bottom: ${EXP_BAR_DEFAULT_CONFIG.position.bottom}px;
