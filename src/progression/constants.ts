@@ -5,6 +5,7 @@
  */
 
 import { PlayerLevel, type LevelConfig, type ExpRewardConfig } from './types.js';
+import { darkenColor } from './ColorUtils.js';
 
 // =====================================================
 // 等级配置
@@ -128,11 +129,11 @@ export const EXP_ORB_DENOMINATIONS = [1, 10, 100, 1000] as const;
  * 红 = 100（经典卢比红）
  * 金 = 1000（经典卢比金）
  */
-export const EXP_ORB_CONFIG: Record<number, { color: string; glowColor: string; size: number; label: string }> = {
-  1:    { color: '#00C853', glowColor: 'rgba(0, 200, 83, 0.6)',  size: 14, label: '一' },
-  10:   { color: '#2979FF', glowColor: 'rgba(41, 121, 255, 0.6)', size: 18, label: '十' },
-  100:  { color: '#FF1744', glowColor: 'rgba(255, 23, 68, 0.6)',  size: 22, label: '百' },
-  1000: { color: '#FFD600', glowColor: 'rgba(255, 214, 0, 0.6)',  size: 26, label: '千' }
+export const EXP_ORB_CONFIG: Record<number, { color: string; darkColor: string; glowColor: string; size: number; label: string }> = {
+  1:    { color: '#00C853', darkColor: darkenColor('#00C853', 40),  glowColor: 'rgba(0, 200, 83, 0.6)',  size: 14, label: '一' },
+  10:   { color: '#2979FF', darkColor: darkenColor('#2979FF', 40),  glowColor: 'rgba(41, 121, 255, 0.6)', size: 18, label: '十' },
+  100:  { color: '#FF1744', darkColor: darkenColor('#FF1744', 40),  glowColor: 'rgba(255, 23, 68, 0.6)',  size: 22, label: '百' },
+  1000: { color: '#FFD600', darkColor: darkenColor('#FFD600', 40),  glowColor: 'rgba(255, 214, 0, 0.6)',  size: 26, label: '千' }
 };
 
 /** 经验球动画参数 */
