@@ -21,3 +21,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 .cache
+
+# 数据备份目录
+data/backups/
