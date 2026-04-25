@@ -136,6 +136,7 @@ export class ExpOrb {
     playExpSound('orb-absorb');
 
     setTimeout(() => {
+      if (this.destroyed) return;
       this.destroy();
       this.onAbsorb();
     }, EXP_ORB_ANIMATION.absorbFlashDuration);

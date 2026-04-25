@@ -50,6 +50,9 @@ export class ExperienceManager {
   // 防抖延迟（毫秒）
   private readonly SAVE_DEBOUNCE_MS = 300;
   
+  // 事件监听是否已绑定（防止 initialize 被重复调用导致重复绑定）
+  private eventListenersBound = false;
+  
   /**
    * 私有构造函数（单例模式）
    */
@@ -75,7 +78,10 @@ export class ExperienceManager {
     this.eventBus = eventBus;
     this.progress.isFirstLoad = false;
     this.emitExpChanged(0);
-    this.setupEventListeners();
+    if (!this.eventListenersBound) {
+      this.setupEventListeners();
+      this.eventListenersBound = true;
+    }
   }
 
   /**
