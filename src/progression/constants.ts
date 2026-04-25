@@ -119,11 +119,11 @@ export const EXP_ORB_DENOMINATIONS = [1, 10, 100, 1000] as const;
  * 红 = 100（经典卢比红）
  * 金 = 1000（经典卢比金）
  */
-export const EXP_ORB_CONFIG: Record<number, { color: string; glowColor: string; size: number }> = {
-  1:    { color: '#00C853', glowColor: 'rgba(0, 200, 83, 0.6)',  size: 14 },
-  10:   { color: '#2979FF', glowColor: 'rgba(41, 121, 255, 0.6)', size: 18 },
-  100:  { color: '#FF1744', glowColor: 'rgba(255, 23, 68, 0.6)',  size: 22 },
-  1000: { color: '#FFD600', glowColor: 'rgba(255, 214, 0, 0.6)',  size: 26 }
+export const EXP_ORB_CONFIG: Record<number, { color: string; glowColor: string; size: number; label: string }> = {
+  1:    { color: '#00C853', glowColor: 'rgba(0, 200, 83, 0.6)',  size: 14, label: '一' },
+  10:   { color: '#2979FF', glowColor: 'rgba(41, 121, 255, 0.6)', size: 18, label: '十' },
+  100:  { color: '#FF1744', glowColor: 'rgba(255, 23, 68, 0.6)',  size: 22, label: '百' },
+  1000: { color: '#FFD600', glowColor: 'rgba(255, 214, 0, 0.6)',  size: 26, label: '千' }
 };
 
 /** 经验球动画参数 */

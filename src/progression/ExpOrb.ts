@@ -67,7 +67,7 @@ export class ExpOrb {
     // 添加面值文字（千/百/十/个用大写，或直接显示数字）
     const labelSize = Math.max(8, size * 0.4);
     const label = document.createElement('span');
-    label.textContent = this.getLabel();
+    label.textContent = config.label;
     label.style.cssText = `
       position: absolute;
       top: 50%;
@@ -153,19 +153,5 @@ export class ExpOrb {
     }
     this.element = null;
   }
-
-  /**
-   * 获取面值标签
-   */
-  private getLabel(): string {
-    switch (this.denomination) {
-      case 1000: return '千';
-      case 100:  return '百';
-      case 10:   return '十';
-      case 1:    return '一';
-      default:   return '';
-    }
-  }
-
 
 }

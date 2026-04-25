@@ -128,6 +128,8 @@ export interface ExpOrbConfig {
   glowColor: string;
   /** 尺寸（像素） */
   size: number;
+  /** 标签（千/百/十/一） */
+  label: string;
 }
 
 /**
