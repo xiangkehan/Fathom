@@ -83,7 +83,7 @@ export class ExperienceBar {
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #8B7355 0%, #6B5344 100%);
+      background: linear-gradient(135deg, #A5D6A7 0%, #81C784 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -241,26 +241,27 @@ export class ExperienceBar {
   }
   
   /**
-   * 获取等级图标SVG
+   * 获取等级图标SVG（七阶体系）
    */
   private getLevelIconSvg(level: PlayerLevel): string {
     const iconSize = 14;
+    const stroke = 'white';
+    const sw = '2';
     
     switch (level) {
       case PlayerLevel.NOVICE:
-        // 毛笔图标
+        // 嫩芽图标（初入）
         return `
-          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13.5c0 2.5-2 4.5-4.5 4.5S9 16 9 13.5 11 9 13.5 9 18 11 18 13.5z"/>
-            <path d="M9 13.5L4 18l2 2 5-4.5"/>
-            <path d="M14 9V4"/>
-            <path d="M17 6l-3 3"/>
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22v-8"/>
+            <path d="M12 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5h-5z"/>
+            <path d="M12 14c0-3-2-5-5-5s-5 2-5 5 2 5 5 5h5z"/>
           </svg>
         `;
       case PlayerLevel.APPRENTICE:
-        // 书卷图标
+        // 书卷图标（学徒）
         return `
-          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
             <path d="M8 7h8"/>
@@ -268,15 +269,44 @@ export class ExperienceBar {
             <path d="M8 15h5"/>
           </svg>
         `;
-      case PlayerLevel.MASTER:
-        // 斗拱图标
+      case PlayerLevel.CRAFTSMAN:
+        // 罗盘图标（工匠）
         return `
-          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="4" rx="1"/>
-            <rect x="5" y="6" width="14" height="3" rx="1"/>
-            <rect x="8" y="9" width="8" height="3" rx="1"/>
-            <path d="M12 12v10"/>
-            <path d="M8 22h8"/>
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/>
+          </svg>
+        `;
+      case PlayerLevel.ARTISAN:
+        // 锤子图标（匠人）
+        return `
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 12l-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/>
+            <path d="M17.64 15L22 10.64"/>
+            <path d="M20.91 11.7l-1.25-1.25c-.6-.6-.93-1.4-.93-2.25V7.86c0-.55-.45-1-1-1H16.14c-.85 0-1.65-.33-2.25-.93L12.64 4.68"/>
+          </svg>
+        `;
+      case PlayerLevel.EXPERT:
+        // 宝石图标（专家）
+        return `
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h12l4 6-10 13L2 9z"/>
+            <path d="M11 3L8 9l4 13 4-13-3-6"/>
+            <path d="M2 9h20"/>
+          </svg>
+        `;
+      case PlayerLevel.MASTER:
+        // 皇冠图标（大师）
+        return `
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+          </svg>
+        `;
+      case PlayerLevel.GRANDMASTER:
+        // 星辰图标（宗师）
+        return `
+          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
           </svg>
         `;
       default:

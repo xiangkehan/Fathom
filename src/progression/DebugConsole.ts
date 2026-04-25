@@ -47,15 +47,15 @@ export function initDebugConsole(): void {
     
     /**
      * 设置等级
-     * @param level 等级（1=业余, 2=学徒, 3=大师）
+     * @param level 等级（1=初入, 2=学徒, 3=工匠, 4=匠人, 5=专家, 6=大师, 7=宗师）
      * @example window.__FathomDebug.setLevel(2)
      */
     setLevel(level: number): void {
       const manager = ExperienceManager.getInstance();
-      if (level >= 1 && level <= 3) {
+      if (level >= 1 && level <= 7) {
         manager.setLevel(level as PlayerLevel);
       } else {
-        console.warn('[Debug] 无效等级，请输入 1-3');
+        console.warn('[Debug] 无效等级，请输入 1-7');
       }
       this.getStatus();
     },
@@ -120,7 +120,7 @@ export function initDebugConsole(): void {
 ╠══════════════════════════════════════════════════════════╣
 ║  window.__FathomDebug.setExp(exp)        设置经验值      ║
 ║  window.__FathomDebug.setLevel(level)    设置等级        ║
-║    level: 1=业余, 2=学徒, 3=大师                         ║
+║    level: 1=初入, 2=学徒, 3=工匠, 4=匠人, 5=专家, 6=大师, 7=宗师 ║
 ║  window.__FathomDebug.addExp(amount)     增加经验        ║
 ║  window.__FathomDebug.resetProgression() 重置进度        ║
 ║  window.__FathomDebug.getStatus()        获取当前状态    ║
