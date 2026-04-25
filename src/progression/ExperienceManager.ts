@@ -11,7 +11,10 @@ import { PlayerLevel, type PlayerProgress, type ExpChangedData, type LevelUpData
 import {
   STORAGE_KEY_PROGRESS,
   STORAGE_KEY_BAR_VISIBLE,
-  PAPER_COMPLETION_BONUS,
+  PAPER_COMPLETION_BONUS_NOVICE,
+  PAPER_COMPLETION_BONUS_APPRENTICE,
+  PAPER_COMPLETION_BONUS_MASTER,
+  ALL_PAPERS_COMPLETION_BONUS,
   DEFAULT_PAPER_REQUIRED_LEVEL
 } from './constants.js';
 import {
@@ -43,6 +46,9 @@ export class ExperienceManager {
   
   // 已解锁文献集合
   private unlockedPapers: Set<string> = new Set();
+  
+  // 已完成的文献集合（用于追踪首次完成）
+  private completedPapers: Set<string> = new Set();
   
   // 保存防抖定时器（批量动画期间减少 localStorage 写入）
   private saveDebounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -103,12 +109,16 @@ export class ExperienceManager {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_PROGRESS);
       if (saved) {
-        const data = JSON.parse(saved) as Partial<PlayerProgress>;
+        const data = JSON.parse(saved) as Partial<PlayerProgress> & { completedPapers?: string[] };
         this.progress = {
           currentExp: data.currentExp ?? 0,
           currentLevel: (data.currentLevel as PlayerLevel) ?? PlayerLevel.NOVICE,
           isFirstLoad: false
         };
+        // 恢复已完成文献记录
+        if (data.completedPapers) {
+          this.completedPapers = new Set(data.completedPapers);
+        }
         // 确保等级与经验一致
         this.progress.currentLevel = calculateLevel(this.progress.currentExp);
       }
@@ -123,7 +133,11 @@ export class ExperienceManager {
    */
   private saveProgress(): void {
     try {
-      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(this.progress));
+      const data = {
+        ...this.progress,
+        completedPapers: Array.from(this.completedPapers)
+      };
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(data));
     } catch (error) {
       console.warn('[ExperienceManager] 保存进度失败:', error);
     }
@@ -287,10 +301,38 @@ export class ExperienceManager {
   }
   
   /**
-   * 文献完成奖励
+   * 文献完成奖励（按难度分档）
+   * @param paperId 文献ID
+   * @param difficulty 文献难度（novice/apprentice/master）
+   * @param totalPapers 文献总数（用于判断是否触发全文献成就）
    */
-  public awardPaperCompletionBonus(paperId: string): void {
-    this.addExp(PAPER_COMPLETION_BONUS, `完成文献: ${paperId}`);
+  public awardPaperCompletionBonus(paperId: string, difficulty: string = 'novice', totalPapers: number = 10): void {
+    // 根据难度给予不同奖励
+    let bonus: number;
+    switch (difficulty) {
+      case 'master':
+        bonus = PAPER_COMPLETION_BONUS_MASTER;
+        break;
+      case 'apprentice':
+        bonus = PAPER_COMPLETION_BONUS_APPRENTICE;
+        break;
+      case 'novice':
+      default:
+        bonus = PAPER_COMPLETION_BONUS_NOVICE;
+        break;
+    }
+    
+    this.addExp(bonus, `完成文献: ${paperId}`);
+    
+    // 记录完成状态
+    this.completedPapers.add(paperId);
+    
+    // 检查是否完成全部文献
+    if (this.completedPapers.size >= totalPapers) {
+      this.addExp(ALL_PAPERS_COMPLETION_BONUS, '达成成就：全文献完成');
+    }
+    
+    this.scheduleSaveProgress();
   }
   
   /**
@@ -338,6 +380,7 @@ export class ExperienceManager {
       isFirstLoad: true
     };
     this.unlockedPapers.clear();
+    this.completedPapers.clear();
     this.saveProgress();
     this.emitExpChanged(0);
     console.log('[ExperienceManager] 进度已重置');
