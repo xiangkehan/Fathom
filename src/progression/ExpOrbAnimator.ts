@@ -60,11 +60,12 @@ export class ExpOrbAnimator {
 
   /**
    * 播放经验获得动画
+   * 通过 'progression:exp:reward' 事件触发，外部不应直接调用
    * @param sourceRect 源元素位置（题目所在 DOMRect）
    * @param amount 获得的经验总数
    * @param source 来源描述（用于日志）
    */
-  public async play(sourceRect: DOMRect, amount: number, source?: string): Promise<void> {
+  private async play(sourceRect: DOMRect, amount: number, source?: string): Promise<void> {
     if (amount <= 0) return;
     if (this.isPlaying) {
       // 如果正在播放，延迟后重试
