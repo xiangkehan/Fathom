@@ -28,6 +28,9 @@ export class ExperienceBar {
   private expTextElement: HTMLSpanElement | null = null;
   private levelNameElement: HTMLSpanElement | null = null;
   
+  // 当前显示等级（用于避免重复渲染）
+  private currentDisplayedLevel: PlayerLevel | null = null;
+  
   /**
    * 构造函数
    */
@@ -203,16 +206,19 @@ export class ExperienceBar {
   private updateDisplay(data: ExpChangedData): void {
     const levelConfig = getLevelConfig(data.currentLevel);
     
-    // 更新等级图标
-    if (this.levelIconElement) {
-      this.levelIconElement.style.background = `linear-gradient(135deg, ${levelConfig.color} 0%, ${darkenColor(levelConfig.color, 30)} 100%)`;
-      this.levelIconElement.innerHTML = this.getLevelIconSvg(data.currentLevel);
-    }
-    
-    // 更新等级名称
-    if (this.levelNameElement) {
-      this.levelNameElement.textContent = levelConfig.name;
-      this.levelNameElement.style.color = levelConfig.color;
+    // 等级变化时才更新图标和名称（优化批量动画期间的渲染性能）
+    if (this.currentDisplayedLevel !== data.currentLevel) {
+      this.currentDisplayedLevel = data.currentLevel;
+      
+      if (this.levelIconElement) {
+        this.levelIconElement.style.background = `linear-gradient(135deg, ${levelConfig.color} 0%, ${darkenColor(levelConfig.color, 30)} 100%)`;
+        this.levelIconElement.innerHTML = this.getLevelIconSvg(data.currentLevel);
+      }
+      
+      if (this.levelNameElement) {
+        this.levelNameElement.textContent = levelConfig.name;
+        this.levelNameElement.style.color = levelConfig.color;
+      }
     }
     
     // 更新进度条
