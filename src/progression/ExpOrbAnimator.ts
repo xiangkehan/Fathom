@@ -82,6 +82,9 @@ export class ExpOrbAnimator {
       this.showRisingNumber(sourceRect, amount);
       await this.delay(EXP_ORB_ANIMATION.numberRiseDuration * EXP_ORB_ANIMATION.orbLaunchDelayRatio);
 
+      // 如果动画已被外部停止，提前退出
+      if (!this.isPlaying) return;
+
       // 步骤2：拆分经验球
       const orbs = this.splitIntoOrbs(amount);
 
