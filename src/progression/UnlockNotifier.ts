@@ -9,6 +9,7 @@ import type { Events } from '../core/EventBus.js';
 import type { LevelUpData, PaperUnlockedData } from './types.js';
 import { ExperienceManager } from './ExperienceManager.js';
 import { getLevelConfig } from './LevelCalculator.js';
+import { darkenColor } from './ColorUtils.js';
 import { Z_LAYER_EFFECT_FLASH } from '../config/index.js';
 
 /**
@@ -129,7 +130,7 @@ export class UnlockNotifier {
       height: 80px;
       margin: 0 auto 16px;
       border-radius: 50%;
-      background: linear-gradient(135deg, ${levelConfig.color} 0%, ${this.darkenColor(levelConfig.color)} 100%);
+      background: linear-gradient(135deg, ${levelConfig.color} 0%, ${darkenColor(levelConfig.color, 40)} 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -352,14 +353,5 @@ export class UnlockNotifier {
     }
   }
   
-  /**
-   * 暗化颜色
-   */
-  private darkenColor(color: string): string {
-    const hex = color.replace('#', '');
-    const r = Math.max(0, parseInt(hex.substring(0, 2), 16) - 40);
-    const g = Math.max(0, parseInt(hex.substring(2, 4), 16) - 40);
-    const b = Math.max(0, parseInt(hex.substring(4, 6), 16) - 40);
-    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-  }
+
 }

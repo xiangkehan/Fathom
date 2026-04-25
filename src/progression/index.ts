@@ -10,3 +10,4 @@ export { UnlockNotifier } from './UnlockNotifier.js';
 export { ExpOrbAnimator } from './ExpOrbAnimator.js';
 export * from './constants.js';
 export * from './LevelCalculator.js';
+export { darkenColor } from './ColorUtils.js';

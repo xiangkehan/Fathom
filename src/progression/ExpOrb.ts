@@ -7,6 +7,7 @@
 
 import { EXP_ORB_CONFIG, EXP_ORB_ANIMATION, playExpSound } from './constants.js';
 import { Z_LAYER_EFFECT_EXP_ORB } from '../config/index.js';
+import { darkenColor } from './ColorUtils.js';
 import type { ExpOrbDenomination } from './types.js';
 
 /**
@@ -53,7 +54,7 @@ export class ExpOrb {
       width: ${size}px;
       height: ${size}px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, ${config.color}, ${this.darkenColor(config.color, 40)});
+      background: radial-gradient(circle at 30% 30%, ${config.color}, ${darkenColor(config.color, 40)});
       box-shadow:
         0 0 ${size * 0.4}px ${config.glowColor},
         inset 0 0 ${size * 0.3}px rgba(255, 255, 255, 0.3);
@@ -166,14 +167,5 @@ export class ExpOrb {
     }
   }
 
-  /**
-   * 暗化颜色
-   */
-  private darkenColor(color: string, amount: number): string {
-    const hex = color.replace('#', '');
-    const r = Math.max(0, parseInt(hex.substring(0, 2), 16) - amount);
-    const g = Math.max(0, parseInt(hex.substring(2, 4), 16) - amount);
-    const b = Math.max(0, parseInt(hex.substring(4, 6), 16) - amount);
-    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-  }
+
 }

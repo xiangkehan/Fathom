@@ -11,6 +11,7 @@ import { ExperienceManager } from './ExperienceManager.js';
 import { type ExpChangedData, PlayerLevel } from './types.js';
 import { EXP_BAR_DEFAULT_CONFIG, EXP_BAR_HEIGHT, EXP_BAR_BORDER_RADIUS, EXP_ORB_ANIMATION } from './constants.js';
 import { getLevelConfig } from './LevelCalculator.js';
+import { darkenColor } from './ColorUtils.js';
 import { Z_LAYER_UI_EXPERIENCE_BAR } from '../config/index.js';
 
 /**
@@ -204,7 +205,7 @@ export class ExperienceBar {
     
     // 更新等级图标
     if (this.levelIconElement) {
-      this.levelIconElement.style.background = `linear-gradient(135deg, ${levelConfig.color} 0%, ${this.darkenColor(levelConfig.color)} 100%)`;
+      this.levelIconElement.style.background = `linear-gradient(135deg, ${levelConfig.color} 0%, ${darkenColor(levelConfig.color, 30)} 100%)`;
       this.levelIconElement.innerHTML = this.getLevelIconSvg(data.currentLevel);
     }
     
@@ -272,18 +273,6 @@ export class ExperienceBar {
       default:
         return '';
     }
-  }
-  
-  /**
-   * 暗化颜色（用于渐变）
-   */
-  private darkenColor(color: string): string {
-    // 简单的颜色暗化处理
-    const hex = color.replace('#', '');
-    const r = Math.max(0, parseInt(hex.substring(0, 2), 16) - 30);
-    const g = Math.max(0, parseInt(hex.substring(2, 4), 16) - 30);
-    const b = Math.max(0, parseInt(hex.substring(4, 6), 16) - 30);
-    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
   }
   
   /**
