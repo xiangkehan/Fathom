@@ -20,6 +20,84 @@
               "grayscaleSrc": "assets/papers/luoyang-bridge/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 200,
+              "config": {
+                "tool": "camera",
+                "prompt": "筏形基础桥墩",
+                "description": "请在候选图中识别洛阳桥筏形基础桥墩",
+                "candidates": [
+                  "assets/papers/luoyang-bridge/ch1-color.png",
+                  "assets/papers/lugou-bridge/ch1-color.png",
+                  "assets/papers/zhaozhou-bridge/side-color.png"
+                ],
+                "correctIndex": 0,
+                "grayscaleImage": "assets/papers/luoyang-bridge/ch1-bw.png"
+              },
+              "height": 150
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹筏形基础桥墩侧立面："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "筏形基础桥墩",
+                "targetImage": "assets/papers/luoyang-bridge/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.19,
+                    "y": 0.64
+                  },
+                  {
+                    "x": 0.2,
+                    "y": 0.58
+                  },
+                  {
+                    "x": 0.205,
+                    "y": 0.52
+                  },
+                  {
+                    "x": 0.21,
+                    "y": 0.41
+                  },
+                  {
+                    "x": 0.32,
+                    "y": 0.41
+                  },
+                  {
+                    "x": 0.33,
+                    "y": 0.52
+                  },
+                  {
+                    "x": 0.34,
+                    "y": 0.58
+                  },
+                  {
+                    "x": 0.35,
+                    "y": 0.64
+                  }
+                ],
+                "resultImage": "assets/papers/luoyang-bridge/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -41,6 +119,65 @@
               "grayscaleSrc": "assets/papers/luoyang-bridge/ch2-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "洛阳桥石梁长度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.2,
+                    "y": 0.88
+                  },
+                  {
+                    "x": 0.8,
+                    "y": 0.88
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 11,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/luoyang-bridge/ch2-bw.png",
+                "description": "石梁长度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为中国古代最长的跨海梁式石桥石梁。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-2-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch2-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch2-bw.png",
+              "caption": "石梁结构",
+              "relatedBlanks": [
+                "blank-2-1"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -60,6 +197,65 @@
               "type": "image",
               "src": "assets/papers/luoyang-bridge/ch3-color.png",
               "grayscaleSrc": "assets/papers/luoyang-bridge/ch3-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-3-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "月光菩萨塔高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-3-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.648,
+                    "y": 0.478
+                  },
+                  {
+                    "x": 0.648,
+                    "y": 0.195
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 3.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/luoyang-bridge/ch3-bw.png",
+                "description": "月光菩萨塔高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为洛阳桥的标志性建筑。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-3-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/luoyang-bridge/ch3-color.png",
+              "grayscaleSrc": "assets/papers/luoyang-bridge/ch3-bw.png",
+              "caption": "月光菩萨塔",
+              "relatedBlanks": [
+                "blank-3-1"
+              ]
             }
           ]
         }
