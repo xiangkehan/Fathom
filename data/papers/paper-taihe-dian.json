@@ -20,6 +20,114 @@
               "grayscaleSrc": "assets/papers/taihe-dian/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "太和殿通面阔总宽约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.027,
+                    "y": 0.73
+                  },
+                  {
+                    "x": 0.973,
+                    "y": 0.73
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 63.96,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/taihe-dian/cover-bw.png",
+                "description": "通面阔总宽测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为中国现存规模最大的木结构大殿。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹重檐庑殿顶侧立面："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "重檐庑殿顶结构",
+                "targetImage": "assets/papers/taihe-dian/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.28,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 0.72,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 0.06,
+                    "y": 0.29
+                  },
+                  {
+                    "x": 0.94,
+                    "y": 0.29
+                  },
+                  {
+                    "x": 0.1,
+                    "y": 0.33
+                  },
+                  {
+                    "x": 0.9,
+                    "y": 0.33
+                  },
+                  {
+                    "x": 0.04,
+                    "y": 0.4
+                  },
+                  {
+                    "x": 0.96,
+                    "y": 0.4
+                  },
+                  {
+                    "x": 0.1,
+                    "y": 0.56
+                  },
+                  {
+                    "x": 0.9,
+                    "y": 0.56
+                  }
+                ],
+                "resultImage": "assets/papers/taihe-dian/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -41,12 +149,57 @@
               "grayscaleSrc": "assets/papers/taihe-dian/ch2-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "三层汉白玉台基总高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 0.78
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.62
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 8.13,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/taihe-dian/cover-bw.png",
+                "description": "汉白玉台基高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，体现了皇家建筑的至高等级。"
+            }
+          ]
         }
       ]
     },
     {
       "id": "chapter-3",
-      "title": "金漆雕龙宝座",
+      "title": "铜鹤雕塑",
       "order": 3,
       "paragraphs": [
         {
@@ -54,12 +207,35 @@
           "segments": [
             {
               "type": "text",
-              "content": "殿内正中设金漆雕龙宝座，位于高台之上，周围环绕六根蟠龙金柱，整个空间装饰以龙纹为主题，彰显皇帝的独尊地位。"
+              "content": "太和殿前陈设铜龟铜鹤各一对，龟鹤象征长寿，与殿前日晷、嘉量共同构成皇权永续的寓意，是紫禁城最重要的仪仗陈设。"
             },
             {
               "type": "image",
               "src": "assets/papers/taihe-dian/ch3-color.png",
               "grayscaleSrc": "assets/papers/taihe-dian/ch3-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-3-1",
+          "segments": [
+            {
+              "type": "blank",
+              "id": "blank-3-1",
+              "width": 200,
+              "config": {
+                "tool": "camera",
+                "prompt": "铜鹤雕塑",
+                "description": "请在候选图中识别太和殿前铜鹤雕塑",
+                "candidates": [
+                  "assets/papers/taihe-dian/ch3-color.png",
+                  "assets/papers/yangxin-dian/ch3-color.png",
+                  "assets/papers/pingyao-yamen/ch2-color.png"
+                ],
+                "correctIndex": 0,
+                "grayscaleImage": "assets/papers/taihe-dian/ch3-bw.png"
+              },
+              "height": 150
             }
           ]
         }
