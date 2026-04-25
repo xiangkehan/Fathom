@@ -111,7 +111,6 @@ class App {
   // 玩家成长系统
   private experienceBar: ExperienceBar | null = null;
   private unlockNotifier: UnlockNotifier | null = null;
-  private expOrbAnimator: ExpOrbAnimator | null = null;
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
