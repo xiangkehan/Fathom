@@ -26,6 +26,7 @@ export class ExpOrbAnimator {
   private eventBus: Emitter<Events> | null = null;
   private isPlaying = false;
   private orbQueue: ExpOrb[] = [];
+  private pendingTimers: ReturnType<typeof setTimeout>[] = [];
 
   private constructor() {}
 
@@ -179,7 +180,7 @@ export class ExpOrbAnimator {
       playExpSound('orb-launch');
 
       // 延迟后启动飞行
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (targetPos) {
           orb.flyTo(targetPos.x, targetPos.y).then(() => {
             orb.absorb();
@@ -189,6 +190,7 @@ export class ExpOrbAnimator {
           orb.absorb();
         }
       }, i * EXP_ORB_ANIMATION.orbLaunchInterval);
+      this.pendingTimers.push(timer);
     }
 
     // 等待所有球发射完成 + 飞行完成 + 吸收完成
@@ -228,6 +230,10 @@ export class ExpOrbAnimator {
    * 强制停止所有动画（用于页面切换等场景）
    */
   public stopAll(): void {
+    // 清除所有待执行的飞行定时器
+    this.pendingTimers.forEach((timer) => clearTimeout(timer));
+    this.pendingTimers = [];
+
     this.orbQueue.forEach((orb) => orb.destroy());
     this.orbQueue = [];
     this.isPlaying = false;
