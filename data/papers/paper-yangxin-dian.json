@@ -178,7 +178,7 @@
           "segments": [
             {
               "type": "text",
-              "content": "东暖阁整体进深约"
+              "content": "东暖阁室内净高约"
             },
             {
               "type": "blank",
@@ -189,16 +189,16 @@
                 "points": [
                   {
                     "x": 0.5,
-                    "y": 0.88
+                    "y": 0.82
                   },
                   {
                     "x": 0.5,
-                    "y": 0.12
+                    "y": 0.18
                   }
                 ],
                 "answers": [
                   {
-                    "distance": 12,
+                    "distance": 4.5,
                     "pointIndices": [
                       0,
                       1
@@ -209,7 +209,7 @@
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/yangxin-dian/ch2-bw.png",
-                "description": "东暖阁整体进深测量"
+                "description": "室内净高测量"
               }
             },
             {
