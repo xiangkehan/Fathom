@@ -20,6 +20,120 @@
               "grayscaleSrc": "assets/papers/beijing-siheyuan/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "正房单开间面宽约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.203,
+                    "y": 0.58
+                  },
+                  {
+                    "x": 0.285,
+                    "y": 0.58
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 3.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/beijing-siheyuan/ch1-bw.png",
+                "description": "正房单开间面宽测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为长辈居所的主要开间尺寸。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch1-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch1-bw.png",
+              "caption": "四合院中轴线布局全景",
+              "relatedBlanks": [
+                "blank-1-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹四合院鸟瞰布局："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "四合院鸟瞰布局",
+                "targetImage": "assets/papers/beijing-siheyuan/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.28,
+                    "y": 0.36
+                  },
+                  {
+                    "x": 0.72,
+                    "y": 0.36
+                  },
+                  {
+                    "x": 0.28,
+                    "y": 0.72
+                  },
+                  {
+                    "x": 0.72,
+                    "y": 0.72
+                  },
+                  {
+                    "x": 0.28,
+                    "y": 0.09
+                  },
+                  {
+                    "x": 0.72,
+                    "y": 0.91
+                  },
+                  {
+                    "x": 0.08,
+                    "y": 0.36
+                  },
+                  {
+                    "x": 0.92,
+                    "y": 0.36
+                  }
+                ],
+                "resultImage": "assets/papers/beijing-siheyuan/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -39,6 +153,65 @@
               "type": "image",
               "src": "assets/papers/beijing-siheyuan/ch2-color.png",
               "grayscaleSrc": "assets/papers/beijing-siheyuan/ch2-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "垂花门总高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 0.87
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.09
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 4.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/beijing-siheyuan/ch2-bw.png",
+                "description": "垂花门总高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，以其精美的木雕垂莲柱而得名。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-2-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/beijing-siheyuan/ch2-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch2-bw.png",
+              "caption": "垂花门特写",
+              "relatedBlanks": [
+                "blank-2-1"
+              ]
             }
           ]
         }
