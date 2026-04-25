@@ -20,6 +20,187 @@
               "grayscaleSrc": "assets/papers/lugou-bridge/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "中孔最大净跨径约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.44,
+                    "y": 0.58
+                  },
+                  {
+                    "x": 0.56,
+                    "y": 0.58
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 15.4,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/lugou-bridge/cover-bw.png",
+                "description": "中孔最大净跨测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为11孔联拱结构中的最大跨度。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/cover-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/cover-bw.png",
+              "caption": "卢沟桥11孔联拱全景",
+              "relatedBlanks": [
+                "blank-1-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "卢沟桥含引桥全长约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.105,
+                    "y": 0.465
+                  },
+                  {
+                    "x": 0.99,
+                    "y": 0.46
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 266.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/lugou-bridge/ch1-bw.png",
+                "description": "桥全长测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，由11孔联拱组成。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/lugou-bridge/ch1-color.png",
+              "grayscaleSrc": "assets/papers/lugou-bridge/ch1-bw.png",
+              "caption": "桥身侧面",
+              "relatedBlanks": [
+                "blank-1-2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-3",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹11孔联拱结构："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-3",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "11孔联拱结构",
+                "targetImage": "assets/papers/lugou-bridge/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.18,
+                    "y": 0.44
+                  },
+                  {
+                    "x": 0.3,
+                    "y": 0.4
+                  },
+                  {
+                    "x": 0.42,
+                    "y": 0.46
+                  },
+                  {
+                    "x": 0.52,
+                    "y": 0.43
+                  },
+                  {
+                    "x": 0.61,
+                    "y": 0.48
+                  },
+                  {
+                    "x": 0.69,
+                    "y": 0.45
+                  },
+                  {
+                    "x": 0.76,
+                    "y": 0.5
+                  },
+                  {
+                    "x": 0.01,
+                    "y": 0.34
+                  },
+                  {
+                    "x": 0.45,
+                    "y": 0.37
+                  },
+                  {
+                    "x": 0.82,
+                    "y": 0.49
+                  }
+                ],
+                "resultImage": "assets/papers/lugou-bridge/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -102,6 +283,29 @@
               "type": "image",
               "src": "assets/papers/lugou-bridge/ch5-color.png",
               "grayscaleSrc": "assets/papers/lugou-bridge/ch5-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-5-1",
+          "segments": [
+            {
+              "type": "blank",
+              "id": "blank-5-1",
+              "width": 200,
+              "config": {
+                "tool": "camera",
+                "prompt": "卢沟晓月景观",
+                "description": "请在候选图中识别'卢沟晓月'景观",
+                "candidates": [
+                  "assets/papers/lugou-bridge/ch5-color.png",
+                  "assets/papers/luoyang-bridge/ch5-color.png",
+                  "assets/papers/pingyao-yamen/ch5-color.png"
+                ],
+                "correctIndex": 0,
+                "grayscaleImage": "assets/papers/lugou-bridge/ch5-bw.png"
+              },
+              "height": 150
             }
           ]
         }
