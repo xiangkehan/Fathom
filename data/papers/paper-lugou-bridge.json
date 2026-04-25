@@ -67,20 +67,6 @@
           ]
         },
         {
-          "id": "p-blank-1-1-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/lugou-bridge/cover-color.png",
-              "grayscaleSrc": "assets/papers/lugou-bridge/cover-bw.png",
-              "caption": "卢沟桥11孔联拱全景",
-              "relatedBlanks": [
-                "blank-1-1"
-              ]
-            }
-          ]
-        },
-        {
           "id": "p-blank-1-2",
           "segments": [
             {
@@ -126,20 +112,6 @@
           ]
         },
         {
-          "id": "p-blank-1-2-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/lugou-bridge/ch1-color.png",
-              "grayscaleSrc": "assets/papers/lugou-bridge/ch1-bw.png",
-              "caption": "桥身侧面",
-              "relatedBlanks": [
-                "blank-1-2"
-              ]
-            }
-          ]
-        },
-        {
           "id": "p-blank-1-3",
           "segments": [
             {
@@ -156,44 +128,44 @@
                 "targetImage": "assets/papers/lugou-bridge/sketch-target.png",
                 "keyPoints": [
                   {
-                    "x": 0.18,
-                    "y": 0.44
+                    "x": 0.02,
+                    "y": 0.36
                   },
                   {
-                    "x": 0.3,
-                    "y": 0.4
+                    "x": 0.15,
+                    "y": 0.50
                   },
                   {
-                    "x": 0.42,
-                    "y": 0.46
+                    "x": 0.30,
+                    "y": 0.40
                   },
                   {
-                    "x": 0.52,
-                    "y": 0.43
+                    "x": 0.44,
+                    "y": 0.53
                   },
                   {
-                    "x": 0.61,
-                    "y": 0.48
+                    "x": 0.57,
+                    "y": 0.40
                   },
                   {
-                    "x": 0.69,
-                    "y": 0.45
-                  },
-                  {
-                    "x": 0.76,
-                    "y": 0.5
-                  },
-                  {
-                    "x": 0.01,
-                    "y": 0.34
-                  },
-                  {
-                    "x": 0.45,
-                    "y": 0.37
+                    "x": 0.68,
+                    "y": 0.49
                   },
                   {
                     "x": 0.82,
-                    "y": 0.49
+                    "y": 0.36
+                  },
+                  {
+                    "x": 0.02,
+                    "y": 0.33
+                  },
+                  {
+                    "x": 0.44,
+                    "y": 0.30
+                  },
+                  {
+                    "x": 0.82,
+                    "y": 0.33
                   }
                 ],
                 "resultImage": "assets/papers/lugou-bridge/sketch-result.png"

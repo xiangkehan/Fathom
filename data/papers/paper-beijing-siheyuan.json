@@ -13,11 +13,6 @@
             {
               "type": "text",
               "content": "四合院以中轴线为基准，正房、厢房、倒座房沿轴线对称分布，形成层次分明的院落空间。正房位于北侧，为长辈居所，体现了中国传统家族礼制。"
-            },
-            {
-              "type": "image",
-              "src": "assets/papers/beijing-siheyuan/ch1-color.png",
-              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch1-bw.png"
             }
           ]
         },
@@ -26,7 +21,7 @@
           "segments": [
             {
               "type": "text",
-              "content": "正房单开间面宽约"
+              "content": "正房总面阔约"
             },
             {
               "type": "blank",
@@ -36,17 +31,17 @@
                 "tool": "ruler",
                 "points": [
                   {
-                    "x": 0.203,
-                    "y": 0.58
+                    "x": 0.38,
+                    "y": 0.30
                   },
                   {
-                    "x": 0.285,
-                    "y": 0.58
+                    "x": 0.62,
+                    "y": 0.30
                   }
                 ],
                 "answers": [
                   {
-                    "distance": 3.5,
+                    "distance": 14,
                     "pointIndices": [
                       0,
                       1
@@ -56,13 +51,13 @@
                 "tolerance": 150,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
-                "targetImage": "assets/papers/beijing-siheyuan/ch1-bw.png",
-                "description": "正房单开间面宽测量"
+                "targetImage": "assets/papers/beijing-siheyuan/cover-bw.png",
+                "description": "正房总面阔测量"
               }
             },
             {
               "type": "text",
-              "content": "，为长辈居所的主要开间尺寸。"
+              "content": "，为长辈居所正房的总面阔尺寸。"
             }
           ]
         },
@@ -71,9 +66,9 @@
           "segments": [
             {
               "type": "image",
-              "src": "assets/papers/beijing-siheyuan/ch1-color.png",
-              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch1-bw.png",
-              "caption": "四合院中轴线布局全景",
+              "src": "assets/papers/beijing-siheyuan/cover-color.png",
+              "grayscaleSrc": "assets/papers/beijing-siheyuan/cover-bw.png",
+              "caption": "四合院鸟瞰全景",
               "relatedBlanks": [
                 "blank-1-1"
               ]
@@ -148,11 +143,6 @@
             {
               "type": "text",
               "content": "垂花门是四合院中连接外院与内院的装饰性门楼，以其精美的木雕垂莲柱而得名，是四合院建筑艺术的集中体现。"
-            },
-            {
-              "type": "image",
-              "src": "assets/papers/beijing-siheyuan/ch2-color.png",
-              "grayscaleSrc": "assets/papers/beijing-siheyuan/ch2-bw.png"
             }
           ]
         },

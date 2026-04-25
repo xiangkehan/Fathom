@@ -125,7 +125,7 @@
           "segments": [
             {
               "type": "text",
-              "content": "洛阳桥石梁长度约"
+              "content": "洛阳桥单根石梁长度约"
             },
             {
               "type": "blank",
@@ -135,12 +135,12 @@
                 "tool": "ruler",
                 "points": [
                   {
-                    "x": 0.2,
-                    "y": 0.88
+                    "x": 0.24,
+                    "y": 0.66
                   },
                   {
-                    "x": 0.8,
-                    "y": 0.88
+                    "x": 0.55,
+                    "y": 0.71
                   }
                 ],
                 "answers": [
@@ -155,8 +155,8 @@
                 "tolerance": 150,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
-                "targetImage": "assets/papers/luoyang-bridge/ch2-bw.png",
-                "description": "石梁长度测量"
+                "targetImage": "assets/papers/luoyang-bridge/ch1-bw.png",
+                "description": "单根石梁长度测量"
               }
             },
             {
@@ -165,20 +165,6 @@
             }
           ]
         },
-        {
-          "id": "p-blank-2-1-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/luoyang-bridge/ch2-color.png",
-              "grayscaleSrc": "assets/papers/luoyang-bridge/ch2-bw.png",
-              "caption": "石梁结构",
-              "relatedBlanks": [
-                "blank-2-1"
-              ]
-            }
-          ]
-        }
       ]
     },
     {
@@ -205,7 +191,7 @@
           "segments": [
             {
               "type": "text",
-              "content": "月光菩萨塔高度约"
+              "content": "碑亭高度约"
             },
             {
               "type": "blank",
@@ -215,17 +201,17 @@
                 "tool": "ruler",
                 "points": [
                   {
-                    "x": 0.648,
-                    "y": 0.478
+                    "x": 0.12,
+                    "y": 0.58
                   },
                   {
-                    "x": 0.648,
-                    "y": 0.195
+                    "x": 0.12,
+                    "y": 0.28
                   }
                 ],
                 "answers": [
                   {
-                    "distance": 3.5,
+                    "distance": 4,
                     "pointIndices": [
                       0,
                       1
@@ -236,26 +222,12 @@
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/luoyang-bridge/ch3-bw.png",
-                "description": "月光菩萨塔高度测量"
+                "description": "碑亭高度测量"
               }
             },
             {
               "type": "text",
               "content": "，为洛阳桥的标志性建筑。"
-            }
-          ]
-        },
-        {
-          "id": "p-blank-3-1-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/luoyang-bridge/ch3-color.png",
-              "grayscaleSrc": "assets/papers/luoyang-bridge/ch3-bw.png",
-              "caption": "月光菩萨塔",
-              "relatedBlanks": [
-                "blank-3-1"
-              ]
             }
           ]
         }

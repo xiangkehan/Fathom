@@ -26,7 +26,7 @@
           "segments": [
             {
               "type": "text",
-              "content": "仪门总高度约"
+              "content": "大堂总高度约"
             },
             {
               "type": "blank",
@@ -57,26 +57,12 @@
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/pingyao-yamen/ch1-bw.png",
-                "description": "仪门高度测量"
+                "description": "大堂高度测量"
               }
             },
             {
               "type": "text",
               "content": "，是县衙的第二道大门。"
-            }
-          ]
-        },
-        {
-          "id": "p-blank-1-1-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/pingyao-yamen/ch1-color.png",
-              "grayscaleSrc": "assets/papers/pingyao-yamen/ch1-bw.png",
-              "caption": "仪门及甬道",
-              "relatedBlanks": [
-                "blank-1-1"
-              ]
             }
           ]
         },
@@ -208,20 +194,6 @@
               "content": "，为五开间，是县政机构的核心建筑。"
             }
           ]
-        },
-        {
-          "id": "p-blank-2-1-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/pingyao-yamen/ch2-color.png",
-              "grayscaleSrc": "assets/papers/pingyao-yamen/ch2-bw.png",
-              "caption": "大堂明镜高悬",
-              "relatedBlanks": [
-                "blank-2-1"
-              ]
-            }
-          ]
         }
       ]
     },
@@ -274,8 +246,8 @@
               "width": 200,
               "config": {
                 "tool": "camera",
-                "prompt": "牢狱内部",
-                "description": "请在候选图中识别平遥县衙牢狱内部",
+                "prompt": "牢狱建筑",
+                "description": "请在候选图中识别平遥县衙牢狱建筑",
                 "candidates": [
                   "assets/papers/pingyao-yamen/ch4-color.png",
                   "assets/papers/yangxin-dian/ch2-color.png",
@@ -324,17 +296,17 @@
                 "tool": "ruler",
                 "points": [
                   {
-                    "x": 0.5,
-                    "y": 0.95
+                    "x": 0.52,
+                    "y": 0.82
                   },
                   {
-                    "x": 0.5,
-                    "y": 0.08
+                    "x": 0.52,
+                    "y": 0.32
                   }
                 ],
                 "answers": [
                   {
-                    "distance": 11.5,
+                    "distance": 18.5,
                     "pointIndices": [
                       0,
                       1
@@ -344,27 +316,13 @@
                 "tolerance": 150,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
-                "targetImage": "assets/papers/pingyao-yamen/ch5-bw.png",
+                "targetImage": "assets/papers/pingyao-yamen/cover-bw.png",
                 "description": "大仙楼高度测量"
               }
             },
             {
               "type": "text",
               "content": "，为两层砖木结构建筑。"
-            }
-          ]
-        },
-        {
-          "id": "p-blank-5-1-img",
-          "segments": [
-            {
-              "type": "image",
-              "src": "assets/papers/pingyao-yamen/ch5-color.png",
-              "grayscaleSrc": "assets/papers/pingyao-yamen/ch5-bw.png",
-              "caption": "大仙楼与花园",
-              "relatedBlanks": [
-                "blank-5-1"
-              ]
             }
           ]
         }
