@@ -20,6 +20,128 @@
               "grayscaleSrc": "assets/papers/pingyao-yamen/ch1-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-1-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "仪门总高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 0.93
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.07
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 8,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/pingyao-yamen/ch1-bw.png",
+                "description": "仪门高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，是县衙的第二道大门。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch1-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch1-bw.png",
+              "caption": "仪门及甬道",
+              "relatedBlanks": [
+                "blank-1-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p-blank-1-2",
+          "segments": [
+            {
+              "type": "text",
+              "content": "请临摹县衙平面布局："
+            },
+            {
+              "type": "blank",
+              "id": "blank-1-2",
+              "width": 200,
+              "config": {
+                "tool": "sketch",
+                "prompt": "县衙平面布局",
+                "targetImage": "assets/papers/pingyao-yamen/sketch-target.png",
+                "keyPoints": [
+                  {
+                    "x": 0.43,
+                    "y": 0.88
+                  },
+                  {
+                    "x": 0.57,
+                    "y": 0.88
+                  },
+                  {
+                    "x": 0.35,
+                    "y": 0.73
+                  },
+                  {
+                    "x": 0.65,
+                    "y": 0.73
+                  },
+                  {
+                    "x": 0.43,
+                    "y": 0.53
+                  },
+                  {
+                    "x": 0.57,
+                    "y": 0.53
+                  },
+                  {
+                    "x": 0.47,
+                    "y": 0.35
+                  },
+                  {
+                    "x": 0.53,
+                    "y": 0.35
+                  },
+                  {
+                    "x": 0.47,
+                    "y": 0.15
+                  },
+                  {
+                    "x": 0.53,
+                    "y": 0.15
+                  }
+                ],
+                "resultImage": "assets/papers/pingyao-yamen/sketch-result.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -39,6 +161,65 @@
               "type": "image",
               "src": "assets/papers/pingyao-yamen/ch2-color.png",
               "grayscaleSrc": "assets/papers/pingyao-yamen/ch2-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-2-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "平遥县衙大堂面阔约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-2-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.245,
+                    "y": 0.7
+                  },
+                  {
+                    "x": 0.735,
+                    "y": 0.7
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 20,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/pingyao-yamen/ch2-bw.png",
+                "description": "大堂面阔测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为五开间，是县政机构的核心建筑。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-2-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch2-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch2-bw.png",
+              "caption": "大堂明镜高悬",
+              "relatedBlanks": [
+                "blank-2-1"
+              ]
             }
           ]
         }
@@ -83,6 +264,29 @@
               "grayscaleSrc": "assets/papers/pingyao-yamen/ch4-bw.png"
             }
           ]
+        },
+        {
+          "id": "p-blank-4-1",
+          "segments": [
+            {
+              "type": "blank",
+              "id": "blank-4-1",
+              "width": 200,
+              "config": {
+                "tool": "camera",
+                "prompt": "牢狱内部",
+                "description": "请在候选图中识别平遥县衙牢狱内部",
+                "candidates": [
+                  "assets/papers/pingyao-yamen/ch4-color.png",
+                  "assets/papers/yangxin-dian/ch2-color.png",
+                  "assets/papers/nanyang-yamen/ch4-color.png"
+                ],
+                "correctIndex": 0,
+                "grayscaleImage": "assets/papers/pingyao-yamen/ch4-bw.png"
+              },
+              "height": 150
+            }
+          ]
         }
       ]
     },
@@ -102,6 +306,65 @@
               "type": "image",
               "src": "assets/papers/pingyao-yamen/ch5-color.png",
               "grayscaleSrc": "assets/papers/pingyao-yamen/ch5-bw.png"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-5-1",
+          "segments": [
+            {
+              "type": "text",
+              "content": "大仙楼高度约"
+            },
+            {
+              "type": "blank",
+              "id": "blank-5-1",
+              "width": 60,
+              "config": {
+                "tool": "ruler",
+                "points": [
+                  {
+                    "x": 0.5,
+                    "y": 0.95
+                  },
+                  {
+                    "x": 0.5,
+                    "y": 0.08
+                  }
+                ],
+                "answers": [
+                  {
+                    "distance": 11.5,
+                    "pointIndices": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "tolerance": 150,
+                "upperToleranceRatio": 0.2,
+                "unit": "米",
+                "targetImage": "assets/papers/pingyao-yamen/ch5-bw.png",
+                "description": "大仙楼高度测量"
+              }
+            },
+            {
+              "type": "text",
+              "content": "，为两层砖木结构建筑。"
+            }
+          ]
+        },
+        {
+          "id": "p-blank-5-1-img",
+          "segments": [
+            {
+              "type": "image",
+              "src": "assets/papers/pingyao-yamen/ch5-color.png",
+              "grayscaleSrc": "assets/papers/pingyao-yamen/ch5-bw.png",
+              "caption": "大仙楼与花园",
+              "relatedBlanks": [
+                "blank-5-1"
+              ]
             }
           ]
         }
