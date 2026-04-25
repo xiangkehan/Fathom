@@ -112,6 +112,37 @@ export interface ExperienceBarConfig {
 }
 
 /**
+ * 经验球面值类型
+ */
+export type ExpOrbDenomination = 1 | 10 | 100 | 1000;
+
+/**
+ * 经验球配置
+ */
+export interface ExpOrbConfig {
+  /** 面值 */
+  denomination: ExpOrbDenomination;
+  /** 颜色（十六进制） */
+  color: string;
+  /** 发光色 */
+  glowColor: string;
+  /** 尺寸（像素） */
+  size: number;
+}
+
+/**
+ * 经验动画触发数据
+ */
+export interface ExpAnimationData {
+  /** 获得的经验总数 */
+  amount: number;
+  /** 来源描述 */
+  source?: string;
+  /** 源元素位置（用于确定动画起点） */
+  sourceRect: DOMRect;
+}
+
+/**
  * 经验条状态
  */
 export interface ExperienceBarState {

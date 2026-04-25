@@ -9,7 +9,7 @@ import type { Emitter } from 'mitt';
 import type { Events } from '../core/EventBus.js';
 import { ExperienceManager } from './ExperienceManager.js';
 import { type ExpChangedData, PlayerLevel } from './types.js';
-import { EXP_BAR_DEFAULT_CONFIG, EXP_BAR_HEIGHT, EXP_BAR_BORDER_RADIUS } from './constants.js';
+import { EXP_BAR_DEFAULT_CONFIG, EXP_BAR_HEIGHT, EXP_BAR_BORDER_RADIUS, EXP_ORB_ANIMATION } from './constants.js';
 import { getLevelConfig } from './LevelCalculator.js';
 import { Z_LAYER_UI_EXPERIENCE_BAR } from '../config/index.js';
 
@@ -301,6 +301,27 @@ export class ExperienceBar {
     }
   }
   
+  /**
+   * 获取经验条 DOMRect（用于经验球飞行目标）
+   */
+  public getBarRect(): DOMRect | null {
+    if (!this.container) return null;
+    return this.container.getBoundingClientRect();
+  }
+
+  /**
+   * 播放吸收闪烁效果
+   */
+  public playAbsorbFlash(): void {
+    if (!this.container) return;
+    this.container.style.animation = `expBarFlash ${EXP_ORB_ANIMATION.absorbFlashDuration}ms ease-out`;
+    setTimeout(() => {
+      if (this.container) {
+        this.container.style.animation = '';
+      }
+    }, EXP_ORB_ANIMATION.absorbFlashDuration);
+  }
+
   /**
    * 销毁组件
    */

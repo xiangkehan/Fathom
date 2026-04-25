@@ -105,3 +105,52 @@ export const PAPER_DIFFICULTY_LEVELS = {
   apprentice: PlayerLevel.APPRENTICE,
   master: PlayerLevel.MASTER
 } as const;
+
+// =====================================================
+// 经验球动画配置（参考塞尔达传说卢比颜色系统）
+// =====================================================
+
+/** 经验球面值类型 */
+export const EXP_ORB_DENOMINATIONS = [1, 10, 100, 1000] as const;
+
+/** 经验球颜色配置（卢比颜色系统）
+ * 绿 = 1（经典卢比绿）
+ * 蓝 = 10（经典卢比蓝）
+ * 红 = 100（经典卢比红）
+ * 金 = 1000（经典卢比金）
+ */
+export const EXP_ORB_CONFIG: Record<number, { color: string; glowColor: string; size: number }> = {
+  1:    { color: '#00C853', glowColor: 'rgba(0, 200, 83, 0.6)',  size: 14 },
+  10:   { color: '#2979FF', glowColor: 'rgba(41, 121, 255, 0.6)', size: 18 },
+  100:  { color: '#FF1744', glowColor: 'rgba(255, 23, 68, 0.6)',  size: 22 },
+  1000: { color: '#FFD600', glowColor: 'rgba(255, 214, 0, 0.6)',  size: 26 }
+};
+
+/** 经验球动画参数 */
+export const EXP_ORB_ANIMATION = {
+  /** 飘升数字持续时间（毫秒） */
+  numberRiseDuration: 1000,
+  /** 飘升数字上移距离（像素） */
+  numberRiseDistance: 60,
+  /** 经验球发射间隔（毫秒） */
+  orbLaunchInterval: 120,
+  /** 经验球飞行持续时间（毫秒） */
+  orbFlightDuration: 900,
+  /** 经验球散开半径（像素） */
+  orbScatterRadius: 40,
+  /** 吸收闪烁持续时间（毫秒） */
+  absorbFlashDuration: 300,
+  /** 经验条吸收闪烁缩放比例 */
+  absorbFlashScale: 1.06
+};
+
+/** 音效预留接口（未来接入） */
+export type ExpSoundType = 'number-rise' | 'orb-launch' | 'orb-absorb' | 'level-up';
+
+/** 音效播放回调（初始为空实现，未来接入音频系统） */
+export let playExpSound: (type: ExpSoundType) => void = () => {};
+
+/** 设置音效播放回调 */
+export function setExpSoundPlayer(player: (type: ExpSoundType) => void): void {
+  playExpSound = player;
+}

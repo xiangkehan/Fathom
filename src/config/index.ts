@@ -21,6 +21,8 @@ export {
   Z_LAYER_CONTROL_BUTTONS,
   Z_LAYER_EFFECT_FLASH,
   Z_LAYER_EFFECT_OVERLAY,
+  Z_LAYER_EFFECT_EXP_ORB,
+  Z_LAYER_EFFECT_EXP_NUMBER,
   validateZIndex,
   getZIndexDescription,
 } from './zIndex.js';

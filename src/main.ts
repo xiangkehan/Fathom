@@ -10,7 +10,7 @@ import { NoteManager, ResearchNoteManager } from '../notes/index.js';
 // 文献系统
 import type { ResearchPaper, PaperMainConfig, PaperMeta } from '../paper/types.js';
 // 玩家成长系统
-import { ExperienceManager, initDebugConsole, ExperienceBar, UnlockNotifier } from './progression/index.js';
+import { ExperienceManager, initDebugConsole, ExperienceBar, UnlockNotifier, ExpOrbAnimator } from './progression/index.js';
 // z-index 配置
 import {
   Z_LAYER_BASE_SCENE,
@@ -32,6 +32,8 @@ import {
   Z_LAYER_PANEL_PHOTO_OPTIONS,
   Z_LAYER_CONTROL_BUTTONS,
   Z_LAYER_EFFECT_FLASH,
+  Z_LAYER_EFFECT_EXP_ORB,
+  Z_LAYER_EFFECT_EXP_NUMBER,
 } from './config/index.js';
 import { AudioPlayer } from './components/AudioPlayer.js';
 
@@ -77,6 +79,10 @@ function injectZIndexVariables(): void {
   // 特效层
   root.style.setProperty('--z-effect-flash', String(Z_LAYER_EFFECT_FLASH));
 
+  // 经验球动画层级
+  root.style.setProperty('--z-effect-exp-orb', String(Z_LAYER_EFFECT_EXP_ORB));
+  root.style.setProperty('--z-effect-exp-number', String(Z_LAYER_EFFECT_EXP_NUMBER));
+
   console.log('[App] CSS变量注入完成');
 }
 
@@ -105,6 +111,7 @@ class App {
   // 玩家成长系统
   private experienceBar: ExperienceBar | null = null;
   private unlockNotifier: UnlockNotifier | null = null;
+  private expOrbAnimator: ExpOrbAnimator | null = null;
 
   async init(): Promise<void> {
     console.log('[App] 初始化应用...');
@@ -124,6 +131,11 @@ class App {
     // 初始化解锁提示器
     this.unlockNotifier = new UnlockNotifier(eventBus);
     console.log('[App] 解锁提示器已初始化');
+
+    // 初始化经验球动画器
+    const expOrbAnimator = ExpOrbAnimator.getInstance();
+    expOrbAnimator.setExperienceBar(this.experienceBar);
+    console.log('[App] 经验球动画器已初始化');
 
     // 初始化调试控制台
     initDebugConsole();

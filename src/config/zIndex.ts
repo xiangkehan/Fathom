@@ -108,6 +108,12 @@ export const Z_LAYER_EFFECT_FLASH = 9999;
 /** 全屏遮罩 */
 export const Z_LAYER_EFFECT_OVERLAY = 9999;
 
+/** 经验球动画 */
+export const Z_LAYER_EFFECT_EXP_ORB = 9997;
+
+/** 经验数字飘升动画 */
+export const Z_LAYER_EFFECT_EXP_NUMBER = 9996;
+
 /**
  * 层级验证函数 - 确保新增层级不会冲突
  */
@@ -133,6 +139,8 @@ export function validateZIndex(name: string, value: number): boolean {
     Z_LAYER_CONTROL_BUTTONS,
     Z_LAYER_EFFECT_FLASH,
     Z_LAYER_EFFECT_OVERLAY,
+    Z_LAYER_EFFECT_EXP_ORB,
+    Z_LAYER_EFFECT_EXP_NUMBER,
   ];
   
   if (definedValues.includes(value)) {
@@ -181,6 +189,8 @@ export function getZIndexDescription(): string {
     
   特效层 (9999)
    ${Z_LAYER_EFFECT_FLASH}       - 闪光效果
+   ${Z_LAYER_EFFECT_EXP_ORB}     - 经验球动画
+   ${Z_LAYER_EFFECT_EXP_NUMBER}  - 经验数字飘升
  ─────────────────────────────
   `;
 }
