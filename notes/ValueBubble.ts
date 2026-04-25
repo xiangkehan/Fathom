@@ -96,6 +96,14 @@ export class ValueBubble {
   // 拖动状态
   private draggingHandIndex: number | null = null;
   
+  // 鼠标拖动状态
+  private isMouseDragging: boolean = false;
+  
+  // 鼠标事件处理器（用于解绑）
+  private mouseDownHandler: ((e: MouseEvent) => void) | null = null;
+  private mouseMoveHandler: ((e: MouseEvent) => void) | null = null;
+  private mouseUpHandler: ((e: MouseEvent) => void) | null = null;
+  
   /**
    * 创建数值气泡
    */
@@ -113,7 +121,8 @@ export class ValueBubble {
     this.element.style.cssText = `
       position: fixed;
       z-index: ${Z_LAYER_TOOL_VALUE_BUBBLE};
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: grab;
       opacity: 0;
       visibility: hidden;
       transform: translate(-50%, -50%) scale(0.8);
@@ -135,6 +144,77 @@ export class ValueBubble {
     this.element.appendChild(content);
     
     document.body.appendChild(this.element);
+    
+    // 绑定鼠标事件
+    this.bindMouseEvents();
+  }
+  
+  /**
+   * 绑定鼠标事件
+   */
+  private bindMouseEvents(): void {
+    if (!this.element) return;
+    
+    this.mouseDownHandler = (e: MouseEvent) => {
+      // 只有左键可以拖动
+      if (e.button !== 0) return;
+      
+      // 检查状态是否允许拖动
+      if (this.state !== BubbleState.IDLE && this.state !== BubbleState.HOVER) {
+        return;
+      }
+      
+      e.preventDefault();
+      
+      // 使用 handIndex -1 表示鼠标
+      const mousePos = { x: e.clientX, y: e.clientY };
+      const hit = this.onPinchStart(-1, mousePos);
+      
+      if (hit) {
+        this.isMouseDragging = true;
+      }
+    };
+    
+    this.mouseMoveHandler = (e: MouseEvent) => {
+      if (!this.isMouseDragging) {
+        // 未拖动时，检查悬停效果
+        if (this.state === BubbleState.IDLE || this.state === BubbleState.HOVER) {
+          this.updateHover({ x: e.clientX, y: e.clientY });
+        }
+        return;
+      }
+      
+      e.preventDefault();
+      const mousePos = { x: e.clientX, y: e.clientY };
+      this.onPinchMove(-1, mousePos);
+    };
+    
+    this.mouseUpHandler = (e: MouseEvent) => {
+      if (!this.isMouseDragging) return;
+      
+      e.preventDefault();
+      this.isMouseDragging = false;
+      this.onPinchEnd(-1);
+    };
+    
+    this.element.addEventListener('mousedown', this.mouseDownHandler);
+    document.addEventListener('mousemove', this.mouseMoveHandler);
+    document.addEventListener('mouseup', this.mouseUpHandler);
+  }
+  
+  /**
+   * 解绑鼠标事件
+   */
+  private unbindMouseEvents(): void {
+    if (this.mouseDownHandler && this.element) {
+      this.element.removeEventListener('mousedown', this.mouseDownHandler);
+    }
+    if (this.mouseMoveHandler) {
+      document.removeEventListener('mousemove', this.mouseMoveHandler);
+    }
+    if (this.mouseUpHandler) {
+      document.removeEventListener('mouseup', this.mouseUpHandler);
+    }
   }
   
   /**
@@ -213,6 +293,7 @@ export class ValueBubble {
    */
   destroy(): void {
     this.clearAnimationTimer();
+    this.unbindMouseEvents();
     
     if (this.element && this.element.parentNode) {
       this.element.parentNode.removeChild(this.element);
@@ -235,8 +316,13 @@ export class ValueBubble {
     console.log(`[ValueBubble] 当前状态: ${this.state}, 当前拖动手: ${this.draggingHandIndex}`);
     console.log(`[ValueBubble] 气泡位置: (${this.position.x.toFixed(1)}, ${this.position.y.toFixed(1)})`);
     
-    // 如果已有手在拖动，忽略其他手
+    // 如果已有手在拖动，忽略其他手（鼠标和手可以共存，但鼠标只能同时操作一个）
     if (this.draggingHandIndex !== null && this.draggingHandIndex !== handIndex) {
+      // 鼠标和手同时操作：如果鼠标在拖动，忽略手势；如果手在拖动，忽略鼠标
+      if (handIndex === -1 || this.draggingHandIndex === -1) {
+        console.log(`[ValueBubble] 已有手/鼠标在拖动，忽略手 ${handIndex}`);
+        return false;
+      }
       console.log(`[ValueBubble] 已有手 ${this.draggingHandIndex} 在拖动，忽略手 ${handIndex}`);
       return false;
     }
@@ -460,6 +546,7 @@ export class ValueBubble {
     
     this.element.style.transform = 'translate(-50%, -50%) scale(1)';
     this.element.style.boxShadow = '0 4px 12px rgba(245, 158, 11, 0.3)';
+    this.element.style.cursor = 'grab';
   }
   
   /**
@@ -470,6 +557,7 @@ export class ValueBubble {
     
     this.element.style.transform = 'translate(-50%, -50%) scale(1.1)';
     this.element.style.boxShadow = '0 6px 20px rgba(245, 158, 11, 0.5)';
+    this.element.style.cursor = 'grab';
   }
   
   /**
@@ -481,6 +569,7 @@ export class ValueBubble {
     this.element.style.transform = 'translate(-50%, -50%) scale(1.15)';
     this.element.style.boxShadow = '0 8px 24px rgba(245, 158, 11, 0.6)';
     this.element.style.transition = 'none';
+    this.element.style.cursor = 'grabbing';
     
     // 发射拖动开始事件，通知外部系统（如研究笔记管理器）
     const event = new CustomEvent('valuebubble:drag:start', {
@@ -497,6 +586,7 @@ export class ValueBubble {
     
     this.element.style.transform = 'translate(-50%, -50%) scale(1.2)';
     this.element.style.boxShadow = '0 8px 24px rgba(34, 197, 94, 0.6)';
+    this.element.style.cursor = 'grabbing';
     
     // 触发目标高亮（通过事件）
     this.emitTargetHighlight(true);
@@ -574,8 +664,9 @@ export class ValueBubble {
     this.element.style.transition = 'all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
     this.element.style.transform = 'translate(-50%, -50%) scale(1)';
 
-    // 恢复默认阴影
+    // 恢复默认阴影和光标
     this.element.style.boxShadow = '0 4px 12px rgba(245, 158, 11, 0.3)';
+    this.element.style.cursor = 'grab';
 
     this.animationTimer = window.setTimeout(() => {
       this.transitionTo(BubbleState.IDLE);

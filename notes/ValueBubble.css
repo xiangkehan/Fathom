@@ -16,7 +16,7 @@
   border: 2px solid #f59e0b;
   border-radius: 22px;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-  pointer-events: none;
+  pointer-events: auto;
   user-select: none;
   opacity: 0;
   visibility: hidden;

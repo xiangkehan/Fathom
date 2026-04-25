@@ -85,6 +85,13 @@ export class RulerTool {
   // 实时更新节流
   private lastUpdateTime: number = 0;
   
+  // 鼠标交互状态
+  private hoveredEndpoint: 'A' | 'B' | null = null;
+  private isMouseDragging: boolean = false;
+  private mouseDownHandler: ((e: MouseEvent) => void) | null = null;
+  private mouseMoveHandler: ((e: MouseEvent) => void) | null = null;
+  private mouseUpHandler: ((e: MouseEvent) => void) | null = null;
+  
   constructor(config: RulerToolConfig) {
     this.config = config;
     
@@ -182,7 +189,7 @@ export class RulerTool {
       left: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      pointer-events: auto;
       z-index: ${Z_LAYER_TOOL_MEASUREMENT};
       display: none;
     `;
@@ -198,8 +205,96 @@ export class RulerTool {
       this.ctx = ctx;
     }
     
+    this.bindMouseEvents();
     this.resizeCanvas();
     window.addEventListener('resize', () => this.resizeCanvas());
+  }
+  
+  /**
+   * 绑定鼠标事件
+   */
+  private bindMouseEvents(): void {
+    if (!this.canvas) return;
+    
+    this.mouseDownHandler = (e: MouseEvent) => {
+      if (this.state === RulerToolState.IDLE) return;
+      if (e.button !== 0) return;
+      
+      const rect = this.canvas!.getBoundingClientRect();
+      const position = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+      
+      // 检查是否命中端点
+      const nearestEndpoint = this.findNearestEndpoint(position);
+      const distance = nearestEndpoint ? this.getDistance(position, nearestEndpoint.position) : Infinity;
+      
+      if (nearestEndpoint && distance < CONFIG.ENDPOINT_SELECT_DISTANCE) {
+        e.preventDefault();
+        this.isMouseDragging = true;
+        // 使用 handIndex -1 表示鼠标
+        this.onPinchStart(-1, position);
+      }
+    };
+    
+    this.mouseMoveHandler = (e: MouseEvent) => {
+      if (this.state === RulerToolState.IDLE) return;
+      
+      const rect = this.canvas!.getBoundingClientRect();
+      const position = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+      
+      if (this.isMouseDragging) {
+        e.preventDefault();
+        this.onPinchMove(-1, position);
+      } else {
+        // 检查鼠标悬停在哪个端点上
+        const nearestEndpoint = this.findNearestEndpoint(position);
+        const distance = nearestEndpoint ? this.getDistance(position, nearestEndpoint.position) : Infinity;
+        
+        if (nearestEndpoint && distance < CONFIG.ENDPOINT_SELECT_DISTANCE) {
+          if (this.hoveredEndpoint !== nearestEndpoint.id) {
+            this.hoveredEndpoint = nearestEndpoint.id;
+            this.render();
+          }
+        } else {
+          if (this.hoveredEndpoint !== null) {
+            this.hoveredEndpoint = null;
+            this.render();
+          }
+        }
+      }
+    };
+    
+    this.mouseUpHandler = (e: MouseEvent) => {
+      if (!this.isMouseDragging) return;
+      
+      e.preventDefault();
+      this.isMouseDragging = false;
+      this.onPinchEnd(-1);
+    };
+    
+    this.canvas.addEventListener('mousedown', this.mouseDownHandler);
+    document.addEventListener('mousemove', this.mouseMoveHandler);
+    document.addEventListener('mouseup', this.mouseUpHandler);
+  }
+  
+  /**
+   * 解绑鼠标事件
+   */
+  private unbindMouseEvents(): void {
+    if (this.mouseDownHandler && this.canvas) {
+      this.canvas.removeEventListener('mousedown', this.mouseDownHandler);
+    }
+    if (this.mouseMoveHandler) {
+      document.removeEventListener('mousemove', this.mouseMoveHandler);
+    }
+    if (this.mouseUpHandler) {
+      document.removeEventListener('mouseup', this.mouseUpHandler);
+    }
   }
   
   /**
@@ -244,6 +339,18 @@ export class RulerTool {
   onPinchStart(handIndex: number, position: { x: number; y: number }): void {
     if (this.state === RulerToolState.IDLE) return;
     
+    // 鼠标使用 handIndex -1，不使用 handStates
+    if (handIndex === -1) {
+      const nearestEndpoint = this.findNearestEndpoint(position);
+      if (nearestEndpoint && nearestEndpoint.state === EndpointState.FREE) {
+        // 鼠标直接控制端点，使用特殊标识
+        (this as any).mouseOwningEndpoint = nearestEndpoint.id;
+        console.log(`[RulerTool] 鼠标控制端点 ${nearestEndpoint.id}`);
+      }
+      this.render();
+      return;
+    }
+    
     const handState = this.handStates[handIndex];
     
     // 检查是否靠近某个端点
@@ -276,8 +383,15 @@ export class RulerTool {
   onPinchMove(handIndex: number, position: { x: number; y: number }): void {
     if (this.state === RulerToolState.IDLE) return;
     
-    const handState = this.handStates[handIndex];
-    const endpointId = handState.owningEndpoint;
+    let endpointId: string | null = null;
+    
+    // 鼠标使用 handIndex -1
+    if (handIndex === -1) {
+      endpointId = (this as any).mouseOwningEndpoint || null;
+    } else {
+      const handState = this.handStates[handIndex];
+      endpointId = handState.owningEndpoint;
+    }
     
     if (!endpointId) return;
     
@@ -299,14 +413,26 @@ export class RulerTool {
    * 捏合结束
    */
   onPinchEnd(handIndex: number): void {
-    const handState = this.handStates[handIndex];
-    const endpointId = handState.owningEndpoint;
+    let endpointId: string | null = null;
     
-    if (endpointId) {
-      console.log(`[RulerTool] 手 ${handIndex} 释放端点 ${endpointId}`);
+    // 鼠标使用 handIndex -1
+    if (handIndex === -1) {
+      endpointId = (this as any).mouseOwningEndpoint || null;
+      if (endpointId) {
+        console.log(`[RulerTool] 鼠标释放端点 ${endpointId}`);
+      }
+      (this as any).mouseOwningEndpoint = null;
+    } else {
+      const handState = this.handStates[handIndex];
+      endpointId = handState.owningEndpoint;
+      
+      if (endpointId) {
+        console.log(`[RulerTool] 手 ${handIndex} 释放端点 ${endpointId}`);
+      }
+      
+      handState.owningEndpoint = null;
     }
     
-    handState.owningEndpoint = null;
     this.render();
   }
   
@@ -493,14 +619,32 @@ export class RulerTool {
     const { x, y } = endpoint.position;
     const radius = CONFIG.ENDPOINT_RADIUS;
     
+    // 判断是否被鼠标悬停
+    const isHovered = this.hoveredEndpoint === endpoint.id;
+    // 判断是否被鼠标或手控制
+    const isMouseControlled = (this as any).mouseOwningEndpoint === endpoint.id;
+    const isHandControlled = 
+      this.handStates[0].owningEndpoint === endpoint.id ||
+      this.handStates[1].owningEndpoint === endpoint.id;
+    const isControlled = isMouseControlled || isHandControlled;
+    
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     
     // 根据状态设置颜色
     switch (endpoint.state) {
       case EndpointState.FREE:
-        ctx.fillStyle = '#4a5c66';
-        ctx.strokeStyle = '#ffffff';
+        // 被控制时使用橙色，悬停时使用亮色，其他使用默认色
+        if (isControlled) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#fbbf24';
+        } else if (isHovered) {
+          ctx.fillStyle = '#6b7280';
+          ctx.strokeStyle = '#fbbf24';
+        } else {
+          ctx.fillStyle = '#4a5c66';
+          ctx.strokeStyle = '#ffffff';
+        }
         break;
       case EndpointState.FIXED:
         ctx.fillStyle = '#27ae60';
@@ -509,8 +653,17 @@ export class RulerTool {
     }
     
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = isHovered || isControlled ? 3 : 2;
     ctx.stroke();
+    
+    // 悬停时绘制外圈光晕
+    if (isHovered && !isControlled) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
   }
   
   /**
@@ -546,6 +699,7 @@ export class RulerTool {
   destroy(): void {
     this.deactivate();
     
+    this.unbindMouseEvents();
     window.removeEventListener('resize', () => this.resizeCanvas());
     
     if (this.container && this.container.parentNode) {
