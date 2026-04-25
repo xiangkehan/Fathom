@@ -1,32 +1,32 @@
 /**
  * 经验球动画主控器
  *
- * 负责管理经验获得时的完整动画流程：
- * 1. 飘升数字显示总经验值
- * 2. 将经验拆分为个十百千经验球
- * 3. 经验球从题目位置飞向经验条
- * 4. 逐个吸收并增加经验
+ * 职责：管理经验获得时的视觉动画流程
+ * - 监听 'progression:exp:reward' 事件触发动画
+ * - 飘升数字 → 拆分经验球 → 飞行 → 吸收
+ * - 每吸收一个球发射 'progression:exp:orb:absorbed' 事件
+ *
+ * 设计原则：
+ * - 不直接依赖 ExperienceManager / ExperienceBar（通过事件总线解耦）
+ * - 纯视觉效果，不触碰业务数据
  */
 
+import type { Emitter } from 'mitt';
+import type { Events } from '../core/EventBus.js';
 import { ExpOrb } from './ExpOrb.js';
-import { ExperienceManager } from './ExperienceManager.js';
-import { ExperienceBar } from './ExperienceBar.js';
 import { EXP_ORB_ANIMATION, EXP_ORB_DENOMINATIONS, playExpSound } from './constants.js';
 import { Z_LAYER_EFFECT_EXP_NUMBER } from '../config/index.js';
 import type { ExpOrbDenomination } from './types.js';
 
 /**
- * 经验球动画主控类
+ * 经验球动画主控类（单例）
  */
 export class ExpOrbAnimator {
   private static instance: ExpOrbAnimator | null = null;
-  private experienceBar: ExperienceBar | null = null;
+  private eventBus: Emitter<Events> | null = null;
   private isPlaying = false;
   private orbQueue: ExpOrb[] = [];
 
-  /**
-   * 私有构造函数（单例模式）
-   */
   private constructor() {}
 
   /**
@@ -40,10 +40,22 @@ export class ExpOrbAnimator {
   }
 
   /**
-   * 设置经验条引用（用于获取目标位置）
+   * 初始化（绑定事件总线）
    */
-  public setExperienceBar(bar: ExperienceBar): void {
-    this.experienceBar = bar;
+  public initialize(eventBus: Emitter<Events>): void {
+    this.eventBus = eventBus;
+    this.setupEventListeners();
+  }
+
+  /**
+   * 设置事件监听
+   */
+  private setupEventListeners(): void {
+    if (!this.eventBus) return;
+
+    this.eventBus.on('progression:exp:reward', (data) => {
+      this.play(data.sourceRect, data.amount, data.source);
+    });
   }
 
   /**
@@ -55,7 +67,7 @@ export class ExpOrbAnimator {
   public async play(sourceRect: DOMRect, amount: number, source?: string): Promise<void> {
     if (amount <= 0) return;
     if (this.isPlaying) {
-      // 如果正在播放，延迟 200ms 后重试
+      // 如果正在播放，延迟后重试
       await this.delay(200);
       return this.play(sourceRect, amount, source);
     }
@@ -158,11 +170,8 @@ export class ExpOrbAnimator {
 
       // 创建经验球
       const orb = new ExpOrb(denom, startX, startY, () => {
-        // 吸收回调：增加对应经验
-        const expManager = ExperienceManager.getInstance();
-        expManager.addExp(denom);
-        // 触发经验条闪烁
-        this.experienceBar?.playAbsorbFlash();
+        // 吸收回调：发射事件通知经验增加
+        this.eventBus?.emit('progression:exp:orb:absorbed', { denomination: denom });
       });
 
       this.orbQueue.push(orb);
@@ -193,19 +202,9 @@ export class ExpOrbAnimator {
 
   /**
    * 获取经验条中心位置（经验球飞行目标）
+   * 通过固定 ID 查询，避免直接依赖 ExperienceBar 实例
    */
   private getTargetPosition(): { x: number; y: number } | null {
-    if (this.experienceBar) {
-      const rect = this.experienceBar.getBarRect();
-      if (rect) {
-        return {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2
-        };
-      }
-    }
-
-    // 兜底：根据经验条默认位置估算
     const barEl = document.getElementById('experience-bar');
     if (barEl) {
       const rect = barEl.getBoundingClientRect();
@@ -214,7 +213,6 @@ export class ExpOrbAnimator {
         y: rect.top + rect.height / 2
       };
     }
-
     return null;
   }
 

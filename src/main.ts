@@ -132,8 +132,7 @@ class App {
     console.log('[App] 解锁提示器已初始化');
 
     // 初始化经验球动画器
-    const expOrbAnimator = ExpOrbAnimator.getInstance();
-    expOrbAnimator.setExperienceBar(this.experienceBar);
+    ExpOrbAnimator.getInstance().initialize(eventBus);
     console.log('[App] 经验球动画器已初始化');
 
     // 初始化调试控制台

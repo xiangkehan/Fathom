@@ -148,6 +148,22 @@ type BlankHoverData = {
   blankId: string;
 };
 
+// 经验奖励动画触发数据
+type ProgressionExpRewardData = {
+  /** 获得的经验总数 */
+  amount: number;
+  /** 来源描述 */
+  source?: string;
+  /** 源元素位置（动画起点） */
+  sourceRect: DOMRect;
+};
+
+// 经验球被吸收数据
+type ProgressionExpOrbAbsorbedData = {
+  /** 被吸收球的面值 */
+  denomination: number;
+};
+
 // 玩家成长系统事件数据
 type ProgressionExpChangedData = {
   currentExp: number;
@@ -299,6 +315,8 @@ type Events = {
   'progression:level:up': ProgressionLevelUpData;
   'progression:paper:unlocked': ProgressionPaperUnlockedData;
   'progression:bar:toggle': boolean;  // 切换经验条显示/隐藏
+  'progression:exp:reward': ProgressionExpRewardData;        // 触发经验获得动画
+  'progression:exp:orb:absorbed': ProgressionExpOrbAbsorbedData; // 经验球被吸收
 };
 
 // 创建并导出事件总线实例

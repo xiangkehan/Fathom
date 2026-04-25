@@ -172,6 +172,11 @@ export class ExperienceBar {
     this.eventBus.on('progression:exp:changed', (data: ExpChangedData) => {
       this.updateDisplay(data);
     });
+
+    // 经验球吸收事件（触发闪烁效果）
+    this.eventBus.on('progression:exp:orb:absorbed', () => {
+      this.playAbsorbFlash();
+    });
     
     // 经验条显示切换
     this.eventBus.on('progression:bar:toggle', (visible: boolean) => {
@@ -302,17 +307,9 @@ export class ExperienceBar {
   }
   
   /**
-   * 获取经验条 DOMRect（用于经验球飞行目标）
-   */
-  public getBarRect(): DOMRect | null {
-    if (!this.container) return null;
-    return this.container.getBoundingClientRect();
-  }
-
-  /**
    * 播放吸收闪烁效果
    */
-  public playAbsorbFlash(): void {
+  private playAbsorbFlash(): void {
     if (!this.container) return;
     this.container.style.animation = `expBarFlash ${EXP_ORB_ANIMATION.absorbFlashDuration}ms ease-out`;
     setTimeout(() => {

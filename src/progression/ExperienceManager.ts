@@ -69,6 +69,19 @@ export class ExperienceManager {
     this.eventBus = eventBus;
     this.progress.isFirstLoad = false;
     this.emitExpChanged(0);
+    this.setupEventListeners();
+  }
+
+  /**
+   * 设置事件监听
+   */
+  private setupEventListeners(): void {
+    if (!this.eventBus) return;
+
+    // 监听经验球吸收事件，逐球增加经验
+    this.eventBus.on('progression:exp:orb:absorbed', (data) => {
+      this.addExp(data.denomination);
+    });
   }
   
   /**

@@ -22,7 +22,6 @@ import { Z_LAYER_EFFECT_FLASH, Z_LAYER_CONTENT_TARGET_IMAGE } from '../src/confi
 import { ValueBubble, BubbleState } from './ValueBubble.js';
 import type { Rect } from './ValueBubble.js';
 import { ExperienceManager } from '../src/progression/ExperienceManager.js';
-import { ExpOrbAnimator } from '../src/progression/ExpOrbAnimator.js';
 import { calculateExpFromScore } from '../src/progression/LevelCalculator.js';
 
 /**
@@ -1032,14 +1031,19 @@ export class ResearchNoteManager {
       );
     }
 
-    // 发放经验动画（如果有分数）
+    // 发放经验（如果有分数）
     if (score !== undefined && score > 0) {
       const exp = calculateExpFromScore(score);
       if (exp > 0) {
         const blankEl = this.researchPanel?.getBlankElement(blankId);
         const rect = blankEl?.getBoundingClientRect();
         if (rect) {
-          ExpOrbAnimator.getInstance().play(rect, exp, `答题: ${this.currentPaperId}`);
+          // 通过事件总线触发动画（解耦）
+          this.eventBus.emit('progression:exp:reward', {
+            amount: exp,
+            source: `答题: ${this.currentPaperId}`,
+            sourceRect: rect
+          });
         } else {
           // 如果找不到元素，直接发放经验（无动画）
           ExperienceManager.getInstance().addExp(exp, `答题: ${this.currentPaperId}`);
@@ -1197,7 +1201,7 @@ export class ResearchNoteManager {
       }
 
       // 4. 发放经验动画（拍照题固定 80 经验）
-      this.playExpAnimation(blankId, 80);
+      this.emitExpReward(blankId, 80);
 
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
     }, 500); // 等待反馈动画完成
@@ -1226,23 +1230,27 @@ export class ResearchNoteManager {
       }
 
       // 4. 发放经验动画（素描题固定 100 经验）
-      this.playExpAnimation(blankId, 100);
+      this.emitExpReward(blankId, 100);
 
       console.log(`[ResearchNoteManager] 素描题已完成，笔记已弹出: ${blankId}`);
     }, 1000); // 等待完成动画（与SketchTool中的延迟一致）
   }
 
   /**
-   * 播放经验获得动画
+   * 发射经验奖励事件（触发动画）
    * @param blankId 填空ID
    * @param exp 经验值
    */
-  private playExpAnimation(blankId: string, exp: number): void {
+  private emitExpReward(blankId: string, exp: number): void {
     if (exp <= 0) return;
     const blankEl = this.researchPanel?.getBlankElement(blankId);
     const rect = blankEl?.getBoundingClientRect();
     if (rect) {
-      ExpOrbAnimator.getInstance().play(rect, exp, `答题: ${this.currentPaperId}`);
+      this.eventBus.emit('progression:exp:reward', {
+        amount: exp,
+        source: `答题: ${this.currentPaperId}`,
+        sourceRect: rect
+      });
     } else {
       ExperienceManager.getInstance().addExp(exp, `答题: ${this.currentPaperId}`);
     }
