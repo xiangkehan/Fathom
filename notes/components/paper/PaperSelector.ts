@@ -82,10 +82,11 @@ export class PaperSelector {
     this.injectStyles();
 
     this.renderCards();
-    
-    // 如果有eventBus，订阅手势事件
+
+    // 如果有eventBus，订阅手势事件和调试事件
     if (this.eventBus) {
       this.setupGestureListeners();
+      this.setupDebugListeners();
     }
   }
   
@@ -286,15 +287,25 @@ export class PaperSelector {
     this.eventBus!.on('gesture:pinch:start', (data: any) => {
       this.onPinchStart(data);
     });
-    
+
     // 捏合持续（用于悬停效果）
     this.eventBus!.on('gesture:pinch', (data: any) => {
       this.onPinchMove(data);
     });
-    
+
     // 捏合结束
     this.eventBus!.on('gesture:pinch:end', (data: any) => {
       this.onPinchEnd(data);
+    });
+  }
+
+  /**
+   * 设置调试监听
+   * 当调试解锁模式切换时重新渲染卡片
+   */
+  private setupDebugListeners(): void {
+    this.eventBus!.on('progression:debug:unlock:changed', () => {
+      this.renderCards();
     });
   }
   

@@ -317,6 +317,7 @@ type Events = {
   'progression:bar:toggle': boolean;  // 切换经验条显示/隐藏
   'progression:exp:reward': ProgressionExpRewardData;        // 触发经验获得动画
   'progression:exp:orb:absorbed': ProgressionExpOrbAbsorbedData; // 经验球被吸收
+  'progression:debug:unlock:changed': boolean;  // 调试解锁模式切换
 };
 
 // 创建并导出事件总线实例

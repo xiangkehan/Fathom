@@ -29,8 +29,27 @@
     <!-- 控制按钮 -->
     <div id="controls">
       <button id="start-btn" class="control-btn">开始追踪</button>
-      <button id="toggle-camera-btn" class="control-btn secondary">隐藏摄像头</button>
-      <button id="reset-btn" class="control-btn secondary">重新开始</button>
+      <div class="settings-dropdown">
+        <button id="settings-btn" class="control-btn secondary">⚙️ 设置</button>
+        <div class="settings-menu" id="settings-menu">
+          <button class="settings-item" id="toggle-camera-btn">隐藏摄像头</button>
+          <button class="settings-item" id="reset-btn">重新开始</button>
+          <div class="settings-divider"></div>
+          <div class="settings-debug">
+            <label class="settings-toggle">
+              <input type="checkbox" id="debug-unlock-all">
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+              <span class="toggle-label">题目无需解锁</span>
+            </label>
+            <div class="settings-exp-edit">
+              <input type="number" id="debug-exp-input" placeholder="输入经验值" min="0" max="9999">
+              <button id="debug-exp-set">设置经验</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <button id="nfc-pair-btn" class="control-btn secondary" style="display: none;">NFC 配对</button>
     </div>
 

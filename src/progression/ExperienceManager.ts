@@ -11,6 +11,7 @@ import { PlayerLevel, type PlayerProgress, type ExpChangedData, type LevelUpData
 import {
   STORAGE_KEY_PROGRESS,
   STORAGE_KEY_BAR_VISIBLE,
+  STORAGE_KEY_DEBUG_UNLOCK,
   PAPER_COMPLETION_BONUS_NOVICE,
   PAPER_COMPLETION_BONUS_APPRENTICE,
   PAPER_COMPLETION_BONUS_MASTER,
@@ -59,12 +60,16 @@ export class ExperienceManager {
   // 事件监听是否已绑定（防止 initialize 被重复调用导致重复绑定）
   private eventListenersBound = false;
   
+  // 调试模式：题目无需解锁
+  private debugUnlockAll = false;
+  
   /**
    * 私有构造函数（单例模式）
    */
   private constructor() {
     this.loadProgress();
     this.loadBarVisibility();
+    this.loadDebugUnlock();
   }
   
   /**
@@ -339,7 +344,57 @@ export class ExperienceManager {
    * 检查玩家是否可以访问文献
    */
   public canAccessPaper(requiredLevel: number = DEFAULT_PAPER_REQUIRED_LEVEL): boolean {
+    if (this.debugUnlockAll) return true;
     return this.progress.currentLevel >= requiredLevel;
+  }
+  
+  /**
+   * 获取调试解锁模式状态
+   */
+  public isDebugUnlockAll(): boolean {
+    return this.debugUnlockAll;
+  }
+  
+  /**
+   * 设置调试解锁模式（题目无需解锁）
+   */
+  public setDebugUnlockAll(enabled: boolean): void {
+    this.debugUnlockAll = enabled;
+    this.saveDebugUnlock();
+    this.eventBus?.emit('progression:debug:unlock:changed', enabled);
+    console.log(`[ExperienceManager] 调试解锁模式已${enabled ? '开启' : '关闭'}`);
+  }
+  
+  /**
+   * 切换调试解锁模式
+   */
+  public toggleDebugUnlockAll(): void {
+    this.setDebugUnlockAll(!this.debugUnlockAll);
+  }
+  
+  /**
+   * 加载调试解锁模式状态
+   */
+  private loadDebugUnlock(): void {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_DEBUG_UNLOCK);
+      if (saved !== null) {
+        this.debugUnlockAll = saved === 'true';
+      }
+    } catch (error) {
+      console.warn('[ExperienceManager] 加载调试解锁状态失败:', error);
+    }
+  }
+  
+  /**
+   * 保存调试解锁模式状态
+   */
+  private saveDebugUnlock(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY_DEBUG_UNLOCK, String(this.debugUnlockAll));
+    } catch (error) {
+      console.warn('[ExperienceManager] 保存调试解锁状态失败:', error);
+    }
   }
   
   /**

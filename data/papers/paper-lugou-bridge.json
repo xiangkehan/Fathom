@@ -40,8 +40,8 @@
                     "y": 0.58
                   },
                   {
-                    "x": 0.56,
-                    "y": 0.58
+                    "x": 0.6025,
+                    "y": 0.5867
                   }
                 ],
                 "answers": [
@@ -128,44 +128,68 @@
                 "targetImage": "assets/papers/lugou-bridge/sketch-target.png",
                 "keyPoints": [
                   {
-                    "x": 0.02,
-                    "y": 0.36
+                    "x": 0.0511,
+                    "y": 0.75
                   },
                   {
-                    "x": 0.15,
+                    "x": 0.2067,
+                    "y": 0.4767
+                  },
+                  {
+                    "x": 0.3178,
+                    "y": 0.73
+                  },
+                  {
+                    "x": 0.3822,
+                    "y": 0.7067
+                  },
+                  {
+                    "x": 0.4333,
+                    "y": 0.4767
+                  },
+                  {
+                    "x": 0.4867,
+                    "y": 0.66
+                  },
+                  {
+                    "x": 0.5311,
+                    "y": 0.66
+                  },
+                  {
+                    "x": 0.5578,
                     "y": 0.5
                   },
                   {
-                    "x": 0.3,
-                    "y": 0.4
+                    "x": 0.5978,
+                    "y": 0.64
                   },
                   {
-                    "x": 0.44,
-                    "y": 0.53
+                    "x": 0.6422,
+                    "y": 0.5033
                   },
                   {
-                    "x": 0.57,
-                    "y": 0.4
+                    "x": 0.6667,
+                    "y": 0.6067
                   },
                   {
-                    "x": 0.68,
-                    "y": 0.49
+                    "x": 0.6933,
+                    "y": 0.51
                   },
                   {
-                    "x": 0.82,
-                    "y": 0.36
+                    "x": 0.7156,
+                    "y": 0.6067
                   },
                   {
-                    "x": 0.02,
-                    "y": 0.33
+                    "x": 0.7422,
+                    "y": 0.5167
                   },
                   {
-                    "x": 0.44,
-                    "y": 0.3
+                    "x": 0.7578,
+                    "y": 0.6
                   },
                   {
-                    "x": 0.82,
-                    "y": 0.33
+                    "x": 0.78,
+                    "y": 0.5267
                   }
                 ],
                 "resultImage": "assets/papers/lugou-bridge/sketch-result.png"
@@ -270,11 +294,11 @@
                 "prompt": "卢沟晓月景观",
                 "description": "请在候选图中识别'卢沟晓月'景观",
                 "candidates": [
-                  "assets/papers/lugou-bridge/ch5-color.png",
                   "assets/papers/luoyang-bridge/ch5-color.png",
-                  "assets/papers/pingyao-yamen/ch5-color.png"
+                  "assets/papers/pingyao-yamen/ch5-color.png",
+                  "assets/papers/lugou-bridge/ch5-color.png"
                 ],
-                "correctIndex": 0,
+                "correctIndex": 2,
                 "grayscaleImage": "assets/papers/lugou-bridge/ch5-bw.png"
               },
               "height": 150

@@ -113,6 +113,9 @@ export const STORAGE_KEY_PROGRESS = `${STORAGE_KEY_PREFIX}progress`;
 /** 经验条显示状态存储键 */
 export const STORAGE_KEY_BAR_VISIBLE = `${STORAGE_KEY_PREFIX}bar_visible`;
 
+/** 调试解锁模式存储键 */
+export const STORAGE_KEY_DEBUG_UNLOCK = `${STORAGE_KEY_PREFIX}debug_unlock_all`;
+
 // =====================================================
 // 文献等级要求（映射到七阶体系）
 // =====================================================

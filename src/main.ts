@@ -143,7 +143,6 @@ class App {
     const handContainer = document.getElementById('virtual-hand-container') as HTMLDivElement;
     const previewContainer = document.getElementById('video-preview') as HTMLDivElement;
     const startBtn = document.getElementById('start-btn') as HTMLButtonElement;
-    const toggleCameraBtn = document.getElementById('toggle-camera-btn') as HTMLButtonElement;
 
     if (!videoElement || !handContainer || !previewContainer) {
       throw new Error('[App] 必要的 DOM 元素未找到');
@@ -183,16 +182,11 @@ class App {
     // 加载并初始化文献系统
     await this.initPaperSystem();
 
-    // 初始化摄像头预览按钮文案（默认显示）
-    this.updateButtonText('toggle-camera-btn', '隐藏摄像头');
-
     // 绑定按钮事件
     startBtn?.addEventListener('click', () => this.toggleTracking());
-    toggleCameraBtn?.addEventListener('click', () => this.toggleCameraPreview());
-    
-    // 绑定"重新开始"按钮事件
-    const resetBtn = document.getElementById('reset-btn');
-    resetBtn?.addEventListener('click', () => this.resetAllProgress());
+
+    // 初始化设置菜单
+    this.initSettingsMenu();
 
     // 初始化音频播放器
     const audioPlayerContainer = document.getElementById('audio-player') as HTMLDivElement;
@@ -353,6 +347,74 @@ class App {
   private updateButtonText(id: string, text: string): void {
     const btn = document.getElementById(id);
     if (btn) btn.textContent = text;
+  }
+
+  /**
+   * 初始化设置菜单
+   */
+  private initSettingsMenu(): void {
+    const settingsBtn = document.getElementById('settings-btn');
+    const settingsDropdown = document.querySelector('.settings-dropdown');
+    const toggleCameraBtn = document.getElementById('toggle-camera-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const debugUnlockCheckbox = document.getElementById('debug-unlock-all') as HTMLInputElement | null;
+    const debugExpInput = document.getElementById('debug-exp-input') as HTMLInputElement | null;
+    const debugExpSetBtn = document.getElementById('debug-exp-set');
+
+    if (!settingsBtn || !settingsDropdown) return;
+
+    // 切换菜单展开/收起
+    settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      settingsDropdown.classList.toggle('open');
+    });
+
+    // 点击外部关闭菜单
+    document.addEventListener('click', (e) => {
+      if (!settingsDropdown.contains(e.target as Node)) {
+        settingsDropdown.classList.remove('open');
+      }
+    });
+
+    // 隐藏/显示摄像头
+    this.updateButtonText('toggle-camera-btn', '隐藏摄像头');
+    toggleCameraBtn?.addEventListener('click', () => {
+      this.toggleCameraPreview();
+      settingsDropdown.classList.remove('open');
+    });
+
+    // 重新开始
+    resetBtn?.addEventListener('click', () => {
+      this.resetAllProgress();
+      settingsDropdown.classList.remove('open');
+    });
+
+    // 调试：题目无需解锁
+    const experienceManager = ExperienceManager.getInstance();
+    if (debugUnlockCheckbox) {
+      debugUnlockCheckbox.checked = experienceManager.isDebugUnlockAll();
+      debugUnlockCheckbox.addEventListener('change', () => {
+        experienceManager.setDebugUnlockAll(debugUnlockCheckbox.checked);
+      });
+    }
+
+    // 调试：编辑经验
+    if (debugExpInput && debugExpSetBtn) {
+      debugExpSetBtn.addEventListener('click', () => {
+        const value = parseInt(debugExpInput.value, 10);
+        if (!isNaN(value) && value >= 0) {
+          experienceManager.setExp(value);
+          debugExpInput.value = '';
+          settingsDropdown.classList.remove('open');
+        }
+      });
+      // 回车键也触发设置
+      debugExpInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          debugExpSetBtn.click();
+        }
+      });
+    }
   }
 
   /**

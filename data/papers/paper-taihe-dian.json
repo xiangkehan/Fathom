@@ -91,36 +91,36 @@
                     "y": 0.1
                   },
                   {
-                    "x": 0.06,
-                    "y": 0.29
+                    "x": 0.9133,
+                    "y": 0.2833
                   },
                   {
-                    "x": 0.94,
-                    "y": 0.29
+                    "x": 0.8733,
+                    "y": 0.3433
                   },
                   {
-                    "x": 0.1,
-                    "y": 0.33
+                    "x": 0.9733,
+                    "y": 0.38
                   },
                   {
-                    "x": 0.9,
-                    "y": 0.33
+                    "x": 0.9267,
+                    "y": 0.5533
                   },
                   {
-                    "x": 0.04,
-                    "y": 0.4
+                    "x": 0.0667,
+                    "y": 0.5433
                   },
                   {
-                    "x": 0.96,
-                    "y": 0.4
+                    "x": 0.0267,
+                    "y": 0.39
                   },
                   {
-                    "x": 0.1,
-                    "y": 0.56
+                    "x": 0.14,
+                    "y": 0.3267
                   },
                   {
-                    "x": 0.9,
-                    "y": 0.56
+                    "x": 0.07,
+                    "y": 0.2933
                   }
                 ],
                 "resultImage": "assets/papers/taihe-dian/sketch-result.png"
@@ -165,12 +165,12 @@
                 "tool": "ruler",
                 "points": [
                   {
-                    "x": 0.5,
-                    "y": 0.78
+                    "x": 0.5775,
+                    "y": 0.5433
                   },
                   {
-                    "x": 0.5,
-                    "y": 0.62
+                    "x": 0.5775,
+                    "y": 0.4333
                   }
                 ],
                 "answers": [
@@ -182,10 +182,10 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 200,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
-                "targetImage": "assets/papers/taihe-dian/cover-bw.png",
+                "targetImage": "assets/papers/taihe-dian/ch2-bw.png",
                 "description": "汉白玉台基高度测量"
               }
             },

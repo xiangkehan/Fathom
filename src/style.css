@@ -317,6 +317,153 @@ html, body {
   opacity: 1;
 }
 
+/* =====================================================
+ * 设置下拉菜单
+ * ===================================================== */
+
+.settings-dropdown {
+  position: relative;
+}
+
+.settings-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  background: rgba(245, 242, 235, 0.98);
+  backdrop-filter: blur(16px);
+  border-radius: 12px;
+  border: 1px solid rgba(61, 90, 102, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  padding: 8px;
+  z-index: var(--z-control-buttons, 100);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.settings-dropdown.open .settings-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.settings-item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+  color: #2c3e50;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-item:hover {
+  background: rgba(61, 90, 102, 0.08);
+}
+
+.settings-divider {
+  height: 1px;
+  margin: 8px 6px;
+  background: rgba(61, 90, 102, 0.12);
+}
+
+.settings-debug {
+  padding: 6px 8px;
+}
+
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.settings-toggle input[type="checkbox"] {
+  display: none;
+}
+
+.toggle-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: #c4b8a8;
+  border-radius: 10px;
+  transition: background 0.25s ease;
+  flex-shrink: 0;
+}
+
+.settings-toggle input[type="checkbox"]:checked + .toggle-track {
+  background: #4a7c59;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s ease;
+}
+
+.settings-toggle input[type="checkbox"]:checked + .toggle-track .toggle-thumb {
+  transform: translateX(16px);
+}
+
+.toggle-label {
+  font-size: 13px;
+  color: #3d5a66;
+  user-select: none;
+}
+
+.settings-exp-edit {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.settings-exp-edit input[type="number"] {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid rgba(61, 90, 102, 0.2);
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  color: #2c3e50;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.settings-exp-edit input[type="number"]:focus {
+  border-color: #4a7c59;
+}
+
+.settings-exp-edit button {
+  padding: 8px 12px;
+  background: #4a5c66;
+  color: #f8f5f0;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.settings-exp-edit button:hover {
+  background: #3d4f59;
+}
+
 /* 响应式调整 */
 @media (max-width: 768px) {
   #video-preview {
@@ -333,6 +480,10 @@ html, body {
 
   #instructions {
     display: none;
+  }
+
+  .settings-menu {
+    min-width: 190px;
   }
 }
 

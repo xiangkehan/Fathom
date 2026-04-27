@@ -196,11 +196,11 @@
                 "prompt": "赵州桥门楼",
                 "description": "需包含完整的门楼建筑和周边环境",
                 "candidates": [
-                  "assets/papers/zhaozhou-bridge/gatehouse-color.png",
                   "assets/papers/zhaozhou-bridge/arch-color.png",
+                  "assets/papers/zhaozhou-bridge/gatehouse-color.png",
                   "assets/papers/zhaozhou-bridge/side-color.png"
                 ],
-                "correctIndex": 0,
+                "correctIndex": 1,
                 "grayscaleImage": "assets/papers/zhaozhou-bridge/gatehouse-bw.jpeg"
               }
             },
