@@ -120,9 +120,9 @@ export interface ExperienceBarConfig {
 }
 
 /**
- * 经验球面值类型（七阶玉石体系）
+ * 经验球面值类型（统一2经验）
  */
-export type ExpOrbDenomination = 10 | 50 | 100 | 250 | 500 | 1000 | 5000;
+export type ExpOrbDenomination = 2;
 
 /**
  * 经验球配置

@@ -1,13 +1,13 @@
 /**
  * 玩家成长系统常量配置
- * 
+ *
  * 集中管理所有等级与经验相关常量，便于后续调整
  */
 
 import { PlayerLevel, type LevelConfig, type ExpRewardConfig } from './types.js';
 
 // =====================================================
-// 等级配置（七阶玉石体系）
+// 等级配置（七阶体系，每级200经验）
 // =====================================================
 
 /** 等级配置映射表 */
@@ -22,42 +22,42 @@ export const LEVEL_CONFIG_MAP: Record<PlayerLevel, LevelConfig> = {
   [PlayerLevel.APPRENTICE]: {
     level: PlayerLevel.APPRENTICE,
     name: '学徒',
-    threshold: 1000,
+    threshold: 200,
     icon: 'sprout',
     color: '#66BB6A'
   },
   [PlayerLevel.CRAFTSMAN]: {
     level: PlayerLevel.CRAFTSMAN,
     name: '工匠',
-    threshold: 3000,
+    threshold: 400,
     icon: 'compass',
     color: '#42A5F5'
   },
   [PlayerLevel.ARTISAN]: {
     level: PlayerLevel.ARTISAN,
     name: '匠人',
-    threshold: 8000,
+    threshold: 600,
     icon: 'hammer',
     color: '#EF5350'
   },
   [PlayerLevel.EXPERT]: {
     level: PlayerLevel.EXPERT,
     name: '专家',
-    threshold: 18000,
+    threshold: 800,
     icon: 'gem',
     color: '#AB47BC'
   },
   [PlayerLevel.MASTER]: {
     level: PlayerLevel.MASTER,
     name: '大师',
-    threshold: 35000,
+    threshold: 1000,
     icon: 'crown',
     color: '#FFA726'
   },
   [PlayerLevel.GRANDMASTER]: {
     level: PlayerLevel.GRANDMASTER,
     name: '宗师',
-    threshold: 60000,
+    threshold: 1200,
     icon: 'star',
     color: '#FFD700'
   }
@@ -73,40 +73,30 @@ export const MIN_LEVEL = PlayerLevel.NOVICE;
 // 经验奖励配置
 // =====================================================
 
-/** 答题经验奖励配置（按得分区间）
- * 设计理由（提高奖励以匹配七阶等级体系）：
- * - 不及格保底60（翡翠+淡青玉），鼓励参与不因挫败流失
- * - 及格给250（红玛瑙），基本认可
- * - 良好给500（紫水晶），主流区间
- * - 优秀给1000（金龙鳞），高门槛高回报
- */
+/** 答题经验奖励配置（按得分区间，满分20经验） */
 export const EXP_REWARD_RULES: ExpRewardConfig[] = [
-  { minScore: 90, maxScore: 100, exp: 1000, label: '优秀' },
-  { minScore: 70, maxScore: 89, exp: 500, label: '良好' },
-  { minScore: 50, maxScore: 69, exp: 250, label: '及格' },
-  { minScore: 0, maxScore: 49, exp: 60, label: '不及格' }
+  { minScore: 90, maxScore: 100, exp: 20, label: '优秀' },
+  { minScore: 70, maxScore: 89, exp: 15, label: '良好' },
+  { minScore: 50, maxScore: 69, exp: 10, label: '及格' },
+  { minScore: 0, maxScore: 49, exp: 5, label: '不及格' }
 ];
 
-/** 文献完成奖励（按难度分档）
- * novice     → 500（紫水晶）
- * apprentice → 1000（琥珀金龙鳞）
- * master     → 2500（2×金龙鳞+1×紫水晶）
- */
-export const PAPER_COMPLETION_BONUS_NOVICE = 500;
-export const PAPER_COMPLETION_BONUS_APPRENTICE = 1000;
-export const PAPER_COMPLETION_BONUS_MASTER = 2500;
+/** 文献完成奖励（统一40经验） */
+export const PAPER_COMPLETION_BONUS_NOVICE = 40;
+export const PAPER_COMPLETION_BONUS_APPRENTICE = 40;
+export const PAPER_COMPLETION_BONUS_MASTER = 40;
 
-/** 全文献完成终极成就奖励（七彩琉璃） */
-export const ALL_PAPERS_COMPLETION_BONUS = 5000;
+/** 全文献完成终极成就奖励 */
+export const ALL_PAPERS_COMPLETION_BONUS = 60;
 
 /** 首次答题基础经验（保底） */
-export const BASE_EXP_REWARD = 10;
+export const BASE_EXP_REWARD = 2;
 
-/** 拍照题完成经验奖励（红玛瑙） */
-export const CAMERA_COMPLETION_EXP = 250;
+/** 拍照题完成经验奖励 */
+export const CAMERA_COMPLETION_EXP = 10;
 
-/** 素描题完成经验奖励（紫水晶） */
-export const SKETCH_COMPLETION_EXP = 500;
+/** 素描题完成经验奖励 */
+export const SKETCH_COMPLETION_EXP = 10;
 
 /** 经验条 DOM 元素 ID（供动画器等全局查询使用） */
 export const EXP_BAR_ELEMENT_ID = 'experience-bar';
@@ -153,35 +143,42 @@ export const DEFAULT_PAPER_REQUIRED_LEVEL = PlayerLevel.NOVICE;
 
 /** 文献难度等级映射
  * novice     → 初入(Lv.1)
- * apprentice → 工匠(Lv.3)
- * master     → 专家(Lv.5)
+ * apprentice → 学徒(Lv.2)
+ * master     → 匠人(Lv.4)
  */
 export const PAPER_DIFFICULTY_LEVELS = {
   novice: PlayerLevel.NOVICE,
-  apprentice: PlayerLevel.CRAFTSMAN,
-  master: PlayerLevel.EXPERT
+  apprentice: PlayerLevel.APPRENTICE,
+  master: PlayerLevel.ARTISAN
 } as const;
 
 // =====================================================
-// 经验球动画配置（七阶玉石图片系统）
+// 经验球动画配置（统一2经验，样式随机）
 // =====================================================
 
-/** 经验球面值类型（从大到小排序，便于贪心拆分） */
-export const EXP_ORB_DENOMINATIONS = [5000, 1000, 500, 250, 100, 50, 10] as const;
+/** 经验球面值类型 */
+export const EXP_ORB_DENOMINATIONS = [2] as const;
 
-/** 经验球图片配置
- * 素材来源：plan/download/xp_orbs_final/
- * 使用PNG图片替代CSS渐变，呈现古风玉石质感
- */
+/** 经验球样式库（七阶玉石图片，生成时随机选取） */
+export const EXP_ORB_STYLES = [
+  { image: 'assets/xp-orbs/xp_orb_01_final.png', size: 28, label: '淡青玉' },
+  { image: 'assets/xp-orbs/xp_orb_02_final.png', size: 32, label: '翡翠' },
+  { image: 'assets/xp-orbs/xp_orb_03_final.png', size: 34, label: '蓝田玉' },
+  { image: 'assets/xp-orbs/xp_orb_04_final.png', size: 36, label: '红玛瑙' },
+  { image: 'assets/xp-orbs/xp_orb_05_final.png', size: 40, label: '紫水晶' },
+  { image: 'assets/xp-orbs/xp_orb_06_final.png', size: 44, label: '金龙鳞' },
+  { image: 'assets/xp-orbs/xp_orb_07_final.png', size: 48, label: '七彩琉璃' }
+];
+
+/** 经验球面值到配置的映射（保留用于兼容） */
 export const EXP_ORB_CONFIG: Record<number, { image: string; size: number; label: string }> = {
-  10:    { image: 'assets/xp-orbs/xp_orb_01_final.png', size: 28, label: '淡青玉' },
-  50:    { image: 'assets/xp-orbs/xp_orb_02_final.png', size: 32, label: '翡翠' },
-  100:   { image: 'assets/xp-orbs/xp_orb_03_final.png', size: 34, label: '蓝田玉' },
-  250:   { image: 'assets/xp-orbs/xp_orb_04_final.png', size: 36, label: '红玛瑙' },
-  500:   { image: 'assets/xp-orbs/xp_orb_05_final.png', size: 40, label: '紫水晶' },
-  1000:  { image: 'assets/xp-orbs/xp_orb_06_final.png', size: 44, label: '金龙鳞' },
-  5000:  { image: 'assets/xp-orbs/xp_orb_07_final.png', size: 48, label: '七彩琉璃' }
+  2: EXP_ORB_STYLES[0]
 };
+
+/** 获取随机经验球样式 */
+export function getRandomOrbStyle(): { image: string; size: number; label: string } {
+  return EXP_ORB_STYLES[Math.floor(Math.random() * EXP_ORB_STYLES.length)];
+}
 
 /** 经验球动画参数 */
 export const EXP_ORB_ANIMATION = {

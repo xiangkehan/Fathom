@@ -2,10 +2,10 @@
  * 经验球（ExpOrb）
  *
  * 单个经验球的 DOM 创建、飞行动画与吸收效果
- * 使用古风玉石PNG图片呈现七阶质感
+ * 使用古风玉石PNG图片呈现七阶质感，样式随机
  */
 
-import { EXP_ORB_CONFIG, EXP_ORB_ANIMATION, playExpSound } from './constants.js';
+import { EXP_ORB_ANIMATION, playExpSound, getRandomOrbStyle } from './constants.js';
 import { Z_LAYER_EFFECT_EXP_ORB } from '../config/index.js';
 
 import type { ExpOrbDenomination } from './types.js';
@@ -21,7 +21,7 @@ export class ExpOrb {
 
   /**
    * 构造函数
-   * @param denomination 面值（10/50/100/250/500/1000/5000）
+   * @param denomination 面值（统一为2）
    * @param startX 起始X坐标（屏幕坐标）
    * @param startY 起始Y坐标（屏幕坐标）
    * @param onAbsorb 吸收回调
@@ -38,11 +38,10 @@ export class ExpOrb {
   }
 
   /**
-   * 创建经验球 DOM 元素（使用PNG图片）
+   * 创建经验球 DOM 元素（使用随机PNG图片样式）
    */
   private createElement(startX: number, startY: number): void {
-    const config = EXP_ORB_CONFIG[this.denomination];
-    if (!config) return;
+    const config = getRandomOrbStyle();
 
     const orb = document.createElement('div');
     const size = config.size;

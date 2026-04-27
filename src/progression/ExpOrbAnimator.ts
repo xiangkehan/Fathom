@@ -14,7 +14,7 @@
 import type { Emitter } from 'mitt';
 import type { Events } from '../core/EventBus.js';
 import { ExpOrb } from './ExpOrb.js';
-import { EXP_ORB_ANIMATION, EXP_ORB_DENOMINATIONS, playExpSound, EXP_BAR_ELEMENT_ID } from './constants.js';
+import { EXP_ORB_ANIMATION, EXP_BAR_ELEMENT_ID } from './constants.js';
 import { Z_LAYER_EFFECT_EXP_NUMBER } from '../config/index.js';
 import type { ExpOrbDenomination } from './types.js';
 
@@ -85,7 +85,7 @@ export class ExpOrbAnimator {
       // 如果动画已被外部停止，提前退出
       if (!this.isPlaying) return;
 
-      // 步骤2：拆分经验球
+      // 步骤2：拆分经验球（统一拆分为2经验球）
       const orbs = this.splitIntoOrbs(amount);
 
       // 步骤3：逐个发射并飞行
@@ -123,7 +123,6 @@ export class ExpOrbAnimator {
     `;
 
     document.body.appendChild(numberEl);
-    playExpSound('number-rise');
 
     setTimeout(() => {
       if (numberEl.parentNode) {
@@ -133,21 +132,19 @@ export class ExpOrbAnimator {
   }
 
   /**
-   * 将经验值拆分为经验球组合（贪心算法，从大到小）
-   * 例如：1350 = 1×1000 + 1×250 + 1×100
+   * 将经验值拆分为经验球组合（统一拆分为2经验球）
+   * 例如：20 = 10个2经验球
    */
   private splitIntoOrbs(amount: number): ExpOrbDenomination[] {
     const orbs: ExpOrbDenomination[] = [];
-    let remaining = amount;
-
-    for (const denom of EXP_ORB_DENOMINATIONS) {
-      const count = Math.floor(remaining / denom);
-      for (let i = 0; i < count; i++) {
-        orbs.push(denom as ExpOrbDenomination);
-      }
-      remaining %= denom;
+    const count = Math.floor(amount / 2);
+    for (let i = 0; i < count; i++) {
+      orbs.push(2);
     }
-
+    // 如果有余数，额外加一个球（保底至少1个）
+    if (amount % 2 !== 0 && count === 0) {
+      orbs.push(2);
+    }
     return orbs;
   }
 
@@ -178,7 +175,6 @@ export class ExpOrbAnimator {
       });
 
       this.orbQueue.push(orb);
-      playExpSound('orb-launch');
 
       // 延迟后启动飞行
       const timer = setTimeout(() => {
