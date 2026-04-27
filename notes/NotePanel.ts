@@ -75,12 +75,12 @@ export class NotePanel {
                   opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     `;
 
-    // 创建标签区 - 窄条定位锚点
+    // 创建标签区 - 定位锚点（宽度设为0使标签紧贴主内容区）
     this.tabsArea = document.createElement('div');
     this.tabsArea.className = 'note-panel-tabs';
     this.tabsArea.style.cssText = `
       position: relative;
-      width: 20px;
+      width: 0px;
       height: 100%;
       pointer-events: none;
       z-index: ${Z_LAYER_PANEL_NOTE - 1};
