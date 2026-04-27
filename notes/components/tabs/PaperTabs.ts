@@ -62,10 +62,15 @@ export class PaperTabs {
 
   /**
    * 设置调试监听
-   * 当调试解锁模式切换时重新更新标签锁定状态
+   * 当调试解锁模式切换或玩家等级提升时重新更新标签锁定状态
    */
   private setupDebugListeners(): void {
     this.eventBus?.on('progression:debug:unlock:changed', () => {
+      this.updateTabLockStates();
+    });
+
+    // 玩家等级提升时自动更新锁定状态，无需刷新页面
+    this.eventBus?.on('progression:level:up', () => {
       this.updateTabLockStates();
     });
   }

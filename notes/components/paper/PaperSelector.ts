@@ -301,10 +301,15 @@ export class PaperSelector {
 
   /**
    * 设置调试监听
-   * 当调试解锁模式切换时重新渲染卡片
+   * 当调试解锁模式切换或玩家等级提升时重新渲染卡片
    */
   private setupDebugListeners(): void {
     this.eventBus!.on('progression:debug:unlock:changed', () => {
+      this.renderCards();
+    });
+
+    // 玩家等级提升时自动重新渲染，无需刷新页面
+    this.eventBus!.on('progression:level:up', () => {
       this.renderCards();
     });
   }
