@@ -1,8 +1,8 @@
 /**
  * 文献标签页容器组件
- * 
+ *
  * 管理多个书签式标签，支持手势交互
- * 按等级分组显示（业余/学徒/大师），分组始终展开
+ * 按等级分组显示，支持分组折叠/展开
  */
 
 import { TabButton } from './TabButton.js';
@@ -34,9 +34,14 @@ export class PaperTabs {
   private homeContainer: HTMLElement | null = null;
   // 等级分组容器: level -> HTMLElement
   private groupContainers = new Map<number, HTMLElement>();
+  // 分组标题元素: level -> HTMLElement
+  private groupHeaders = new Map<number, HTMLElement>();
+  // 分组折叠状态: level -> boolean
+  private collapsedGroups = new Map<number, boolean>();
 
   // 手势追踪
   private pinchHandMap: Map<number, string> = new Map(); // handIndex -> tabId
+  private pinchHeaderMap: Map<number, number> = new Map(); // handIndex -> level
 
   constructor(options: PaperTabsOptions) {
     this.container = options.container;
@@ -78,8 +83,9 @@ export class PaperTabs {
   private createGroup(level: LevelConfig): HTMLElement {
     const groupEl = document.createElement('div');
     groupEl.className = 'tab-group';
+    groupEl.dataset.level = String(level.level);
 
-    // 分组标题（徽章式，不可点击）
+    // 分组标题（可点击折叠/展开）
     const header = this.createGroupHeader(level);
     groupEl.appendChild(header);
 
@@ -88,25 +94,65 @@ export class PaperTabs {
     contentEl.className = 'tab-group-content';
     groupEl.appendChild(contentEl);
 
-    // 保存内容容器引用
+    // 保存引用
     this.groupContainers.set(level.level, contentEl);
+    this.groupHeaders.set(level.level, header);
 
     return groupEl;
   }
 
   /**
-   * 创建分组标题徽章
-   * 紧凑样式，纯视觉分隔，不可点击
+   * 创建分组标题栏
+   * 支持点击折叠/展开
    */
   private createGroupHeader(level: LevelConfig): HTMLElement {
     const header = document.createElement('div');
     header.className = 'tab-group-header';
+    header.dataset.level = String(level.level);
     header.style.setProperty('--group-color', level.color);
+
+    const isCollapsed = this.collapsedGroups.get(level.level) ?? false;
+    const toggleIcon = isCollapsed ? '▶' : '▼';
+
     header.innerHTML = `
+      <span class="group-toggle">${toggleIcon}</span>
       <span class="group-icon">${level.icon}</span>
       <span class="group-name">${level.name}</span>
     `;
+
+    // 鼠标点击折叠/展开
+    header.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleGroup(level.level);
+    });
+
     return header;
+  }
+
+  /**
+   * 切换分组折叠状态
+   */
+  toggleGroup(level: number): void {
+    const isCollapsed = !this.collapsedGroups.get(level);
+    this.collapsedGroups.set(level, isCollapsed);
+
+    const contentEl = this.groupContainers.get(level);
+    const headerEl = this.groupHeaders.get(level);
+    if (!contentEl || !headerEl) return;
+
+    const toggleEl = headerEl.querySelector('.group-toggle');
+
+    if (isCollapsed) {
+      contentEl.classList.add('collapsed');
+      headerEl.classList.add('collapsed');
+      if (toggleEl) toggleEl.textContent = '▶';
+    } else {
+      contentEl.classList.remove('collapsed');
+      headerEl.classList.remove('collapsed');
+      if (toggleEl) toggleEl.textContent = '▼';
+    }
+
+    console.log(`[PaperTabs] 分组 ${level} 已${isCollapsed ? '折叠' : '展开'}`);
   }
 
   /**
@@ -288,11 +334,20 @@ export class PaperTabs {
 
   /**
    * 处理捏合手势开始
-   * @returns 是否命中标签
+   * @returns 是否命中标签或分组标题
    */
   onPinchStart(handIndex: number, position: { x: number; y: number }): boolean {
+    // 优先检测分组标题碰撞
+    const hitHeader = this.detectHeaderCollision(position);
+    if (hitHeader !== null) {
+      this.pinchHeaderMap.set(handIndex, hitHeader);
+      const headerEl = this.groupHeaders.get(hitHeader);
+      headerEl?.classList.add('pinch-hover');
+      return true;
+    }
+
+    // 再检测标签碰撞
     const hitTab = this.detectCollision(position);
-    
     if (hitTab) {
       this.pinchHandMap.set(handIndex, hitTab.getId());
       hitTab.getElement().classList.add('pinch-hover');
@@ -307,6 +362,31 @@ export class PaperTabs {
    * 处理捏合手势移动
    */
   onPinchMove(handIndex: number, position: { x: number; y: number }): boolean {
+    // 检查是否已在标题上
+    const currentHeaderLevel = this.pinchHeaderMap.get(handIndex);
+    const hitHeader = this.detectHeaderCollision(position);
+
+    if (hitHeader !== null) {
+      if (currentHeaderLevel !== hitHeader) {
+        // 离开之前的标题
+        if (currentHeaderLevel !== undefined) {
+          const prevHeader = this.groupHeaders.get(currentHeaderLevel);
+          prevHeader?.classList.remove('pinch-hover');
+        }
+        // 进入新标题
+        this.pinchHeaderMap.set(handIndex, hitHeader);
+        const newHeader = this.groupHeaders.get(hitHeader);
+        newHeader?.classList.add('pinch-hover');
+      }
+      return true;
+    } else if (currentHeaderLevel !== undefined) {
+      // 离开标题区域
+      const prevHeader = this.groupHeaders.get(currentHeaderLevel);
+      prevHeader?.classList.remove('pinch-hover');
+      this.pinchHeaderMap.delete(handIndex);
+    }
+
+    // 检查标签碰撞
     const currentTabId = this.pinchHandMap.get(handIndex);
     const hitTab = this.detectCollision(position);
 
@@ -338,11 +418,21 @@ export class PaperTabs {
 
   /**
    * 处理捏合手势结束
-   * @returns 是否实际处理了该手（即手之前在标签页上）
+   * @returns 是否实际处理了该手（即手之前在标签页或标题上）
    */
   onPinchEnd(handIndex: number): boolean {
-    const tabId = this.pinchHandMap.get(handIndex);
+    // 检查是否在分组标题上
+    const headerLevel = this.pinchHeaderMap.get(handIndex);
+    if (headerLevel !== undefined) {
+      const headerEl = this.groupHeaders.get(headerLevel);
+      headerEl?.classList.remove('pinch-hover');
+      this.toggleGroup(headerLevel);
+      this.pinchHeaderMap.delete(handIndex);
+      return true;
+    }
 
+    // 检查是否在标签上
+    const tabId = this.pinchHandMap.get(handIndex);
     if (tabId) {
       const tab = this.tabs.get(tabId);
       tab?.getElement().classList.remove('pinch-hover');
@@ -352,18 +442,37 @@ export class PaperTabs {
       this.selectTab(tabId);
 
       this.pinchHandMap.delete(handIndex);
-      return true;  // 确实处理了该手
+      return true;
     }
-    return false;  // 该手之前不在标签页上，未处理
+    return false;
   }
 
   /**
-   * 检测碰撞
+   * 检测与分组标题的碰撞
+   * @returns 命中的分组等级，未命中返回null
+   */
+  private detectHeaderCollision(position: { x: number; y: number }): number | null {
+    for (const [level, headerEl] of this.groupHeaders) {
+      const rect = headerEl.getBoundingClientRect();
+      if (
+        position.x >= rect.left &&
+        position.x <= rect.right &&
+        position.y >= rect.top &&
+        position.y <= rect.bottom
+      ) {
+        return level;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 检测与标签的碰撞
    */
   private detectCollision(position: { x: number; y: number }): TabButton | null {
     for (const tab of this.tabs.values()) {
       const rect = tab.getBoundingRect();
-      
+
       if (
         position.x >= rect.left &&
         position.x <= rect.right &&
@@ -419,7 +528,10 @@ export class PaperTabs {
     this.tabs.forEach(tab => tab.destroy());
     this.tabs.clear();
     this.pinchHandMap.clear();
+    this.pinchHeaderMap.clear();
     this.groupContainers.clear();
+    this.groupHeaders.clear();
+    this.collapsedGroups.clear();
     this.homeContainer = null;
     this.element.remove();
   }

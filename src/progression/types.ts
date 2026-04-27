@@ -5,23 +5,17 @@
  */
 
 /**
- * 玩家等级枚举（七阶玉石体系）
+ * 玩家等级枚举（四阶体系）
  */
 export enum PlayerLevel {
   /** 初入 - 初始等级 */
   NOVICE = 1,
   /** 学徒 */
   APPRENTICE = 2,
-  /** 工匠 */
-  CRAFTSMAN = 3,
   /** 匠人 */
-  ARTISAN = 4,
-  /** 专家 */
-  EXPERT = 5,
-  /** 大师 */
-  MASTER = 6,
+  ARTISAN = 3,
   /** 宗师 */
-  GRANDMASTER = 7
+  GRANDMASTER = 4
 }
 
 /**

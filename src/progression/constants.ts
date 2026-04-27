@@ -7,7 +7,7 @@
 import { PlayerLevel, type LevelConfig, type ExpRewardConfig } from './types.js';
 
 // =====================================================
-// 等级配置（七阶体系，每级200经验）
+// 等级配置（四阶体系，每级200经验）
 // =====================================================
 
 /** 等级配置映射表 */
@@ -26,38 +26,17 @@ export const LEVEL_CONFIG_MAP: Record<PlayerLevel, LevelConfig> = {
     icon: 'sprout',
     color: '#66BB6A'
   },
-  [PlayerLevel.CRAFTSMAN]: {
-    level: PlayerLevel.CRAFTSMAN,
-    name: '工匠',
-    threshold: 400,
-    icon: 'compass',
-    color: '#42A5F5'
-  },
   [PlayerLevel.ARTISAN]: {
     level: PlayerLevel.ARTISAN,
     name: '匠人',
-    threshold: 600,
+    threshold: 400,
     icon: 'hammer',
     color: '#EF5350'
-  },
-  [PlayerLevel.EXPERT]: {
-    level: PlayerLevel.EXPERT,
-    name: '专家',
-    threshold: 800,
-    icon: 'gem',
-    color: '#AB47BC'
-  },
-  [PlayerLevel.MASTER]: {
-    level: PlayerLevel.MASTER,
-    name: '大师',
-    threshold: 1000,
-    icon: 'crown',
-    color: '#FFA726'
   },
   [PlayerLevel.GRANDMASTER]: {
     level: PlayerLevel.GRANDMASTER,
     name: '宗师',
-    threshold: 1200,
+    threshold: 600,
     icon: 'star',
     color: '#FFD700'
   }
@@ -144,7 +123,7 @@ export const DEFAULT_PAPER_REQUIRED_LEVEL = PlayerLevel.NOVICE;
 /** 文献难度等级映射
  * novice     → 初入(Lv.1)
  * apprentice → 学徒(Lv.2)
- * master     → 匠人(Lv.4)
+ * master     → 匠人(Lv.3)
  */
 export const PAPER_DIFFICULTY_LEVELS = {
   novice: PlayerLevel.NOVICE,

@@ -125,7 +125,7 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-/* 分组标题 - 徽章式，纯视觉分隔，不可点击 */
+/* 分组标题 - 可点击折叠/展开 */
 .tab-group-header {
   display: flex;
   align-items: center;
@@ -138,8 +138,38 @@
   font-size: 11px;
   font-weight: 600;
   color: #64748b;
-  pointer-events: none;
+  cursor: pointer;
   user-select: none;
+  transition: background 0.2s ease, opacity 0.2s ease;
+  pointer-events: auto;
+}
+
+.tab-group-header:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* 捏合手势在分组标题上的悬停效果 */
+.tab-group-header.pinch-hover {
+  background: rgba(0, 0, 0, 0.12);
+  transform: scale(1.02);
+}
+
+/* 折叠状态的分组标题 */
+.tab-group-header.collapsed {
+  opacity: 0.7;
+}
+
+/* 折叠指示器 */
+.tab-group-header .group-toggle {
+  font-size: 10px;
+  width: 12px;
+  text-align: center;
+  transition: transform 0.2s ease;
+  color: #94a3b8;
+}
+
+.tab-group-header.collapsed .group-toggle {
+  transform: rotate(0deg);
 }
 
 .tab-group-header .group-icon {
@@ -151,6 +181,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow: hidden;
+  max-height: 500px;
+  opacity: 1;
+  transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.25s ease;
+}
+
+/* 折叠状态的内容容器 */
+.tab-group-content.collapsed {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+  gap: 0;
 }
 
 /* 分组容器间距 */

@@ -241,7 +241,7 @@ export class ExperienceBar {
   }
   
   /**
-   * 获取等级图标SVG（七阶体系）
+   * 获取等级图标SVG（四阶体系）
    */
   private getLevelIconSvg(level: PlayerLevel): string {
     const iconSize = 14;
@@ -269,14 +269,6 @@ export class ExperienceBar {
             <path d="M8 15h5"/>
           </svg>
         `;
-      case PlayerLevel.CRAFTSMAN:
-        // 罗盘图标（工匠）
-        return `
-          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/>
-          </svg>
-        `;
       case PlayerLevel.ARTISAN:
         // 锤子图标（匠人）
         return `
@@ -284,22 +276,6 @@ export class ExperienceBar {
             <path d="M15 12l-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/>
             <path d="M17.64 15L22 10.64"/>
             <path d="M20.91 11.7l-1.25-1.25c-.6-.6-.93-1.4-.93-2.25V7.86c0-.55-.45-1-1-1H16.14c-.85 0-1.65-.33-2.25-.93L12.64 4.68"/>
-          </svg>
-        `;
-      case PlayerLevel.EXPERT:
-        // 宝石图标（专家）
-        return `
-          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 3h12l4 6-10 13L2 9z"/>
-            <path d="M11 3L8 9l4 13 4-13-3-6"/>
-            <path d="M2 9h20"/>
-          </svg>
-        `;
-      case PlayerLevel.MASTER:
-        // 皇冠图标（大师）
-        return `
-          <svg width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
           </svg>
         `;
       case PlayerLevel.GRANDMASTER:
