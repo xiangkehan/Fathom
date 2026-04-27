@@ -11,6 +11,7 @@ import type { GroupingConfig, LevelConfig } from '../../../paper/types.js';
 
 import type { Emitter } from 'mitt';
 import type { Events } from '../../../src/core/EventBus.js';
+import { ExperienceManager } from '../../../src/progression/ExperienceManager.js';
 
 export interface PaperTabsOptions {
   container: HTMLElement;
@@ -43,6 +44,9 @@ export class PaperTabs {
   private pinchHandMap: Map<number, string> = new Map(); // handIndex -> tabId
   private pinchHeaderMap: Map<number, number> = new Map(); // handIndex -> level
 
+  // 等级锁：tabId -> requiredLevel
+  private tabRequiredLevels = new Map<string, number>();
+
   constructor(options: PaperTabsOptions) {
     this.container = options.container;
     this.onTabChange = options.onTabChange;
@@ -51,6 +55,33 @@ export class PaperTabs {
 
     this.element = this.createElement();
     this.container.appendChild(this.element);
+
+    // 监听调试解锁模式切换，重新更新标签锁定状态
+    this.setupDebugListeners();
+  }
+
+  /**
+   * 设置调试监听
+   * 当调试解锁模式切换时重新更新标签锁定状态
+   */
+  private setupDebugListeners(): void {
+    this.eventBus?.on('progression:debug:unlock:changed', () => {
+      this.updateTabLockStates();
+    });
+  }
+
+  /**
+   * 更新所有标签的锁定状态
+   * 根据当前玩家等级和调试模式重新计算
+   */
+  private updateTabLockStates(): void {
+    const experienceManager = ExperienceManager.getInstance();
+    for (const [tabId, requiredLevel] of this.tabRequiredLevels) {
+      const tab = this.tabs.get(tabId);
+      if (!tab) continue;
+      const isLocked = !experienceManager.canAccessPaper(requiredLevel);
+      tab.setLocked(isLocked);
+    }
   }
 
   /**
@@ -192,7 +223,7 @@ export class PaperTabs {
 
   /**
    * 添加文献标签
-   * 根据 requiredLevel 放入对应分组
+   * 根据 requiredLevel 放入对应分组，并应用等级锁
    */
   addTab(data: TabData): TabButton {
     // 如果已存在，返回现有标签
@@ -200,8 +231,19 @@ export class PaperTabs {
       return this.tabs.get(data.id)!;
     }
 
+    // 判断标签是否锁定
+    const requiredLevel = data.requiredLevel ?? 1;
+    const experienceManager = ExperienceManager.getInstance();
+    const isLocked = !experienceManager.canAccessPaper(requiredLevel);
+
+    // 保存等级信息用于后续动态更新
+    if (!data.isHome) {
+      this.tabRequiredLevels.set(data.id, requiredLevel);
+    }
+
     const tab = new TabButton({
       data,
+      locked: !data.isHome && isLocked,
       onClick: (tabId) => this.selectTab(tabId),
       onHover: (tabId, isHovering) => {
         if (isHovering) {
@@ -243,9 +285,19 @@ export class PaperTabs {
 
   /**
    * 选中标签
+   * 若标签处于锁定状态，则忽略选中请求
    */
   selectTab(tabId: string): void {
     if (this.currentTabId === tabId) return;
+
+    const targetTab = this.tabs.get(tabId);
+    if (!targetTab) return;
+
+    // 拦截锁定标签的选中
+    if (targetTab.isLocked()) {
+      console.log(`[PaperTabs] 标签 ${tabId} 已锁定，无法选中`);
+      return;
+    }
 
     // 取消之前选中的标签
     if (this.currentTabId) {
@@ -254,15 +306,12 @@ export class PaperTabs {
     }
 
     // 选中新标签
-    const newTab = this.tabs.get(tabId);
-    if (newTab) {
-      newTab.setSelected(true);
-      this.currentTabId = tabId;
+    targetTab.setSelected(true);
+    this.currentTabId = tabId;
 
-      // 触发回调
-      const isHome = tabId === this.homeTabId;
-      this.onTabChange?.(tabId, isHome);
-    }
+    // 触发回调
+    const isHome = tabId === this.homeTabId;
+    this.onTabChange?.(tabId, isHome);
   }
 
   /**
@@ -438,7 +487,7 @@ export class PaperTabs {
       tab?.getElement().classList.remove('pinch-hover');
       this.eventBus?.emit('paper:tab:hover:end', { tabId });
 
-      // 触发选中
+      // 触发选中（锁定标签会被selectTab内部拦截）
       this.selectTab(tabId);
 
       this.pinchHandMap.delete(handIndex);
@@ -532,6 +581,7 @@ export class PaperTabs {
     this.groupContainers.clear();
     this.groupHeaders.clear();
     this.collapsedGroups.clear();
+    this.tabRequiredLevels.clear();
     this.homeContainer = null;
     this.element.remove();
   }

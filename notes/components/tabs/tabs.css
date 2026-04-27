@@ -195,6 +195,41 @@
   gap: 0;
 }
 
+/* 锁定状态 - 降低透明度并灰度化 */
+.tab-button.is-locked {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tab-button.is-locked .tab-body {
+  background: #e2e8f0;
+  box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.tab-button.is-locked .tab-label {
+  color: #94a3b8;
+}
+
+/* 锁定状态禁用悬停效果 */
+.tab-button.is-locked:hover {
+  transform: none;
+}
+
+.tab-button.is-locked:hover .tab-body {
+  background: #e2e8f0;
+  box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* 锁定状态禁用捏合悬停效果 */
+.tab-button.is-locked.pinch-hover {
+  transform: none;
+}
+
+.tab-button.is-locked.pinch-hover .tab-body {
+  background: #e2e8f0;
+  box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.08);
+}
+
 /* 分组容器间距 */
 .tab-group {
   margin-bottom: 4px;

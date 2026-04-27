@@ -13,6 +13,7 @@ export interface TabButtonOptions {
   data: TabData;
   onClick?: (tabId: string) => void;
   onHover?: (tabId: string, isHovering: boolean) => void;
+  locked?: boolean;
 }
 
 export class TabButton {
@@ -22,11 +23,13 @@ export class TabButton {
   private onHover?: (tabId: string, isHovering: boolean) => void;
   private isSelected: boolean = false;
   private progressRing: SVGElement | null = null;
+  private locked: boolean = false;
 
   constructor(options: TabButtonOptions) {
     this.data = options.data;
     this.onClick = options.onClick;
     this.onHover = options.onHover;
+    this.locked = options.locked ?? false;
     
     this.element = this.createElement();
     this.bindEvents();
@@ -37,9 +40,10 @@ export class TabButton {
    */
   private createElement(): HTMLElement {
     const button = document.createElement('div');
-    button.className = 'tab-button';
+    button.className = `tab-button${this.locked ? ' is-locked' : ''}`;
     button.dataset.tabId = this.data.id;
     button.dataset.selected = 'false';
+    button.dataset.locked = String(this.locked);
 
     // 标签主体
     const body = document.createElement('div');
@@ -48,7 +52,7 @@ export class TabButton {
     // 图标
     const icon = document.createElement('span');
     icon.className = 'tab-icon';
-    icon.textContent = this.data.icon || (this.data.isHome ? '🏠' : '📄');
+    icon.textContent = this.locked ? '🔒' : (this.data.icon || (this.data.isHome ? '🏠' : '📄'));
 
     // 标签文字
     const label = document.createElement('span');
@@ -59,7 +63,7 @@ export class TabButton {
     body.appendChild(label);
 
     // 进度圆环（放置在标签左侧）
-    if (this.data.progress > 0) {
+    if (this.data.progress > 0 && !this.locked) {
       const progressContainer = document.createElement('div');
       progressContainer.className = 'tab-progress';
       progressContainer.innerHTML = this.createProgressRing(this.data.progress);
@@ -120,6 +124,7 @@ export class TabButton {
   private bindEvents(): void {
     // 点击事件
     this.element.addEventListener('click', () => {
+      if (this.locked) return;
       this.onClick?.(this.data.id);
     });
 
@@ -199,6 +204,45 @@ export class TabButton {
    */
   getBoundingRect(): DOMRect {
     return this.element.getBoundingClientRect();
+  }
+
+  /**
+   * 设置锁定状态
+   */
+  setLocked(locked: boolean): void {
+    if (this.locked === locked) return;
+    this.locked = locked;
+    this.element.dataset.locked = String(locked);
+
+    if (locked) {
+      this.element.classList.add('is-locked');
+    } else {
+      this.element.classList.remove('is-locked');
+    }
+
+    // 更新图标
+    const icon = this.element.querySelector('.tab-icon') as HTMLElement | null;
+    if (icon) {
+      icon.textContent = locked ? '🔒' : (this.data.icon || (this.data.isHome ? '🏠' : '📄'));
+    }
+
+    // 锁定状态隐藏进度圆环，解锁时恢复
+    const progressContainer = this.element.querySelector('.tab-progress');
+    if (locked) {
+      progressContainer?.remove();
+    } else if (this.data.progress > 0 && !progressContainer) {
+      const newProgressContainer = document.createElement('div');
+      newProgressContainer.className = 'tab-progress';
+      newProgressContainer.innerHTML = this.createProgressRing(this.data.progress);
+      this.element.appendChild(newProgressContainer);
+    }
+  }
+
+  /**
+   * 获取锁定状态
+   */
+  isLocked(): boolean {
+    return this.locked;
   }
 
   /**
