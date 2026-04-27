@@ -81,6 +81,7 @@ export class NotePanel {
     this.tabsArea.style.cssText = `
       position: relative;
       width: 0px;
+      min-width: 0px;
       height: 100%;
       pointer-events: none;
       z-index: ${Z_LAYER_PANEL_NOTE - 1};
