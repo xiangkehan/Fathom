@@ -1,16 +1,77 @@
 const { app, BrowserWindow, ipcMain, screen, Menu } = require('electron');
 const path = require('path');
+const http = require('http');
+const fs = require('fs');
 
-// 允许 file:// 协议访问摄像头和麦克风（getUserMedia）
-app.commandLine.appendSwitch('enable-features', 'MediaStreamAPI');
-app.commandLine.appendSwitch('allow-file-access-from-files');
-app.commandLine.appendSwitch('unsafely-treat-insecure-origin-as-secure', 'file://');
+// MIME 类型映射
+const mimeTypes = {
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+  '.mp3': 'audio/mpeg',
+  '.task': 'application/octet-stream',
+};
 
+function getMimeType(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  return mimeTypes[ext] || 'application/octet-stream';
+}
+
+function startStaticServer(rootDir) {
+  const server = http.createServer((req, res) => {
+    let pathname = decodeURI(req.url.split('?')[0]);
+    if (pathname === '/') pathname = '/index.html';
+
+    const filePath = path.normalize(path.join(rootDir, pathname));
+    // 安全检查：确保路径在 rootDir 内
+    if (!filePath.startsWith(path.normalize(rootDir))) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+
+    fs.readFile(filePath, (err, data) => {
+      if (err) {
+        if (err.code === 'ENOENT') {
+          res.writeHead(404);
+          res.end('Not Found');
+        } else {
+          res.writeHead(500);
+          res.end('Internal Server Error');
+        }
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': getMimeType(filePath) });
+      res.end(data);
+    });
+  });
+
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const port = server.address().port;
+      console.log(`[Electron] 静态服务器启动: http://127.0.0.1:${port}`);
+      resolve({ server, port });
+    });
+  });
+}
+
+let staticServer = null;
 let mainWindow;
 
-function createWindow() {
+async function createWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width, height } = primaryDisplay.workAreaSize;
+
+  // 启动本地静态服务器提供 dist/ 文件，使 getUserMedia 在 localhost 下正常工作
+  const { server, port } = await startStaticServer(path.join(__dirname, '..', 'dist'));
+  staticServer = server;
 
   mainWindow = new BrowserWindow({
     width: Math.min(1600, width * 0.9),
@@ -24,8 +85,6 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
-      allowRunningInsecureContent: true,
-      webSecurity: false,
     },
     show: false,
     backgroundColor: '#1a1a2e',
@@ -35,8 +94,8 @@ function createWindow() {
   mainWindow.setMenu(null);
   Menu.setApplicationMenu(null);
 
-  // 加载本地构建文件（dist/ 与 electron/ 同级）
-  mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  // 通过本地 HTTP 服务器加载页面，解决 file:// 协议下 getUserMedia 被阻止的问题
+  mainWindow.loadURL(`http://127.0.0.1:${port}/index.html`);
 
   // 开发工具（可选）
   // mainWindow.webContents.openDevTools();
@@ -46,34 +105,31 @@ function createWindow() {
     mainWindow.focus();
   });
 
-  // 处理摄像头/麦克风权限请求
+  // 处理摄像头/麦克风权限请求（localhost 下通常自动允许，但显式处理更稳妥）
   const session = mainWindow.webContents.session;
 
-  // 权限检查处理器
-  session.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
-    if (permission === 'media' || permission === 'mediaKeySystem') {
-      return true;
-    }
-    return false;
-  });
+  session.setPermissionCheckHandler(() => true);
 
-  // 权限请求处理器
   session.setPermissionRequestHandler((webContents, permission, callback) => {
-    if (permission === 'media' || permission === 'mediaKeySystem') {
-      callback(true);
-    } else {
-      callback(false);
-    }
+    callback(true);
   });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
+    if (staticServer) {
+      staticServer.close();
+      staticServer = null;
+    }
   });
 }
 
 app.whenReady().then(createWindow);
 
 app.on('window-all-closed', () => {
+  if (staticServer) {
+    staticServer.close();
+    staticServer = null;
+  }
   if (process.platform !== 'darwin') {
     app.quit();
   }
