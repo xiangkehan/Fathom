@@ -58,7 +58,7 @@ export class HandTracker {
     try {
       // 使用本地 WASM 文件避免网络问题
       const vision = await FilesetResolver.forVisionTasks(
-        '/node_modules/@mediapipe/tasks-vision/wasm'
+        './wasm'
       );
 
       this.landmarker = await HandLandmarker.createFromOptions(vision, {

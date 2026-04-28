@@ -4,6 +4,7 @@ import { createNfcBridgePlugin } from './nfc-bridge/index.js';
 import { createPaperReloadPlugin } from './vite-plugins/paper-reload.js';
 
 export default defineConfig({
+  base: './',
   server: {
     host: true,
     port: 5175,

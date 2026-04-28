@@ -33,7 +33,7 @@ export class AudioPlayer {
 
     // 创建音频元素
     this.audio = document.createElement('audio');
-    this.audio.src = '/bgm.mp3';
+    this.audio.src = './bgm.mp3';
     this.audio.loop = true;
     this.audio.preload = 'auto';
     this.audio.volume = 0.6;

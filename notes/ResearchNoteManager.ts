@@ -631,7 +631,7 @@ export class ResearchNoteManager {
 
     for (const point of screenPoints) {
       const marker = document.createElement('img');
-      marker.src = '/assets/animations/sparkle.svg';
+      marker.src = './assets/animations/sparkle.svg';
       marker.style.cssText = `
         position: fixed;
         left: ${point.x}px;
