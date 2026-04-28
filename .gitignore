@@ -29,3 +29,6 @@ data/backups/
 public/wasm/
 public/models/
 public/data/
+
+# Electron 构建输出
+dist-electron/
