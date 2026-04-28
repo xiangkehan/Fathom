@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+  <!-- 滤镜：黄色外发光 -->
+  <defs>
+    <filter id="yellowGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 建筑缩略图图标内容模板（定义一次，下面复用） -->
+  <defs>
+    <g id="building-icon">
+      <!-- 屋顶 -->
+      <path d="M25,35 L50,15 L75,35" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- 楼身 -->
+      <rect x="25" y="35" width="50" height="55" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+      <!-- 窗户 -->
+      <rect x="35" y="48" width="8" height="8" rx="1" fill="rgba(255,255,255,0.2)"/>
+      <rect x="55" y="48" width="8" height="8" rx="1" fill="rgba(255,255,255,0.2)"/>
+      <rect x="35" y="65" width="8" height="8" rx="1" fill="rgba(255,255,255,0.2)"/>
+      <rect x="55" y="65" width="8" height="8" rx="1" fill="rgba(255,255,255,0.2)"/>
+    </g>
+  </defs>
+
+  <!-- 左侧卡片 -->
+  <g transform="translate(70, 110)" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.075;0.25;0.275;0.6;0.7;0.75;0.9;1"
+      values="0;1;1;0.5;0.5;0;0;0;0"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.6;0.7;0.9;1" values="50 50;50 50;50 50;50 50;50 50"/>
+      <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.6;0.7;0.9;1" values="1 1;1 1;0.9 0.9;0.9 0.9;1 1"/>
+      <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.6;0.7;0.9;1" values="-50 -50;-50 -50;-50 -50;-50 -50;-50 -50"/>
+      <rect width="100" height="100" rx="8" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+      <use href="#building-icon"/>
+    </g>
+  </g>
+
+  <!-- 中间卡片 -->
+  <g transform="translate(190, 110)" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.075;0.75;0.9;1" values="0;1;1;0;0"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.25;0.3;0.75;0.9;1" values="50 50;50 50;50 50;50 50;50 50;50 50"/>
+      <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.25;0.3;0.75;0.9;1" values="1 1;1 1;1.05 1.05;1.05 1.05;1 1;1 1"/>
+      <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.25;0.3;0.75;0.9;1" values="-50 -50;-50 -50;-50 -50;-50 -50;-50 -50;-50 -50"/>
+      <!-- 黄色发光层（在卡片背后） -->
+      <rect x="-10" y="-10" width="120" height="120" rx="12" fill="rgba(251,191,36,0.4)" filter="url(#yellowGlow)" opacity="0">
+        <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+          keyTimes="0;0.25;0.3;0.75;0.9;1" values="0;0;1;1;0;0"/>
+      </rect>
+      <!-- 卡片边框 -->
+      <rect width="100" height="100" rx="8" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2">
+        <animate attributeName="stroke" dur="4s" repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0;0.5;0.9;1" values="rgba(255,255,255,0.2);#22c55e;rgba(255,255,255,0.2);rgba(255,255,255,0.2)"/>
+      </rect>
+      <use href="#building-icon"/>
+    </g>
+  </g>
+
+  <!-- 右侧卡片 -->
+  <g transform="translate(310, 110)" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.075;0.25;0.275;0.6;0.7;0.75;0.9;1"
+      values="0;1;1;0.5;0.5;0;0;0;0"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.6;0.7;0.9;1" values="50 50;50 50;50 50;50 50;50 50"/>
+      <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.6;0.7;0.9;1" values="1 1;1 1;0.9 0.9;0.9 0.9;1 1"/>
+      <animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.6;0.7;0.9;1" values="-50 -50;-50 -50;-50 -50;-50 -50;-50 -50"/>
+      <rect width="100" height="100" rx="8" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+      <use href="#building-icon"/>
+    </g>
+  </g>
+
+  <!-- 黄色四角取景框 -->
+  <g transform="translate(190, 110)" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.075;0.75;0.9;1" values="0;1;1;0;0"/>
+    <!-- 左上角 -->
+    <g transform="translate(0,0)">
+      <path d="M0,0 L8,0 L0,8 Z" fill="#fbbf24">
+        <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0;0.5;0.9;1" values="#fbbf24;#22c55e;#fbbf24;#fbbf24"/>
+        <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+          keyTimes="0;0.25;0.2875;0.3;0.9;1" values="1 1;1 1;0.8 0.8;1 1;1 1;1 1"/>
+      </path>
+    </g>
+    <!-- 右上角 -->
+    <g transform="translate(100,0)">
+      <path d="M0,0 L-8,0 L0,8 Z" fill="#fbbf24">
+        <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0;0.5;0.9;1" values="#fbbf24;#22c55e;#fbbf24;#fbbf24"/>
+        <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+          keyTimes="0;0.25;0.2875;0.3;0.9;1" values="1 1;1 1;0.8 0.8;1 1;1 1;1 1"/>
+      </path>
+    </g>
+    <!-- 左下角 -->
+    <g transform="translate(0,100)">
+      <path d="M0,0 L8,0 L0,-8 Z" fill="#fbbf24">
+        <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0;0.5;0.9;1" values="#fbbf24;#22c55e;#fbbf24;#fbbf24"/>
+        <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+          keyTimes="0;0.25;0.2875;0.3;0.9;1" values="1 1;1 1;0.8 0.8;1 1;1 1;1 1"/>
+      </path>
+    </g>
+    <!-- 右下角 -->
+    <g transform="translate(100,100)">
+      <path d="M0,0 L-8,0 L0,-8 Z" fill="#fbbf24">
+        <animate attributeName="fill" dur="4s" repeatCount="indefinite" calcMode="discrete"
+          keyTimes="0;0.5;0.9;1" values="#fbbf24;#22c55e;#fbbf24;#fbbf24"/>
+        <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+          keyTimes="0;0.25;0.2875;0.3;0.9;1" values="1 1;1 1;0.8 0.8;1 1;1 1;1 1"/>
+      </path>
+    </g>
+  </g>
+
+  <!-- 白色圆点 -->
+  <circle cx="240" cy="260" r="7" fill="white" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.125;0.75;0.9;1" values="0;1;1;0;0"/>
+    <animate attributeName="cy" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.125;0.225;0.9;1" values="260;260;160;160;260"/>
+  </circle>
+
+  <!-- 比耶手势（✌️） -->
+  <text x="360" y="220" text-anchor="middle" dominant-baseline="central" font-size="48" fill="#22c55e" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.375;0.45;0.75;0.9;1" values="0;0;1;1;0;0"/>
+    <animateTransform attributeName="transform" type="rotate" dur="4s" repeatCount="indefinite" additive="sum"
+      keyTimes="0;0.375;0.4;0.425;0.45;0.9;1"
+      values="0;0;5;-5;0;0;0"/>
+    ✌️
+  </text>
+
+  <!-- 白色快门闪光圆环 -->
+  <circle cx="360" cy="220" r="0" fill="none" stroke="white" stroke-width="4" opacity="0">
+    <animate attributeName="r" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.45;0.525;0.9;1" values="0;0;60;0;0"/>
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.45;0.5;0.525;1" values="0;0;1;0;0"/>
+  </circle>
+
+  <!-- 白色全屏闪光 -->
+  <rect x="0" y="0" width="480" height="320" fill="white" opacity="0" pointer-events="none">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.45;0.475;0.525;1" values="0;0;1;0;0"/>
+  </rect>
+
+  <!-- 绿色对勾 -->
+  <g transform="translate(240, 160)" opacity="0">
+    <animate attributeName="opacity" dur="4s" repeatCount="indefinite"
+      keyTimes="0;0.5;0.6;0.625;0.65;0.75;0.9;1"
+      values="0;1;1;0.5;1;1;0;0"/>
+    <g>
+      <animateTransform attributeName="transform" type="scale" dur="4s" repeatCount="indefinite" additive="sum"
+        keyTimes="0;0.5;0.575;0.9;1" values="0.8 0.8;0.8 0.8;1 1;1 1;0.8 0.8"/>
+      <path d="M -16 -2 L -6 10 L 18 -14" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

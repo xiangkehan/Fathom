@@ -1,0 +1,91 @@
+<svg viewBox="0 0 480 320" width="480" height="320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fafbfc"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="pullGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.2"/>
+    </linearGradient>
+    <radialGradient id="trailGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e74c3c" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#e74c3c" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="rgba(0,0,0,0.12)"/>
+    </filter>
+    <clipPath id="tabClip">
+      <rect x="20" y="90" width="20" height="140" rx="16" ry="16"/>
+    </clipPath>
+  </defs>
+
+  <!-- 笔记面板 -->
+  <g>
+    <!-- 主内容区 -->
+    <rect x="40" y="90" width="180" height="140" rx="16" ry="16" fill="url(#panelGrad)" filter="url(#softShadow)"/>
+    <!-- 左侧标签窄条 -->
+    <rect x="20" y="90" width="20" height="140" fill="rgba(0,0,0,0.04)" clip-path="url(#tabClip)"/>
+    <!-- 面板头部 -->
+    <path d="M40,106 A16,16 0 0 1 56,90 L220,90 L220,130 L40,130 Z" fill="url(#headerGrad)"/>
+    <!-- 研究笔记标题 -->
+    <text x="130" y="115" text-anchor="middle" font-size="15" font-weight="600" fill="#1e293b">研究笔记</text>
+
+    <!-- 面板显隐与位移动画：从右侧向左滑入 -->
+    <animate attributeName="opacity" values="0;0;0.5;1;1;0" keyTimes="0;0.1714;0.4;0.5429;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="180,0;180,0;180,0;0,0;0,0;0,0" keyTimes="0;0.1714;0.4;0.5429;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- 交互元素组：整体围绕原点弹出缩放 -->
+  <g transform="translate(260,160)">
+    <g>
+      <animateTransform attributeName="transform" type="scale" values="0;1.2;1;1;1" keyTimes="0;0.0429;0.0857;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+      <g transform="translate(-260,-160)">
+
+        <!-- 蓝色渐变贝塞尔连线 -->
+        <path d="M260,160 Q300,190 340,160" stroke="url(#pullGrad)" stroke-width="4" fill="none" stroke-linecap="round">
+          <animate attributeName="d" values="M260,160 Q300,190 340,160;M260,160 Q300,190 340,160;M260,160 Q300,190 340,160;M260,160 Q240,165 220,160;M260,160 Q240,165 220,160;M260,160 Q300,190 340,160" keyTimes="0;0.0857;0.1714;0.4;0.7143;1" dur="3.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.7143;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- 可拖拽白球 -->
+        <circle cx="340" cy="160" r="16" fill="white" stroke="#2563eb" stroke-width="3" filter="url(#softShadow)">
+          <animate attributeName="cx" values="340;340;340;220;220;340" keyTimes="0;0.0857;0.1714;0.4;0.7143;1" dur="3.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.7143;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- 白色大圆原点 + 书籍图标 -->
+        <g transform="translate(260,160)">
+          <g>
+            <circle r="20" fill="white" filter="url(#softShadow)"/>
+            <svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.8857;0.999;1" dur="3.5s" repeatCount="indefinite"/>
+          </g>
+        </g>
+
+        <!-- 伸出食指手势（☝️） -->
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="380,160;380,160;340,160;220,160;220,160;220,160;380,160" keyTimes="0;0.0857;0.1714;0.4;0.7143;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+          <text text-anchor="middle" dominant-baseline="central" font-size="32" fill="#e74c3c">
+            <animate attributeName="opacity" values="1;1;0;1;0;0" keyTimes="0;0.7143;0.7714;0.8286;0.8857;1" dur="3.5s" repeatCount="indefinite"/>
+            ☝️
+          </text>
+          <!-- 淡蓝色加载环（保持旋转） -->
+          <circle r="22" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="28 88" opacity="0">
+            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4;0.401;0.543;0.544;1" dur="3.5s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+      </g>
+    </g>
+  </g>
+</svg>
