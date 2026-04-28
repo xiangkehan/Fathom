@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "copy-electron-assets": "node scripts/copy-electron-assets.js"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^0.10.3",

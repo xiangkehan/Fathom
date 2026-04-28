@@ -24,3 +24,8 @@ pnpm-debug.log*
 
 # 数据备份目录
 data/backups/
+
+# Electron 打包运行时复制的大文件（通过 scripts/copy-electron-assets.js 生成）
+public/wasm/
+public/models/
+public/data/
