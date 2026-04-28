@@ -17,9 +17,10 @@ export class NfcBridge {
    * 建立 WebSocket 连接
    */
   connect(): void {
-    // 在 Electron file:// 协议下跳过 WebSocket 连接
+    // 在 Electron file:// 协议下跳过 WebSocket 连接，但显示配对按钮
     if (window.location.protocol === 'file:') {
       console.log('[NfcBridge] 检测到本地文件协议，跳过 WebSocket 连接');
+      this.ui.showPairButton();
       return;
     }
 

@@ -74,7 +74,7 @@ export class NfcBridgeUI {
   /**
    * 显示左上角配对按钮
    */
-  private showPairButton(): void {
+  showPairButton(): void {
     if (this.pairBtn) {
       this.pairBtn.style.display = '';
     }
@@ -84,7 +84,10 @@ export class NfcBridgeUI {
    * 点击按钮后打开弹窗
    */
   private openToast(): void {
-    if (!this.lastContent) return;
+    if (!this.lastContent) {
+      alert('NFC 配对功能请使用浏览器版本访问\n桌面版暂不支持 NFC 桥接');
+      return;
+    }
     this.showToast(this.lastContent);
   }
 
