@@ -1184,9 +1184,9 @@ export class ResearchNoteManager {
    * 等待500ms动画完成后显示研究笔记并更新题目状态
    */
   private onPhotoCompleted(blankId: string): void {
-    setTimeout(() => {
-      // 1. 显示研究笔记面板
-      this.noteManager.openNotes();
+    setTimeout(async () => {
+      // 1. 显示研究笔记面板（等待动画完成）
+      await this.noteManager.openNotes();
 
       // 2. 更新题目状态为已完成
       this.researchPanel?.updateBlankAnswer(blankId, true);
@@ -1201,7 +1201,7 @@ export class ResearchNoteManager {
         );
       }
 
-      // 4. 发放经验动画（拍照题固定经验）
+      // 4. 发放经验动画（拍照题固定经验，等待笔记打开后再生成）
       this.emitExpReward(blankId, CAMERA_COMPLETION_EXP);
 
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
@@ -1213,9 +1213,9 @@ export class ResearchNoteManager {
    * 等待1000ms动画完成后显示研究笔记并更新题目状态
    */
   private onSketchCompleted(blankId: string): void {
-    setTimeout(() => {
-      // 1. 显示研究笔记面板
-      this.noteManager.openNotes();
+    setTimeout(async () => {
+      // 1. 显示研究笔记面板（等待动画完成）
+      await this.noteManager.openNotes();
 
       // 2. 更新题目状态为已完成
       this.researchPanel?.updateBlankAnswer(blankId, true);
@@ -1230,7 +1230,7 @@ export class ResearchNoteManager {
         );
       }
 
-      // 4. 发放经验动画（素描题固定经验）
+      // 4. 发放经验动画（素描题固定经验，等待笔记打开后再生成）
       this.emitExpReward(blankId, SKETCH_COMPLETION_EXP);
 
       console.log(`[ResearchNoteManager] 素描题已完成，笔记已弹出: ${blankId}`);
