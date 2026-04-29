@@ -215,6 +215,13 @@ export class VirtualHand2D {
    * 渲染手部数据
    */
   private render(data: HandData): void {
+    // 实时检测容器尺寸变化（页面缩放等场景可能不触发 resize）
+    const currentWidth = this.container.clientWidth;
+    const currentHeight = this.container.clientHeight;
+    if (currentWidth !== this.width || currentHeight !== this.height) {
+      this.onResize();
+    }
+
     const { landmarks, handedness } = data;
     const now = Date.now();
 

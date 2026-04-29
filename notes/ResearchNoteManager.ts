@@ -1201,8 +1201,10 @@ export class ResearchNoteManager {
         );
       }
 
-      // 4. 发放经验动画（拍照题固定经验，等待笔记打开后再生成）
-      this.emitExpReward(blankId, CAMERA_COMPLETION_EXP);
+      // 4. 等待笔记面板DOM稳定后再发放经验动画
+      requestAnimationFrame(() => {
+        this.emitExpReward(blankId, CAMERA_COMPLETION_EXP);
+      });
 
       console.log(`[ResearchNoteManager] 拍照题已完成，笔记已弹出: ${blankId}`);
     }, 500); // 等待反馈动画完成
@@ -1230,8 +1232,10 @@ export class ResearchNoteManager {
         );
       }
 
-      // 4. 发放经验动画（素描题固定经验，等待笔记打开后再生成）
-      this.emitExpReward(blankId, SKETCH_COMPLETION_EXP);
+      // 4. 等待笔记面板DOM稳定后再发放经验动画
+      requestAnimationFrame(() => {
+        this.emitExpReward(blankId, SKETCH_COMPLETION_EXP);
+      });
 
       console.log(`[ResearchNoteManager] 素描题已完成，笔记已弹出: ${blankId}`);
     }, 1000); // 等待完成动画（与SketchTool中的延迟一致）
