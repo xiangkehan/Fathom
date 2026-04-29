@@ -348,6 +348,9 @@ export class VirtualHand2D {
     
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.scale(dpr, dpr);
+
+    // 同步更新捏合指示器尺寸
+    this.pinchIndicator.updateSize(this.width, this.height);
   }
 
   /**

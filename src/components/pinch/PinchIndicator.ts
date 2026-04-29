@@ -105,6 +105,15 @@ export class PinchIndicator {
   }
   
   /**
+   * 更新画布尺寸
+   */
+  updateSize(width: number, height: number): void {
+    this.width = width;
+    this.height = height;
+    this.trail.updateSize(width, height);
+  }
+
+  /**
    * 获取手部颜色
    */
   private getColor(gesture: HandGestureState): string {

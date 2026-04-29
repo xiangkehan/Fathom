@@ -18,6 +18,14 @@ export class PinchTrail implements PinchEffect {
   ) {}
   
   /**
+   * 更新画布尺寸
+   */
+  updateSize(width: number, height: number): void {
+    this.width = width;
+    this.height = height;
+  }
+
+  /**
    * 更新拖尾轨迹
    */
   update(gesture: HandGestureState, now: number): void {
