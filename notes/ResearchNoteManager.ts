@@ -960,7 +960,14 @@ export class ResearchNoteManager {
    * 返回 true 表示提交成功，false 表示提交失败（触发弹回）
    */
   private handleMeasurementSubmit(blankId: string, _value: number): boolean {
-    if (!this.currentRulerConfig || !this.currentEndpointPositions) return false;
+    if (!this.currentRulerConfig || !this.currentEndpointPositions) {
+      console.log('[ResearchNoteManager] 测量结果不合格: 缺少测量配置或端点位置', {
+        blankId,
+        hasRulerConfig: !!this.currentRulerConfig,
+        hasEndpointPositions: !!this.currentEndpointPositions
+      });
+      return false;
+    }
 
     const { endpointA, endpointB } = this.currentEndpointPositions;
     const points = this.currentRulerConfig.points;
