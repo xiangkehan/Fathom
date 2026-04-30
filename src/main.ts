@@ -317,7 +317,21 @@ class App {
   private async startCamera(): Promise<void> {
     if (this.stream) return;
 
+    // 检查 API 可用性
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      const msg = '当前环境不支持摄像头访问 (navigator.mediaDevices 不可用)';
+      console.error('[App]', msg);
+      alert(msg);
+      throw new Error(msg);
+    }
+
     try {
+      // 先尝试枚举设备，帮助诊断
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(d => d.kind === 'videoinput');
+      console.log('[App] 检测到摄像头设备:', videoDevices.map(d => d.label || '未命名设备'));
+
+      // 尝试获取摄像头流
       this.stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 640 },
@@ -334,9 +348,47 @@ class App {
       });
 
       console.log('[App] 摄像头已启动');
-    } catch (error) {
+    } catch (error: any) {
       console.error('[App] 启动摄像头失败:', error);
-      alert('无法访问摄像头，请检查权限设置');
+      console.error('[App] 错误名称:', error?.name);
+      console.error('[App] 错误消息:', error?.message);
+
+      let msg = '无法访问摄像头';
+      const name = error?.name || '';
+      const message = error?.message || '';
+
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        msg = '摄像头权限被拒绝。\n\n如果是桌面版应用，请检查 Windows 设置中的相机隐私权限是否开启。';
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        msg = '未找到摄像头设备，请确认摄像头已连接。';
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        msg = '摄像头被其他应用占用，请关闭其他使用摄像头的程序后重试。';
+      } else if (name === 'OverconstrainedError') {
+        msg = '摄像头不支持指定的分辨率，尝试降低分辨率...';
+        // 尝试用更低分辨率重试
+        try {
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 320, height: 240 }
+          });
+          const videoElement = document.getElementById('input-video') as HTMLVideoElement;
+          videoElement.srcObject = this.stream;
+          await new Promise<void>((resolve) => {
+            videoElement.onloadeddata = () => resolve();
+          });
+          console.log('[App] 摄像头已启动（低分辨率）');
+          return;
+        } catch (e) {
+          msg = '摄像头分辨率不匹配且低分辨率也失败。';
+        }
+      } else if (name === 'TypeError') {
+        msg = '摄像头参数错误: ' + message;
+      } else if (name === 'AbortError') {
+        msg = '摄像头请求被中止。';
+      } else {
+        msg = '摄像头访问失败: ' + (error?.name || '未知错误') + ' - ' + (error?.message || '');
+      }
+
+      alert(msg);
       throw error;
     }
   }
@@ -356,12 +408,20 @@ class App {
     const settingsBtn = document.getElementById('settings-btn');
     const settingsDropdown = document.querySelector('.settings-dropdown');
     const toggleCameraBtn = document.getElementById('toggle-camera-btn');
+    const toggleNotesBtn = document.getElementById('toggle-notes-btn');
     const resetBtn = document.getElementById('reset-btn');
     const debugUnlockCheckbox = document.getElementById('debug-unlock-all') as HTMLInputElement | null;
     const debugExpInput = document.getElementById('debug-exp-input') as HTMLInputElement | null;
     const debugExpSetBtn = document.getElementById('debug-exp-set');
 
     if (!settingsBtn || !settingsDropdown) return;
+
+    // 更新研究笔记按钮文本
+    const updateNotesBtnText = () => {
+      if (!toggleNotesBtn) return;
+      const isOpen = this.noteManager?.isOpen() ?? false;
+      toggleNotesBtn.textContent = isOpen ? '隐藏研究笔记' : '显示研究笔记';
+    };
 
     // 切换菜单展开/收起
     settingsBtn.addEventListener('click', (e) => {
@@ -382,6 +442,23 @@ class App {
       this.toggleCameraPreview();
       settingsDropdown.classList.remove('open');
     });
+
+    // 显示/隐藏研究笔记
+    updateNotesBtnText();
+    toggleNotesBtn?.addEventListener('click', () => {
+      if (!this.noteManager) return;
+      if (this.noteManager.isOpen()) {
+        this.noteManager.closeNotes();
+      } else {
+        this.noteManager.openNotes();
+      }
+      updateNotesBtnText();
+      settingsDropdown.classList.remove('open');
+    });
+
+    // 监听笔记状态变化，同步按钮文本
+    eventBus.on('notes:open', updateNotesBtnText);
+    eventBus.on('notes:close', updateNotesBtnText);
 
     // 重新开始
     resetBtn?.addEventListener('click', () => {
