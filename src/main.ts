@@ -420,7 +420,7 @@ class App {
     const updateNotesBtnText = () => {
       if (!toggleNotesBtn) return;
       const isOpen = this.noteManager?.isOpen() ?? false;
-      toggleNotesBtn.textContent = isOpen ? '隐藏研究笔记' : '显示研究笔记';
+      toggleNotesBtn.textContent = isOpen ? '关闭研究笔记' : '显示研究笔记';
     };
 
     // 切换菜单展开/收起
