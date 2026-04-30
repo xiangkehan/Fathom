@@ -427,6 +427,8 @@ class App {
     settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       settingsDropdown.classList.toggle('open');
+      // 菜单展开时同步更新研究笔记按钮文本
+      updateNotesBtnText();
     });
 
     // 点击外部关闭菜单
@@ -445,20 +447,20 @@ class App {
 
     // 显示/隐藏研究笔记
     updateNotesBtnText();
-    toggleNotesBtn?.addEventListener('click', () => {
+    toggleNotesBtn?.addEventListener('click', async () => {
       if (!this.noteManager) return;
       if (this.noteManager.isOpen()) {
-        this.noteManager.closeNotes();
+        await this.noteManager.closeNotes();
       } else {
-        this.noteManager.openNotes();
+        await this.noteManager.openNotes();
       }
       updateNotesBtnText();
       settingsDropdown.classList.remove('open');
     });
 
-    // 监听笔记状态变化，同步按钮文本
-    eventBus.on('notes:open', updateNotesBtnText);
-    eventBus.on('notes:close', updateNotesBtnText);
+    // 监听笔记状态变化，同步按钮文本（延迟确保异步状态更新完成）
+    eventBus.on('notes:open', () => setTimeout(updateNotesBtnText, 350));
+    eventBus.on('notes:close', () => setTimeout(updateNotesBtnText, 350));
 
     // 重新开始
     resetBtn?.addEventListener('click', () => {
