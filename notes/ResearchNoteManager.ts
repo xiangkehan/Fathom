@@ -794,9 +794,26 @@ export class ResearchNoteManager {
     const targetA = screenPoints[answer.pointIndices[0]];
     const targetB = screenPoints[answer.pointIndices[1]];
 
-    // 检查端点容差
-    const distA = Math.sqrt(Math.pow(endpointA.x - targetA.x, 2) + Math.pow(endpointA.y - targetA.y, 2));
-    const distB = Math.sqrt(Math.pow(endpointB.x - targetB.x, 2) + Math.pow(endpointB.y - targetB.y, 2));
+    // 检查端点容差（考虑两种端点分配方式，选择距离总和更小的匹配）
+    const distA_to_targetA = Math.sqrt(Math.pow(endpointA.x - targetA.x, 2) + Math.pow(endpointA.y - targetA.y, 2));
+    const distA_to_targetB = Math.sqrt(Math.pow(endpointA.x - targetB.x, 2) + Math.pow(endpointA.y - targetB.y, 2));
+    const distB_to_targetA = Math.sqrt(Math.pow(endpointB.x - targetA.x, 2) + Math.pow(endpointB.y - targetA.y, 2));
+    const distB_to_targetB = Math.sqrt(Math.pow(endpointB.x - targetB.x, 2) + Math.pow(endpointB.y - targetB.y, 2));
+
+    // 方式1: A->targetA, B->targetB；方式2: A->targetB, B->targetA
+    const sumWay1 = distA_to_targetA + distB_to_targetB;
+    const sumWay2 = distA_to_targetB + distB_to_targetA;
+
+    let distA: number;
+    let distB: number;
+    if (sumWay1 <= sumWay2) {
+      distA = distA_to_targetA;
+      distB = distB_to_targetB;
+    } else {
+      distA = distA_to_targetB;
+      distB = distB_to_targetA;
+    }
+
     if (distA > tolerance || distB > tolerance) {
       console.log('[ResearchNoteManager] 测量结果不合格: 端点距离目标点超过容差', {
         endpointA,
@@ -805,6 +822,11 @@ export class ResearchNoteManager {
         targetB,
         distA: distA.toFixed(2),
         distB: distB.toFixed(2),
+        distA_to_targetA: distA_to_targetA.toFixed(2),
+        distA_to_targetB: distA_to_targetB.toFixed(2),
+        distB_to_targetA: distB_to_targetA.toFixed(2),
+        distB_to_targetB: distB_to_targetB.toFixed(2),
+        matchedWay: sumWay1 <= sumWay2 ? 'A->0,B->1' : 'A->1,B->0',
         tolerance,
         upperToleranceRatio,
         overA: distA > tolerance,
