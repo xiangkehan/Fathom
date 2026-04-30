@@ -92,6 +92,11 @@ export class RulerTool {
   private mouseMoveHandler: ((e: MouseEvent) => void) | null = null;
   private mouseUpHandler: ((e: MouseEvent) => void) | null = null;
   
+  // DPR 变化监听
+  private lastDpr: number = 0;
+  private dprQuery: MediaQueryList | null = null;
+  private handleDprChangeBound: (() => void) | null = null;
+  
   constructor(config: RulerToolConfig) {
     this.config = config;
     
@@ -208,6 +213,7 @@ export class RulerTool {
     this.bindMouseEvents();
     this.resizeCanvas();
     window.addEventListener('resize', () => this.resizeCanvas());
+    this.listenDprChange();
   }
   
   /**
@@ -303,14 +309,33 @@ export class RulerTool {
     if (!this.canvas) return;
     
     const dpr = window.devicePixelRatio || 1;
+    this.lastDpr = dpr;
     this.canvas.width = window.innerWidth * dpr;
     this.canvas.height = window.innerHeight * dpr;
     
     if (this.ctx) {
+      this.ctx.setTransform(1, 0, 0, 1, 0, 0);
       this.ctx.scale(dpr, dpr);
     }
     
     this.render();
+  }
+
+  /**
+   * 监听 DPR 变化
+   */
+  private listenDprChange(): void {
+    if (this.dprQuery) {
+      this.dprQuery.removeEventListener('change', this.handleDprChangeBound!);
+    }
+    const dpr = window.devicePixelRatio || 1;
+    this.lastDpr = dpr;
+    this.dprQuery = window.matchMedia(`(resolution: ${dpr}dppx)`);
+    this.handleDprChangeBound = () => {
+      this.listenDprChange();
+      this.resizeCanvas();
+    };
+    this.dprQuery.addEventListener('change', this.handleDprChangeBound);
   }
   
   /**
@@ -700,6 +725,9 @@ export class RulerTool {
     
     this.unbindMouseEvents();
     window.removeEventListener('resize', () => this.resizeCanvas());
+    if (this.dprQuery && this.handleDprChangeBound) {
+      this.dprQuery.removeEventListener('change', this.handleDprChangeBound);
+    }
     
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);

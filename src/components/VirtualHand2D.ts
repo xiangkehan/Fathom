@@ -22,6 +22,9 @@ export class VirtualHand2D {
   private width: number;
   private height: number;
   private pinchIndicator: PinchIndicator;
+  private lastDpr: number = 0;
+  private dprQuery: MediaQueryList | null = null;
+  private handleDprChangeBound: (() => void) | null = null;
 
   // 绘制配置
   private readonly JOINT_BASE_RADIUS = 8;
@@ -95,6 +98,9 @@ export class VirtualHand2D {
 
     // 监听窗口大小变化
     window.addEventListener('resize', () => this.onResize());
+
+    // 监听 DPR 变化（页面缩放等场景）
+    this.listenDprChange();
 
     console.log('[VirtualHand2D] 初始化完成');
   }
@@ -215,10 +221,11 @@ export class VirtualHand2D {
    * 渲染手部数据
    */
   private render(data: HandData): void {
-    // 实时检测容器尺寸变化（页面缩放等场景可能不触发 resize）
+    // 实时检测容器尺寸和 DPR 变化（页面缩放等场景可能不触发 resize）
     const currentWidth = this.container.clientWidth;
     const currentHeight = this.container.clientHeight;
-    if (currentWidth !== this.width || currentHeight !== this.height) {
+    const currentDpr = Math.min(window.devicePixelRatio, 2);
+    if (currentWidth !== this.width || currentHeight !== this.height || currentDpr !== this.lastDpr) {
       this.onResize();
     }
 
@@ -350,6 +357,7 @@ export class VirtualHand2D {
     this.height = this.container.clientHeight;
 
     const dpr = Math.min(window.devicePixelRatio, 2);
+    this.lastDpr = dpr;
     this.canvas.width = this.width * dpr;
     this.canvas.height = this.height * dpr;
     
@@ -361,6 +369,23 @@ export class VirtualHand2D {
   }
 
   /**
+   * 监听 DPR 变化
+   */
+  private listenDprChange(): void {
+    if (this.dprQuery) {
+      this.dprQuery.removeEventListener('change', this.handleDprChangeBound!);
+    }
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    this.lastDpr = dpr;
+    this.dprQuery = window.matchMedia(`(resolution: ${dpr}dppx)`);
+    this.handleDprChangeBound = () => {
+      this.listenDprChange();
+      this.onResize();
+    };
+    this.dprQuery.addEventListener('change', this.handleDprChangeBound);
+  }
+
+  /**
    * 清理资源
    */
   dispose(): void {
@@ -368,6 +393,9 @@ export class VirtualHand2D {
     this.eventBus.off('hand:landmarks');
     this.eventBus.off('hand:landmarks:empty');
     window.removeEventListener('resize', () => this.onResize());
+    if (this.dprQuery && this.handleDprChangeBound) {
+      this.dprQuery.removeEventListener('change', this.handleDprChangeBound);
+    }
     this.pinchIndicator.dispose();
     this.container.removeChild(this.canvas);
   }
