@@ -53,7 +53,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/fujian-tulou/cover-bw.png",
@@ -178,7 +178,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/fujian-tulou/ch2-bw.png",

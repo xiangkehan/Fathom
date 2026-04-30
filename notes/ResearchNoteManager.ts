@@ -636,8 +636,8 @@ export class ResearchNoteManager {
         position: fixed;
         left: ${point.x}px;
         top: ${point.y}px;
-        width: 40px;
-        height: 40px;
+        width: 80px;
+        height: 80px;
         transform: translate(-50%, -50%);
         pointer-events: none;
         z-index: ${Z_LAYER_CONTENT_TARGET_IMAGE + 1};
@@ -775,10 +775,18 @@ export class ResearchNoteManager {
     answer: import('../paper/types.js').RulerAnswerConfig
   ): { valid: boolean; score: number; displayValue: number } {
     if (!this.currentRulerConfig || !this.targetImageElement || this.rulerScale === null) {
+      console.log('[ResearchNoteManager] 测量结果不合格: 缺少必要配置', {
+        hasRulerConfig: !!this.currentRulerConfig,
+        hasTargetImage: !!this.targetImageElement,
+        rulerScale: this.rulerScale,
+        endpointA,
+        endpointB,
+        answer
+      });
       return { valid: false, score: 0, displayValue: 0 };
     }
 
-    const tolerance = this.currentRulerConfig.tolerance ?? 150;
+    const tolerance = this.currentRulerConfig.tolerance ?? 750;
     const upperToleranceRatio = this.currentRulerConfig.upperToleranceRatio ?? 0.2;
 
     // 获取目标点屏幕坐标
@@ -790,6 +798,20 @@ export class ResearchNoteManager {
     const distA = Math.sqrt(Math.pow(endpointA.x - targetA.x, 2) + Math.pow(endpointA.y - targetA.y, 2));
     const distB = Math.sqrt(Math.pow(endpointB.x - targetB.x, 2) + Math.pow(endpointB.y - targetB.y, 2));
     if (distA > tolerance || distB > tolerance) {
+      console.log('[ResearchNoteManager] 测量结果不合格: 端点距离目标点超过容差', {
+        endpointA,
+        endpointB,
+        targetA,
+        targetB,
+        distA: distA.toFixed(2),
+        distB: distB.toFixed(2),
+        tolerance,
+        upperToleranceRatio,
+        overA: distA > tolerance,
+        overB: distB > tolerance,
+        answerDistance: answer.distance,
+        rulerScale: this.rulerScale
+      });
       return { valid: false, score: 0, displayValue: 0 };
     }
 
@@ -797,6 +819,13 @@ export class ResearchNoteManager {
     const relA = this.screenToRelative(endpointA);
     const relB = this.screenToRelative(endpointB);
     if (!relA || !relB) {
+      console.log('[ResearchNoteManager] 测量结果不合格: 屏幕坐标转换为相对坐标失败', {
+        endpointA,
+        endpointB,
+        relA,
+        relB,
+        targetImageElement: !!this.targetImageElement
+      });
       return { valid: false, score: 0, displayValue: 0 };
     }
     const relativeDistance = Math.sqrt(Math.pow(relB.x - relA.x, 2) + Math.pow(relB.y - relA.y, 2));
@@ -935,7 +964,7 @@ export class ResearchNoteManager {
 
     const { endpointA, endpointB } = this.currentEndpointPositions;
     const points = this.currentRulerConfig.points;
-    const tolerance = this.currentRulerConfig.tolerance || 150;
+    const tolerance = this.currentRulerConfig.tolerance || 750;
 
     // 将相对坐标转换为屏幕坐标
     const screenPoints = this.convertPointsToScreen(points);
@@ -956,7 +985,18 @@ export class ResearchNoteManager {
 
     // 检查是否在容差内
     if (nearestA.distance > tolerance || nearestB.distance > tolerance) {
-      console.log('[ResearchNoteManager] 端点距离预定义点超过容差，提交失败');
+      console.log('[ResearchNoteManager] 测量结果不合格: 端点距离预定义点超过容差', {
+        blankId,
+        endpointA,
+        endpointB,
+        nearestA: { index: nearestA.index, distance: nearestA.distance.toFixed(2) },
+        nearestB: { index: nearestB.index, distance: nearestB.distance.toFixed(2) },
+        tolerance,
+        overA: nearestA.distance > tolerance,
+        overB: nearestB.distance > tolerance,
+        allScreenPoints: screenPoints.map((p, i) => ({ index: i, x: p.x.toFixed(1), y: p.y.toFixed(1) })),
+        rulerConfigPoints: this.currentRulerConfig?.points
+      });
       return false;
     }
 
@@ -966,7 +1006,16 @@ export class ResearchNoteManager {
     // 查找匹配的答案
     const matchedAnswer = this.findMatchingAnswer(idxA, idxB);
     if (!matchedAnswer) {
-      console.log('[ResearchNoteManager] 未找到匹配的答案配置');
+      console.log('[ResearchNoteManager] 测量结果不合格: 未找到匹配的答案配置', {
+        blankId,
+        idxA,
+        idxB,
+        availableAnswers: this.currentRulerConfig?.answers.map((a) => ({
+          pointIndices: a.pointIndices,
+          distance: a.distance
+        })),
+        configUnit: this.currentRulerConfig?.unit
+      });
       return false;
     }
 
@@ -978,7 +1027,20 @@ export class ResearchNoteManager {
     );
 
     if (!result.valid) {
-      console.log('[ResearchNoteManager] 测量结果不合格');
+      console.log('[ResearchNoteManager] 测量结果不合格: evaluateMeasurement 返回无效', {
+        blankId,
+        result,
+        endpointA,
+        endpointB,
+        matchedAnswer: {
+          pointIndices: matchedAnswer.pointIndices,
+          distance: matchedAnswer.distance
+        },
+        configUnit: this.currentRulerConfig?.unit,
+        rulerScale: this.rulerScale,
+        tolerance: this.currentRulerConfig?.tolerance,
+        upperToleranceRatio: this.currentRulerConfig?.upperToleranceRatio
+      });
       return false;
     }
 

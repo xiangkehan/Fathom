@@ -53,7 +53,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/nanyang-yamen/ch1-bw.png",
@@ -226,7 +226,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/nanyang-yamen/ch3-bw.png",
@@ -313,7 +313,7 @@
                     ]
                   }
                 ],
-                "tolerance": 200,
+                "tolerance": 1000,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/nanyang-yamen/ch5-bw.png",

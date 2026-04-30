@@ -78,7 +78,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/beijing-siheyuan/sketch-target.png",
@@ -208,7 +208,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/beijing-siheyuan/ch2-bw.png",

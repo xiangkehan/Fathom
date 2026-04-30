@@ -53,7 +53,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/yangxin-dian/ch1-bw.png",
@@ -205,7 +205,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/yangxin-dian/ch2-bw.png",
@@ -292,7 +292,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/yangxin-dian/ch4-bw.png",

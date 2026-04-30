@@ -53,7 +53,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/pingyao-yamen/ch1-bw.png",
@@ -182,7 +182,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/pingyao-yamen/ch2-bw.png",
@@ -313,7 +313,7 @@
                     ]
                   }
                 ],
-                "tolerance": 150,
+                "tolerance": 750,
                 "upperToleranceRatio": 0.2,
                 "unit": "米",
                 "targetImage": "assets/papers/pingyao-yamen/cover-bw.png",

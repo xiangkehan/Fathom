@@ -75,8 +75,13 @@ export class NfcBridgeUI {
    * 显示左上角配对按钮
    */
   showPairButton(): void {
-    if (this.pairBtn) {
-      this.pairBtn.style.display = '';
+    // 实时查找按钮（兜底，防止 DOM 变化导致缓存失效）
+    const btn = this.pairBtn ?? document.querySelector('#nfc-pair-btn') as HTMLButtonElement | null;
+    if (btn) {
+      btn.style.display = '';
+      console.log('[NfcBridgeUI] NFC 配对按钮已显示');
+    } else {
+      console.warn('[NfcBridgeUI] 未找到 #nfc-pair-btn 按钮');
     }
   }
 

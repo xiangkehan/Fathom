@@ -32,7 +32,7 @@
                     "y": 0.08
                   }
                 ],
-                "tolerance": 0.2,
+                "tolerance": 1.0,
                 "targetImage": "assets/papers/wenyuan-pavilion/shanhua-bw.jpeg",
                 "description": "山墙正脊吻兽高度测量"
               }
@@ -89,7 +89,7 @@
                     "y": 0.05
                   }
                 ],
-                "tolerance": 0.15,
+                "tolerance": 0.75,
                 "targetImage": "assets/papers/wenyuan-pavilion/zoulang-bw.jpeg",
                 "description": "隔扇门总高度测量"
               }
@@ -146,7 +146,7 @@
                     "y": 0.88
                   }
                 ],
-                "tolerance": 0.2,
+                "tolerance": 1.0,
                 "targetImage": "assets/papers/wenyuan-pavilion/neibu-bw.jpeg",
                 "description": "内部绿色檐柱高度测量"
               }
